@@ -78,9 +78,21 @@ public sealed record AppSettings
 
     // ===== Remembered by the app =====
 
+    /// <summary>The normal size of the main window (device-independent pixels; also while it is maximised: the size it goes back to).</summary>
     public double WindowWidth { get; init; } = 1320;
 
     public double WindowHeight { get; init; } = 840;
+
+    /// <summary>
+    /// Where the main window was: its top left corner in the units of the desktop (MatDesktop's MatWindowPlacement), null when it was never
+    /// placed (it starts centred). At the start MatDesktop checks it against the screens connected now.
+    /// </summary>
+    public int? WindowX { get; init; }
+
+    public int? WindowY { get; init; }
+
+    /// <summary>How the main window was shown: Normal, Maximized or FullScreen (MatWindowMode; it starts so again).</summary>
+    public string WindowMode { get; init; } = "Normal";
 
     public bool IsSidebarCollapsed { get; init; }
 

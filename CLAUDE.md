@@ -17,7 +17,7 @@ the user's choice (**sync mode** "Auf den Computern" | "Über MatCloud", default
 `/Calendar`): then the computers need no sign-in, get the events from MatCloud and change them through it; **ThixLauncher**
 (`../ThixLauncher`, its catalog `AppCatalog`) installs ThixCalendar and hands over its MatCloud sign-in.
 
-Stack: **.NET 10**, C#. **Avalonia 11.3** with **MatDesktop 0.2.0** (the desktop toolkit of MatDesign: Fluent in the colours of
+Stack: **.NET 10**, C#. **Avalonia 11.3** with **MatDesktop 0.4.0** (the desktop toolkit of MatDesign: Fluent in the colours of
 the tokens, title bar, menu, tray, setup window), SQLite (Microsoft.Data.Sqlite), Ical.Net (ICS + recurrences), SkiaSharp
 (tray badge). The desktop app follows MatDesign's rules DESK, TRAY and SETUP (MatDesign docs/DESKTOP.md).
 
@@ -61,7 +61,8 @@ the tokens, title bar, menu, tray, setup window), SQLite (Microsoft.Data.Sqlite)
 src/ThixCalendar.Core   (no UI) models, business layer (static classes), infrastructure, providers, native bits
   Models/               CalendarAccount (Kind Local/Microsoft/Google/Ics, State), CalendarInfo, CalendarEvent (absolute
                         Start/End; all-day = dates at midnight UTC, StartLocal/EndLocal; OccurrenceKey), EventItem,
-                        EventQuery, CalendarColors, AppSettings (reminders, sync, app registrations, updates, CloudSettings),
+                        EventQuery, CalendarColors, AppSettings (reminders, sync, app registrations, updates, CloudSettings, the main window WindowX / WindowY /
+                        WindowWidth / WindowHeight / WindowMode – MatDesktop's MatWindowPlacement, only SettingsService.Remember writes it),
                         BusinessException; an account has a SyncId, an own calendar and its events a key of their own (RemoteId)
   Business/             CalendarService (queries, save/delete – provider first, then the store; validation and permission:
                         read-only calendars, signed-out accounts, policies), AccountService (local / ICS / Microsoft / Google,
@@ -105,7 +106,9 @@ src/ThixCalendar        (Avalonia app)
                         MatTheme.SetAppearance; ToggleReminderPauseAsync, ExitApplication
   MatDesktop/           COPY of MatDesign's desktop toolkit (never edited here): MatTheme, MatWindow, MatTitleBar, MatNav,
                         MatIcon, MatSettingRow/MatFormField, MatTray/MatTrayMenu, MatNotification, MatSetupWindow, MatVersion …
-  MainWindow            a MatWindow like ThixClip: MatTitleBar (logo and word mark, search over all events → "Termine",
+  MainWindow            a MatWindow like ThixClip that starts where it was (MatWindow.RestorePlacement: off the screens connected now
+                        centred in its default size, maximised or full screen again on the screen where it was – else the primary one – with
+                        normal bounds that fit; PlacementChanged → SettingsService.Remember): MatTitleBar (logo and word mark, search over all events → "Termine",
                         "Neuer Termin", caption buttons on Windows / traffic lights on macOS), MatNav (Kalender, Termine,
                         Konten, Einstellungen; at its foot "Meine Kalender" with coloured switches, MiniMonth – only where it
                         does not push the calendars out (FitMenuFoot) –, the state of the reminders and of MatCloud; version =
