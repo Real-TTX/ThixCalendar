@@ -17,7 +17,7 @@ the user's choice (**sync mode** "Auf den Computern" | "Über MatCloud", default
 `/Calendar`): then the computers need no sign-in, get the events from MatCloud and change them through it; **ThixLauncher**
 (`../ThixLauncher`, its catalog `AppCatalog`) installs ThixCalendar and hands over its MatCloud sign-in.
 
-Stack: **.NET 10**, C#. **Avalonia 11.3** with **MatDesktop 0.2.0** (the desktop toolkit of MatDesign: Fluent in the colours of
+Stack: **.NET 10**, C#. **Avalonia 11.3** with **MatDesktop 0.3.2** (the desktop toolkit of MatDesign: Fluent in the colours of
 the tokens, title bar, menu, tray, setup window), SQLite (Microsoft.Data.Sqlite), Ical.Net (ICS + recurrences), SkiaSharp
 (tray badge). The desktop app follows MatDesign's rules DESK, TRAY and SETUP (MatDesign docs/DESKTOP.md).
 
@@ -48,7 +48,7 @@ the tokens, title bar, menu, tray, setup window), SQLite (Microsoft.Data.Sqlite)
   `<mat:MatIcon Icon="calendar"/>`). The few the sprite lacks (window, video, map-pin, bell-ring, bell-off, snooze,
   calendar-plus, today, rss) are drawn by `node tools/avalonia-icons.js` into `src/ThixCalendar/Themes/Icons.axaml` with keys
   `MatIcon.<name>`, so MatIcon finds them like its own (never edit that file by hand; better: add them to MatDesign's sprite).
-- **MatDesktop** (`src/ThixCalendar/MatDesktop/`) is a COPY from MatDesign (branch `feature/desktop-and-services`,
+- **MatDesktop** (`src/ThixCalendar/MatDesktop/`) is a COPY from MatDesign (branch `dev`,
   `src/MatDesktop`): never edit it here. Change it in MatDesign and copy again with
   `node tools/matdesktop-copy.js <path>/ThixCalendar/src/ThixCalendar` (there); `CopyTests` holds the files to `matdesktop.version`.
 - **The MatCloud contract** (`src/ThixCalendar.Core/MatCloud/`, namespace `MatCloud.Contract`) is a COPY: change it in MatCloud
