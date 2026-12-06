@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
 using ThixCalendar.Core.Business;
 
 namespace ThixCalendar;
@@ -41,7 +42,8 @@ internal static class TrayBehavior
     /// <summary>macOS: in the Dock while the window is shown – or always, when ThixCalendar does not live in the menu bar.</summary>
     public static void ApplyDock(bool windowShown)
     {
-        if (OperatingSystem.IsMacOS())
+        // only in the running app: the headless tests and the snapshots have no Dock
+        if (OperatingSystem.IsMacOS() && Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime)
         {
             MacDock.Show(windowShown || !MinimizeToTray);
         }
