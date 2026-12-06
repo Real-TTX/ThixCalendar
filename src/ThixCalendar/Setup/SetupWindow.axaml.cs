@@ -104,6 +104,11 @@ public partial class SetupWindow : MatWindow
     {
         AutostartRow.IsVisible = config.Autostart is not null;
         AutostartToggle.IsChecked = config.Autostart?.Default == true;
+        TrayRow.Title = TrayBehavior.Title;
+        TrayRow.Description = TrayBehavior.Description;
+        AutomationProperties.SetName(TrayToggle, TrayBehavior.Title);
+        TrayRow.IsVisible = config.MinimizeToTray is not null;
+        TrayToggle.IsChecked = config.MinimizeToTray?.Default == true;
         DesktopRow.IsVisible = config.DesktopShortcut is not null;
         DesktopToggle.IsChecked = config.DesktopShortcut?.Default == true || InstallService.HasDesktopShortcut;
         AutoUpdateRow.IsVisible = config.AutomaticUpdates is not null;
@@ -127,14 +132,15 @@ public partial class SetupWindow : MatWindow
     }
 
     /// <summary>The answers of the options as install choices (an option not offered stays null).</summary>
-    private InstallChoices Choices()
+    internal InstallChoices Choices()
     {
         var config = InstallerOptions.Config;
         return new InstallChoices(
             config.DesktopShortcut is null ? null : DesktopToggle.IsChecked == true,
             config.Autostart is null ? null : AutostartToggle.IsChecked == true,
             config.AutomaticUpdates is null ? null : AutoUpdateToggle.IsChecked == true,
-            config.FileTypes.Where(type => _fileTypeToggles.GetValueOrDefault(type.Extension)?.IsChecked == true).Select(type => type.Extension).ToList());
+            config.FileTypes.Where(type => _fileTypeToggles.GetValueOrDefault(type.Extension)?.IsChecked == true).Select(type => type.Extension).ToList(),
+            config.MinimizeToTray is null ? null : TrayToggle.IsChecked == true);
     }
 
     private void ShowConfirmPage()
