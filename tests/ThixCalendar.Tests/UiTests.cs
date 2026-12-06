@@ -32,6 +32,92 @@ public sealed class UiTests
     private static readonly string? ShotFolder = Environment.GetEnvironmentVariable("THIXCALENDAR_SCREENSHOTS");
 
     [AvaloniaFact]
+    public void Anwendung_ins_Tray_minimieren_turned_off_takes_the_tray_icon_away_and_closing_ends_ThixCalendar()
+    {
+        using var data = new TestData();
+        var icon = new Avalonia.Controls.TrayIcon();
+        Avalonia.Controls.TrayIcon.SetIcons(Application.Current!, [icon]);
+        var window = Open();
+        var exits = 0;
+        window.ExitRequested += (_, _) => exits++;
+        try
+        {
+            // on by default (the reminders come from the tray while the window is closed): the icon is there, the X only hides
+            Assert.True(SettingsService.Get().MinimizeToTray);
+            TrayBehavior.ApplyTrayIcon();
+            Assert.True(icon.IsVisible);
+            window.CloseToTrayOrExit();
+            Settle(window);
+            Assert.False(window.IsVisible);
+            Assert.Equal(0, exits);
+
+            // turned off in Einstellungen › Allgemein: no icon, the X ends ThixCalendar instead of hiding into a tray that is not there
+            window.ShowFromTray();
+            window.ShowSettings();
+            Settle(window);
+            var page = Assert.IsType<SettingsPage>(window.CurrentPage);
+            Assert.True(page.TraySwitch.IsChecked);
+            Assert.Equal(TrayBehavior.Title, page.TrayRow.Title);
+            Assert.Contains("Schließen beendet ThixCalendar", page.TrayRow.Description);
+            page.TraySwitch.IsChecked = false;
+            Settle(window);
+            Assert.False(SettingsService.Get().MinimizeToTray);
+            TrayBehavior.ApplyTrayIcon();
+            Assert.False(icon.IsVisible);
+            window.Close();
+            Settle(window);
+            Assert.Equal(1, exits);
+            Assert.True(window.IsVisible);
+
+            // on again: the icon comes back, the X hides
+            page.TraySwitch.IsChecked = true;
+            Settle(window);
+            TrayBehavior.ApplyTrayIcon();
+            Assert.True(icon.IsVisible);
+            window.Close();
+            Settle(window);
+            Assert.False(window.IsVisible);
+            Assert.Equal(1, exits);
+        }
+        finally
+        {
+            Avalonia.Controls.TrayIcon.SetIcons(Application.Current!, []);
+            icon.Dispose();
+            window.IsExiting = true;
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void The_setup_offers_Anwendung_ins_Tray_minimieren_with_the_default_of_installer_json()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        using var data = new TestData();
+        InstallService.UseLocationsForTests(Path.Combine(data.Folder, "Programs", "ThixCalendar"), Path.Combine(data.Folder, "StartMenu"));
+        try
+        {
+            var setup = new ThixCalendar.Setup.SetupWindow();
+            Assert.True(setup.TrayRow.IsVisible);
+            Assert.Equal(TrayBehavior.Title, setup.TrayRow.Title);
+            Assert.Contains("Infobereich der Taskleiste", setup.TrayRow.Description);
+            var choices = setup.Choices();
+            Assert.Equal((false, true, true, true), (choices.DesktopShortcut, choices.Autostart, choices.AutomaticUpdates, choices.MinimizeToTray));
+
+            setup.TrayToggle.IsChecked = false;
+            Assert.False(setup.Choices().MinimizeToTray);
+            setup.Close();
+        }
+        finally
+        {
+            InstallService.UseLocationsForTests(null);
+        }
+    }
+
+    [AvaloniaFact]
     public void The_week_shows_the_events_and_the_keys_move_through_time()
     {
         using var data = new TestData();
