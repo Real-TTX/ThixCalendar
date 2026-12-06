@@ -87,7 +87,8 @@ src/ThixCalendar.Domain (the domain package, no UI, no store) models and provide
                         (Ical.Net, read-only), OAuthClient (PKCE, loopback TcpListener on IPv4+IPv6, token refresh),
                         ProviderHttp (one HttpClient, JsonNode only, ProviderException, UserAgent), ProviderLog (Sink), MeetingLinks (Teams/Meet/Zoom/Webex)
 src/ThixCalendar.Core   (no UI) business layer (static classes), infrastructure, native bits
-  Models/               AppSettings (reminders, sync, app registrations, updates, CloudSettings, the main window WindowX / WindowY /
+  Models/               AppSettings (reminders, sync, app registrations, updates, MinimizeToTray = "Anwendung ins Tray
+                        minimieren" (default on, stays on this computer), CloudSettings, the main window WindowX / WindowY /
                         WindowWidth / WindowHeight / WindowMode – MatDesktop's MatWindowPlacement, only SettingsService.Remember writes it),
                         BusinessException; an account has a SyncId, an own calendar and its events a key of their own (RemoteId)
   Business/             CalendarService (queries, save/delete – provider first, then the store; validation and permission:
@@ -99,9 +100,9 @@ src/ThixCalendar.Core   (no UI) business layer (static classes), infrastructure,
                         DisableOnlineAccounts, DisableUpdates), AutostartService (HKCU Run / LaunchAgent), InstallService
                         (Windows self-installing exe), InstallerOptions (SETUP-08 of MatDesign: installer.json – embedded,
                         and as "installer" in the update manifest – says what the setup offers: desktop shortcut, autostart,
-                        automatic updates, file types (none: ThixCalendar opens no files); the command line --quiet / --update /
-                        --configure [--desktop-shortcut=yes|no --autostart=yes|no --automatic-updates=yes|no
-                        --file-types=…|none|default] [--start], a bare --autostart stays the start at sign-in, a wrong value =
+                        automatic updates, "Anwendung ins Tray minimieren" (minimizeToTray, on), file types (none: ThixCalendar opens no
+                        files); the command line --quiet / --update / --configure [--desktop-shortcut=yes|no --autostart=yes|no
+                        --automatic-updates=yes|no --minimize-to-tray=yes|no --file-types=…|none|default] [--start], a bare --autostart stays the start at sign-in, a wrong value =
                         exit code 2; Current/Apply; file types: Platform/Windows/FileAssociations in HKCU\Software\Classes,
                         Platform/Mac/MacFileAssociations with Launch Services), UpdateService + MacAppBundle (OTA from GitHub
                         releases; the restart says "--tray", a marker "show-window-after-update" in the update folder
@@ -121,13 +122,20 @@ src/ThixCalendar.Core   (no UI) business layer (static classes), infrastructure,
   Platform/             Chime (own two-note WAV via winmm on Windows, afplay "Glass" on macOS), WindowActivation, Windows/ShellLink,
                         Windows/FileAssociations, Mac/MacFileAssociations (install options)
 src/ThixCalendar        (Avalonia app)
-  Program / App         start-up: ProblemReports first, self test, Windows setup mode, single instance (mutex + pipe), tray,
+  Program / App         start-up: ProblemReports first, self test, Windows setup mode, single instance (mutex + pipe), tray (its
+                        icon only with "Anwendung ins Tray minimieren" on; off, "--autostart" / "--tray" show the window as well and
+                        MainWindow.ExitRequested ends the app; macOS: ShowInDock = not the option),
                         sync, MatCloud (+ ThixLauncher's sign-in), reminders; Initialize installs MatDesktop's theme with
                         ThixCalendar's accent (#AE410C, text #CD4D0B; the icon's #EA580C), then Themes/Icons.axaml and Themes/Theme.axaml; ApplyTheme =
                         MatTheme.SetAppearance; ToggleReminderPauseAsync, ExitApplication. The menu of the program on macOS
-                        is MatDesktop's (`UseMatAppMenu()` in Program, `MatAppMenu.Install` in Initialize): "Über ThixCalendar"
+                        is MatDesktop's (`DisableDefaultApplicationMenuItems = true` in Program's MacOSPlatformOptions – not
+                        `UseMatAppMenu()`, which those options would undo –, `MatAppMenu.Install` in Initialize): "Über ThixCalendar"
                         opens the main window on About, "Einstellungen …" (⌘,) on the settings, "ThixCalendar beenden" (⌘Q)
                         ends it like the tray's "Beenden"
+  TrayBehavior          "Anwendung ins Tray minimieren" (AppSettings.MinimizeToTray): Title / Description (the words of Einstellungen,
+                        the setup and ThixLauncher), ApplyTrayIcon (the tray icon shown or hidden – the TrayIcon object stays for
+                        the notifications), ApplyDock (macOS: NSApplication's activation policy – in the Dock only while the window
+                        is shown, always with the option off)
   MatDesktop/           COPY of MatDesign's desktop toolkit (never edited here): MatTheme, MatWindow, MatTitleBar, MatNav,
                         MatIcon, MatSettingRow/MatFormField, MatTray/MatTrayMenu, MatNotification, MatSetupWindow, MatVersion …
   MainWindow            a MatWindow like ThixClip that starts where it was (MatWindow.RestorePlacement: off the screens connected now
@@ -136,12 +144,15 @@ src/ThixCalendar        (Avalonia app)
                         "Neuer Termin", caption buttons on Windows / traffic lights on macOS), MatNav (Kalender, Termine,
                         Konten, Einstellungen; at its foot "Meine Kalender" with coloured switches, MiniMonth – only where it
                         does not push the calendars out (FitMenuFoot) –, the state of the reminders and of MatCloud; version =
-                        about, fold with Ctrl/Cmd+B), the page beside it; a back stack for the editors; keyboard (OnPreviewKeyDown)
+                        about, fold with Ctrl/Cmd+B), the page beside it; a back stack for the editors; keyboard (OnPreviewKeyDown);
+                        the X, Alt+F4 and Cmd+W go through CloseToTrayOrExit (option on: hidden into the tray, out of the Dock;
+                        off: ExitRequested – App ends ThixCalendar like "Beenden")
   Pages/                CalendarPage (the grid gets the room – owner's requirement: ONE slim toolbar with ‹ Heute ›,
                         period + KW, segments Tag | Arbeitswoche | Woche | Monat, sync, filter with accounts and
                         calendars; no big title, no chips row), EventsPage (CRUD list: the header search,
                         toolbar calendar / period / sort, list, Pager, actions), EventEditorPage (tabs Termin | Notizen | Erinnerung),
-                        AccountsPage (CRUD list), AccountEditorPage (tabs Allgemein | Kalender), SettingsPage (tabs Allgemein |
+                        AccountsPage (CRUD list), AccountEditorPage (tabs Allgemein | Kalender), SettingsPage (tabs Allgemein – with
+                        "Anwendung ins Tray minimieren" after the autostart –,
                         Erinnerungen | Synchronisierung | Cloud | Updates | Erweitert – own app registrations folded there for
                         admins; Cloud in SettingsPage.Cloud.cs: like ThixClip, in the browser first, user name and password
                         second), AboutPage
@@ -151,9 +162,10 @@ src/ThixCalendar        (Avalonia app)
                         (a sprite icon by name and a text)
   Reminders/            ReminderCoordinator (10 s check off the UI thread, sound + repeat, test reminder, answers),
                         ReminderWindow (topmost, never activated, corner; centred with "Beginnt jetzt" at the start)
-  Tray/                 TrayIcon (badge: red = reminders waiting, amber = paused; next events; pause; sync; quit), TrayIconImages,
-                        NotificationToast
-  Setup/                SetupWindow (Windows install / update / uninstall assistant; its options follow installer.json)
+  Tray/                 TrayIcon (shown only with "Anwendung ins Tray minimieren" on; badge: red = reminders waiting, amber =
+                        paused; next events; pause; sync; quit), TrayIconImages, NotificationToast
+  Setup/                SetupWindow (Windows install / update / uninstall assistant; its options follow installer.json, the tray
+                        option after the autostart)
   Dialogs/              ConfirmDialog, SignInDialog (waits for the browser sign-in), PauseDialog, ProblemReportDialog
 src/ThixCalendar.Contract  MatCloud/: COPY of MatCloud's contract (never edited here): CloudContract, CloudApps, Devices, Handoff, Sync, Calendar/
                         (the calendar's records), Clip/, MatCloudClient – assembly MatCloud.Contract, for ThixCalendar.Core and ThixCalendar.Web
@@ -193,7 +205,9 @@ tests/ThixCalendar.Tests
   the changed fields (formatted notes are never overwritten unless the notes changed). Never log event contents, passwords
   or tokens.
 - **Reminders must not be missed**: never auto-close a reminder, never steal the keyboard (`ShowActivated = false`), keep
-  answers per occurrence (`OccurrenceKey`), keep the rules in `ReminderService.ComputeDue` (pure, tested).
+  answers per occurrence (`OccurrenceKey`), keep the rules in `ReminderService.ComputeDue` (pure, tested). That is why
+  "Anwendung ins Tray minimieren" is on by default (installer.json, `AppSettings.MinimizeToTray`): closing the window only hides
+  it; with the option off closing ends ThixCalendar – and its reminders – like "Beenden".
 - **UI rules:** toolbar above lists (search, filter, sort), paging below the list, actions below, left-aligned, positive to
   negative, delete with a gap; buttons in one row (Speichern, …, Zurück … gap … Löschen); icons where they help; tabs for
   areas of one item; hide what does not apply (times for all-day events, URL only for ICS); cards keep their distance;

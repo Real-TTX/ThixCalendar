@@ -76,6 +76,16 @@ public sealed record AppSettings
     /// <summary>Full auto update: install new versions without asking (on by default, the setup offers it).</summary>
     public bool InstallUpdatesAutomatically { get; init; } = true;
 
+    // ===== Window =====
+
+    /// <summary>
+    /// "Anwendung ins Tray minimieren" (installer.json, Einstellungen › Allgemein): on, the icon in the tray (macOS: the menu bar, in the
+    /// Dock only while the window is open) and closing the window only hides it; off, no tray icon, closing the window ends ThixCalendar
+    /// and a start in the background shows the window. On by default: the reminders must keep coming while the window is closed.
+    /// Stays on this computer (it does not travel with MatCloud).
+    /// </summary>
+    public bool MinimizeToTray { get; init; } = true;
+
     // ===== Remembered by the app =====
 
     /// <summary>The normal size of the main window (device-independent pixels; also while it is maximised: the size it goes back to).</summary>
