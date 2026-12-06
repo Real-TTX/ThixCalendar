@@ -52,6 +52,8 @@ public partial class SettingsPage : UserControl, IRefreshable
                 AutostartService.Disable();
             }
         });
+        TrayRow.Description = TrayBehavior.Description;
+        TraySwitch.IsCheckedChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { MinimizeToTray = TraySwitch.IsChecked == true }));
         ThemeChoice.SelectionChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { Theme = (ThemeChoice)Math.Max(0, ThemeChoice.SelectedIndex) }));
         DayStartChoice.SelectionChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { DayStartHour = Math.Max(0, DayStartChoice.SelectedIndex) }));
         ViewChoice.SelectionChanged += (_, _) => Apply(() => SettingsService.Remember(settings => settings with { ViewMode = (CalendarViewMode)Math.Max(0, ViewChoice.SelectedIndex) }));
@@ -108,6 +110,8 @@ public partial class SettingsPage : UserControl, IRefreshable
 
             AutostartSwitch.IsChecked = AutostartService.IsEnabled();
             AutostartSwitch.IsEnabled = AutostartService.IsSupported && !locked;
+            TraySwitch.IsChecked = settings.MinimizeToTray;
+            TraySwitch.IsEnabled = !locked;
             ThemeChoice.SelectedIndex = (int)settings.Theme;
             DayStartChoice.SelectedIndex = Math.Clamp(settings.DayStartHour, 0, 12);
             ViewChoice.SelectedIndex = (int)settings.ViewMode;

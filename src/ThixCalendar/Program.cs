@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using MatDesktop;
 
 namespace ThixCalendar;
 
@@ -8,8 +7,8 @@ internal static class Program
 {
     /// <summary>
     /// One program for everything (App decides): the application and - on Windows - its setup.
-    /// The application ends only through "Beenden" (tray / menu bar), not when its window closes: the reminders must keep
-    /// coming while the window is closed.
+    /// The application ends through "Beenden" (tray / menu bar) – when its window closes only with "Anwendung ins Tray minimieren"
+    /// off (TrayBehavior): with it on, the reminders keep coming while the window is closed.
     /// </summary>
     [STAThread]
     public static int Main(string[] args)
@@ -31,8 +30,11 @@ internal static class Program
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<App>()
             .UsePlatformDetect()
-            // macOS: the menu of the program has its own items in German (ausblenden, beenden …), MatAppMenu
-            .UseMatAppMenu()
+            // "Anwendung ins Tray minimieren" on: it starts in the menu bar only, the Dock shows it while its window is open (TrayBehavior);
+            // off: an ordinary app in the Dock.
+            // macOS: the menu of the program has its own items in German (ausblenden, beenden …), MatAppMenu reads DisableDefaultApplicationMenuItems;
+            // not UseMatAppMenu(): Avalonia keeps only the last MacOSPlatformOptions
+            .With(new MacOSPlatformOptions { ShowInDock = !ThixCalendar.Core.Business.SettingsService.Get().MinimizeToTray, DisableDefaultApplicationMenuItems = true })
             .With(new Win32PlatformOptions { OverlayPopups = true })
             .LogToTrace();
 }

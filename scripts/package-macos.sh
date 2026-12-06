@@ -4,8 +4,9 @@
 #
 #   scripts/package-macos.sh <publish folder> <rid: osx-arm64|osx-x64> <version> <build number> <output folder>
 #
-# Runs on macOS (iconutil, codesign, ditto, hdiutil). The app has a Dock icon while its window is open and keeps
-# reminding from the menu bar when the window is closed.
+# Runs on macOS (iconutil, codesign, ditto, hdiutil). No LSUIElement: the setting "Anwendung ins Tray minimieren" decides
+# (TrayBehavior) – on, the app has a Dock icon while its window is open and keeps reminding from the menu bar when the
+# window is closed; off, an ordinary app in the Dock that ends with its window.
 # Without an Apple Developer ID the app is signed ad hoc (needed on Apple Silicon); Gatekeeper then asks once
 # (right click > Öffnen, or System Settings > Privacy & Security).
 set -eu

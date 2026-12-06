@@ -54,12 +54,13 @@ public partial class MainWindow : MatWindow
             new MatWindowPlacement(settings.WindowX, settings.WindowY, settings.WindowWidth, settings.WindowHeight, MatWindowPlacement.ParseMode(settings.WindowMode)),
             new Size(defaults.WindowWidth, defaults.WindowHeight));
 
-        // The title bar: the X only hides, ThixCalendar keeps reminding from the tray / menu bar (DESK-06).
+        // The title bar: the X only hides, ThixCalendar keeps reminding from the tray / menu bar (DESK-06) – unless "Anwendung ins Tray
+        // minimieren" is off: then it ends.
         TitleBar.Logo = Ui.Logo;
         TitleBar.CloseRequested += (_, e) =>
         {
             e.Handled = true;
-            HideToTray();
+            CloseToTrayOrExit();
         };
 
         // The menu: the sections, Settings below the line, the version at the foot (= About), folded or open as last time.
@@ -178,6 +179,7 @@ public partial class MainWindow : MatWindow
     /// <summary>Tray, second start, Dock, a reminder: bring the window up.</summary>
     public void ShowFromTray()
     {
+        TrayBehavior.ApplyDock(windowShown: true);
         BringToFront();
         Core.Platform.WindowActivation.BringToFront(TryGetPlatformHandle()?.Handle ?? IntPtr.Zero);
     }
@@ -269,14 +271,37 @@ public partial class MainWindow : MatWindow
 
     protected override void OnClosing(WindowClosingEventArgs e)
     {
-        // Alt+F4 only hides as well: reminders keep coming from the tray / menu bar.
+        // Alt+F4 (Cmd+W) only hides as well: reminders keep coming from the tray / menu bar – unless "Anwendung ins Tray minimieren" is
+        // off: then ThixCalendar ends.
         if (!IsExiting)
         {
             e.Cancel = true;
-            HideToTray();
+            CloseToTrayOrExit();
         }
 
         base.OnClosing(e);
+    }
+
+    /// <summary>
+    /// Raised when closing the window should end ThixCalendar ("Anwendung ins Tray minimieren" is off); App ends it. Tests listen here
+    /// instead of ending the test host.
+    /// </summary>
+    public event EventHandler? ExitRequested;
+
+    /// <summary>
+    /// The X, Alt+F4 and Cmd+W: into the tray when "Anwendung ins Tray minimieren" is on (macOS: out of the Dock as well), else
+    /// ThixCalendar ends.
+    /// </summary>
+    public void CloseToTrayOrExit()
+    {
+        if (!TrayBehavior.MinimizeToTray)
+        {
+            ExitRequested?.Invoke(this, EventArgs.Empty);
+            return;
+        }
+
+        HideToTray();
+        TrayBehavior.ApplyDock(windowShown: false);
     }
 
     private void HideToTray()

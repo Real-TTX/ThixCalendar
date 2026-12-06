@@ -57,6 +57,8 @@ public sealed class InstallTests : IDisposable
         Assert.Contains("Installation abgeschlossen", steps);
         Assert.False(AutostartService.IsEnabled());
         Assert.False(SettingsService.Get().InstallUpdatesAutomatically);
+        Assert.True(SettingsService.Get().MinimizeToTray, "not given: the default of installer.json");
+        Assert.Contains("Läuft nach dem Schließen im Tray weiter", steps);
         Assert.Equal([".thixcal"], InstallerOptions.Current().FileTypes);
         using (var command = Registry.CurrentUser.OpenSubKey(@"Software\ThixCalendarTests\Classes\ThixCalendar.thixcal\shell\open\command"))
         {
@@ -68,9 +70,12 @@ public sealed class InstallTests : IDisposable
         Assert.True(File.Exists(InstallService.DesktopShortcut));
         Assert.False(AutostartService.IsEnabled());
         Assert.False(SettingsService.Get().InstallUpdatesAutomatically);
-        InstallService.Install(source, new InstallChoices(Autostart: true, FileTypes: []), _ => { });
+        Assert.True(SettingsService.Get().MinimizeToTray);
+        InstallService.Install(source, new InstallChoices(Autostart: true, FileTypes: [], MinimizeToTray: false), _ => { });
         Assert.True(AutostartService.IsEnabled());
         Assert.Empty(InstallerOptions.Current().FileTypes!);
+        Assert.False(SettingsService.Get().MinimizeToTray);
+        Assert.False(InstallerOptions.Current().MinimizeToTray);
         Assert.True(File.Exists(InstallService.DesktopShortcut));
 
         var removeLater = InstallService.Uninstall(deleteUserData: false, _ => { });
@@ -101,6 +106,7 @@ public sealed class InstallTests : IDisposable
         Assert.True(AutostartService.IsEnabled());
         Assert.False(File.Exists(InstallService.DesktopShortcut));
         Assert.True(SettingsService.Get().InstallUpdatesAutomatically);
+        Assert.True(SettingsService.Get().MinimizeToTray);
         InstallService.Uninstall(deleteUserData: false, _ => { });
     }
 
@@ -108,12 +114,14 @@ public sealed class InstallTests : IDisposable
     public void The_command_line_carries_the_install_options_and_refuses_what_it_does_not_know()
     {
         InstallerOptions.UseConfigForTests(InstallerOptions.Config with { FileTypes = [new InstallerFileType { Extension = ".ics", Name = "iCalendar-Datei", Default = true }, new InstallerFileType { Extension = ".vcs", Name = "vCalendar-Datei" }] });
-        var request = InstallerOptions.Parse(["--quiet", "--desktop-shortcut=yes", "--autostart=no", "--automatic-updates=ja", "--file-types=ics,.VCS", "--start"]);
+        var request = InstallerOptions.Parse(["--quiet", "--desktop-shortcut=yes", "--autostart=no", "--automatic-updates=ja", "--minimize-to-tray=no", "--file-types=ics,.VCS", "--start"]);
         Assert.Equal(SetupAction.Install, request.Action);
         Assert.True(request.Start);
-        Assert.Equal((true, false, true), (request.Choices.DesktopShortcut, request.Choices.Autostart, request.Choices.AutomaticUpdates));
+        Assert.Equal((true, false, true, false), (request.Choices.DesktopShortcut, request.Choices.Autostart, request.Choices.AutomaticUpdates, request.Choices.MinimizeToTray));
         Assert.Equal([".ics", ".vcs"], request.Choices.FileTypes);
-        Assert.Equal(["--desktop-shortcut=yes", "--autostart=no", "--automatic-updates=yes", "--file-types=.ics,.vcs"], InstallerOptions.ToArguments(request.Choices));
+        Assert.Equal(["--desktop-shortcut=yes", "--autostart=no", "--automatic-updates=yes", "--minimize-to-tray=no", "--file-types=.ics,.vcs"], InstallerOptions.ToArguments(request.Choices));
+        Assert.True(InstallerOptions.Parse(["--configure", "--minimize-to-tray=yes"]).Choices.MinimizeToTray);
+        Assert.Equal(["--minimize-to-tray=yes"], InstallerOptions.ToArguments(new InstallChoices(MinimizeToTray: true)));
         Assert.Equal([".ics"], InstallerOptions.Parse(["--update", "--file-types=default"]).Choices.FileTypes);
         Assert.Empty(InstallerOptions.Parse(["--configure", "--file-types=none"]).Choices.FileTypes!);
         Assert.Equal(SetupAction.Configure, InstallerOptions.Parse(["--configure", "--autostart=yes"]).Action);
@@ -124,13 +132,15 @@ public sealed class InstallTests : IDisposable
         Assert.Equal(SetupAction.None, InstallerOptions.Parse(["--tray"]).Action);
 
         Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--quiet", "--autostart=vielleicht"]));
+        Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--quiet", "--minimize-to-tray=vielleicht"]));
         Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--quiet", "--file-types=.docx"]));
         Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--quiet", "--color=blue"]));
         Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--tray", "--autostart=yes"]));
         Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--uninstall", "--autostart=no"]));
 
-        InstallerOptions.UseConfigForTests(InstallerOptions.Config with { DesktopShortcut = null });
+        InstallerOptions.UseConfigForTests(InstallerOptions.Config with { DesktopShortcut = null, MinimizeToTray = null });
         Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--quiet", "--desktop-shortcut=yes"]));
+        Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--quiet", "--minimize-to-tray=yes"]));
     }
 
     [Fact]
@@ -140,8 +150,10 @@ public sealed class InstallTests : IDisposable
         Assert.NotNull(config.Autostart);
         Assert.NotNull(config.DesktopShortcut);
         Assert.NotNull(config.AutomaticUpdates);
+        Assert.NotNull(config.MinimizeToTray);
         Assert.Empty(config.FileTypes); // ThixCalendar opens no files: an ICS calendar is subscribed by its address
         Assert.Equal((false, true, true), (InstallerOptions.Defaults.DesktopShortcut, InstallerOptions.Defaults.Autostart, InstallerOptions.Defaults.AutomaticUpdates));
+        Assert.True(InstallerOptions.Defaults.MinimizeToTray); // the reminders must come with the window closed: into the tray by default
         Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--quiet", "--file-types=.ics"]));
         Assert.Empty(InstallerOptions.Parse(["--quiet", "--file-types=none"]).Choices.FileTypes!);
     }
