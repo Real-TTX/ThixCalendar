@@ -17,7 +17,7 @@ the user's choice (**sync mode** "Auf den Computern" | "Über MatCloud", default
 `/Calendar`): then the computers need no sign-in, get the events from MatCloud and change them through it; **ThixLauncher**
 (`../ThixLauncher`, its catalog `AppCatalog`) installs ThixCalendar and hands over its MatCloud sign-in.
 
-Stack: **.NET 10**, C#. **Avalonia 11.3** with **MatDesktop 0.5.0** (the desktop toolkit of MatDesign: Fluent in the colours of
+Stack: **.NET 10**, C#. **Avalonia 11.3** with **MatDesktop 0.5.1** (the desktop toolkit of MatDesign: Fluent in the colours of
 the tokens, title bar, menu, tray, setup window), SQLite (Microsoft.Data.Sqlite), Ical.Net (ICS + recurrences), SkiaSharp
 (tray badge). The desktop app follows MatDesign's rules DESK, TRAY and SETUP (MatDesign docs/DESKTOP.md).
 
@@ -105,7 +105,8 @@ src/ThixCalendar        (Avalonia app)
                         ThixCalendar's accent (#2F6FED), then Themes/Icons.axaml and Themes/Theme.axaml; ApplyTheme =
                         MatTheme.SetAppearance; ToggleReminderPauseAsync, ExitApplication. The menu of the program on macOS
                         is MatDesktop's (`UseMatAppMenu()` in Program, `MatAppMenu.Install` in Initialize): "Über ThixCalendar"
-                        opens the main window on About, "Einstellungen …" (⌘,) on the settings
+                        opens the main window on About, "Einstellungen …" (⌘,) on the settings, "ThixCalendar beenden" (⌘Q)
+                        ends it like the tray's "Beenden"
   MatDesktop/           COPY of MatDesign's desktop toolkit (never edited here): MatTheme, MatWindow, MatTitleBar, MatNav,
                         MatIcon, MatSettingRow/MatFormField, MatTray/MatTrayMenu, MatNotification, MatSetupWindow, MatVersion …
   MainWindow            a MatWindow like ThixClip that starts where it was (MatWindow.RestorePlacement: off the screens connected now

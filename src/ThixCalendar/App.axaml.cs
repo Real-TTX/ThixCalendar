@@ -60,7 +60,9 @@ public partial class App : Application
         // the menu of the program on macOS: "Über ThixCalendar" opens About, "Einstellungen …" the settings (both in the main window, shown first)
         MatAppMenu.Install(this, "ThixCalendar",
             about: () => ShowMainWindow(window => window.ShowAbout()),
-            settings: () => ShowMainWindow(window => window.ShowSettings()));
+            settings: () => ShowMainWindow(window => window.ShowSettings()),
+            // "beenden" (⌘Q) ends ThixCalendar as the tray's "Beenden" does (closing the window only hides it)
+            quit: () => ExitApplication());
         Resources.MergedDictionaries.Add((ResourceDictionary)AvaloniaXamlLoader.Load(new Uri("avares://ThixCalendar/Themes/Icons.axaml")));
         Resources.MergedDictionaries.Add((ResourceDictionary)AvaloniaXamlLoader.Load(new Uri("avares://ThixCalendar/Themes/Theme.axaml")));
     }
