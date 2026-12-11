@@ -57,6 +57,10 @@ public partial class App : Application
         // ThixCalendar speaks German, the texts of MatDesktop (title bar, menu, tray, setup) too.
         MatText.Language = "de";
         MatTheme.Install(this, new MatThemeOptions(Accent) { Icon = Ui.AppIcon });
+        // the menu of the program on macOS: "Über ThixCalendar" opens About, "Einstellungen …" the settings (both in the main window, shown first)
+        MatAppMenu.Install(this, "ThixCalendar",
+            about: () => ShowMainWindow(window => window.ShowAbout()),
+            settings: () => ShowMainWindow(window => window.ShowSettings()));
         Resources.MergedDictionaries.Add((ResourceDictionary)AvaloniaXamlLoader.Load(new Uri("avares://ThixCalendar/Themes/Icons.axaml")));
         Resources.MergedDictionaries.Add((ResourceDictionary)AvaloniaXamlLoader.Load(new Uri("avares://ThixCalendar/Themes/Theme.axaml")));
     }

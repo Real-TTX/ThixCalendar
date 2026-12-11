@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using MatDesktop;
 
 namespace ThixCalendar;
 
@@ -30,6 +31,8 @@ internal static class Program
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<App>()
             .UsePlatformDetect()
+            // macOS: the menu of the program has its own items in German (ausblenden, beenden …), MatAppMenu
+            .UseMatAppMenu()
             .With(new Win32PlatformOptions { OverlayPopups = true })
             .LogToTrace();
 }
