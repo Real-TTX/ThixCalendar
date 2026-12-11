@@ -47,8 +47,14 @@ public partial class App : Application
 
     public static App Instance => (App)Current!;
 
-    /// <summary>ThixCalendar's accent: the blue of its logo (the same in MatCloud's pages of ThixCalendar).</summary>
-    public const string Accent = "#2F6FED";
+    /// <summary>
+    /// ThixCalendar's accent: the orange of its icon (#EA580C, Matthix.Apps docs/ICONS.md) as a fill that carries white text (4.5:1 and more);
+    /// MatDesktop derives the other accent tokens of light and dark from it.
+    /// </summary>
+    public const string Accent = "#AE410C";
+
+    /// <summary>The accent as text and symbols on a light surface (4.5:1 and more on white), nearer the orange of the icon than the derived one.</summary>
+    public const string AccentText = "#CD4D0B";
 
     public override void Initialize()
     {
@@ -56,7 +62,7 @@ public partial class App : Application
 
         // ThixCalendar speaks German, the texts of MatDesktop (title bar, menu, tray, setup) too.
         MatText.Language = "de";
-        MatTheme.Install(this, new MatThemeOptions(Accent) { Icon = Ui.AppIcon });
+        MatTheme.Install(this, new MatThemeOptions(Accent, AccentText: AccentText) { Icon = Ui.AppIcon });
         // the menu of the program on macOS: "Über ThixCalendar" opens About, "Einstellungen …" the settings (both in the main window, shown first)
         MatAppMenu.Install(this, "ThixCalendar",
             about: () => ShowMainWindow(window => window.ShowAbout()),

@@ -1,8 +1,8 @@
 # ThixCalendar – Logo
 
-Ein Kalenderblatt mit Ringen, den Tagen einer Woche und dem markierten „Heute“ auf einer blauen Kachel – oben rechts ein
-korallenroter **Erinnerungs-Badge mit Glocke** (um die Erinnerungen geht es). Akzentfarbe **#2F6FED**, dunkles Blau
-**#163E9E**, Verlauf der Kachel **#5A9CFF → #1E5BE6**, Badge **#FF7A6B → #F0483B** (die Farbfamilie von ThixClip).
+Ein Kalenderblatt mit Ringen, den Tagen einer Woche und dem markierten „Heute“ auf einer Kachel – oben rechts ein
+**Erinnerungs-Badge mit Glocke** (um die Erinnerungen geht es). Hauptfarbe **#EA580C**, Kachel und Abstufungen nach dem Icon-System (Matthix.Apps `docs/ICONS.md`).
+UI-Akzent **#AE410C** (weißer Text darauf ≥ 4,5 : 1), Akzenttext auf Hell **#CD4D0B**.
 
 | Datei | Detailstufe | Einsatz |
 |---|---|---|

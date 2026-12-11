@@ -102,7 +102,7 @@ src/ThixCalendar.Core   (no UI) models, business layer (static classes), infrast
 src/ThixCalendar        (Avalonia app)
   Program / App         start-up: ProblemReports first, self test, Windows setup mode, single instance (mutex + pipe), tray,
                         sync, MatCloud (+ ThixLauncher's sign-in), reminders; Initialize installs MatDesktop's theme with
-                        ThixCalendar's accent (#2F6FED), then Themes/Icons.axaml and Themes/Theme.axaml; ApplyTheme =
+                        ThixCalendar's accent (#AE410C, text #CD4D0B; the icon's #EA580C), then Themes/Icons.axaml and Themes/Theme.axaml; ApplyTheme =
                         MatTheme.SetAppearance; ToggleReminderPauseAsync, ExitApplication. The menu of the program on macOS
                         is MatDesktop's (`UseMatAppMenu()` in Program, `MatAppMenu.Install` in Initialize): "Über ThixCalendar"
                         opens the main window on About, "Einstellungen …" (⌘,) on the settings, "ThixCalendar beenden" (⌘Q)
