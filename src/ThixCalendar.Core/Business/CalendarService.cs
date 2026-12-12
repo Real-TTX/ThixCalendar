@@ -1,6 +1,5 @@
 using ThixCalendar.Core.Infrastructure;
 using ThixCalendar.Core.Models;
-using ThixCalendar.Core.Providers;
 
 namespace ThixCalendar.Core.Business;
 

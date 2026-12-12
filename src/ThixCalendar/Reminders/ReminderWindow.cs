@@ -8,7 +8,6 @@ using Avalonia.Threading;
 using ThixCalendar.Controls;
 using ThixCalendar.Core.Business;
 using ThixCalendar.Core.Models;
-using ThixCalendar.Core.Providers;
 using MatDesktop;
 
 namespace ThixCalendar.Reminders;

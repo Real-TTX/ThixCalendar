@@ -1,14 +1,14 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
-using ThixCalendar.Core.Models;
+using ThixCalendar.Domain.Models;
 
-namespace ThixCalendar.Core.Providers;
+namespace ThixCalendar.Domain.Providers;
 
 /// <summary>
 /// Google Calendar (API v3). Recurring events come expanded (singleEvents=true); each occurrence has its own id and is
 /// changed alone. Timed events carry their offset, all-day events a date ("date") with an exclusive end.
 /// </summary>
-internal sealed class GoogleProvider(Func<CancellationToken, Task<string>> accessToken) : ICalendarProvider
+public sealed class GoogleProvider(Func<CancellationToken, Task<string>> accessToken) : ICalendarProvider
 {
     private const string Api = "https://www.googleapis.com/calendar/v3";
 
@@ -73,7 +73,7 @@ internal sealed class GoogleProvider(Func<CancellationToken, Task<string>> acces
             $"{Api}/calendars/{Uri.EscapeDataString(calendar.RemoteId)}/events/{Uri.EscapeDataString(calendarEvent.RemoteId)}",
             await accessToken(cancellationToken), null, cancellationToken, ignoreNotFound: true);
 
-    internal static JsonObject Body(CalendarEvent? previous, CalendarEvent calendarEvent)
+    public static JsonObject Body(CalendarEvent? previous, CalendarEvent calendarEvent)
     {
         var body = new JsonObject();
         if (previous is null || previous.Title != calendarEvent.Title)
@@ -112,7 +112,7 @@ internal sealed class GoogleProvider(Func<CancellationToken, Task<string>> acces
         ? new JsonObject { ["date"] = local.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), ["dateTime"] = null }
         : new JsonObject { ["dateTime"] = absolute.ToString("yyyy-MM-dd'T'HH:mm:ssK", CultureInfo.InvariantCulture), ["date"] = null };
 
-    internal static CalendarEvent? ReadEvent(JsonNode item)
+    public static CalendarEvent? ReadEvent(JsonNode item)
     {
         if (Text(item, "status") == "cancelled" || Text(item, "id").Length == 0)
         {

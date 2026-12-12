@@ -3,12 +3,11 @@ using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Nodes;
-using ThixCalendar.Core.Infrastructure;
 
-namespace ThixCalendar.Core.Providers;
+namespace ThixCalendar.Domain.Providers;
 
 /// <summary>How one identity provider signs in a desktop app (OAuth 2.0 authorization code with PKCE, loopback redirect).</summary>
-internal sealed record OAuthProfile(
+public sealed record OAuthProfile(
     string ProviderName,
     string AuthorizeUrl,
     string TokenUrl,
@@ -42,14 +41,14 @@ internal sealed record OAuthProfile(
 }
 
 /// <summary>What a token endpoint handed out.</summary>
-internal sealed record OAuthTokens(string AccessToken, string? RefreshToken, DateTimeOffset ExpiresAt, string? IdToken);
+public sealed record OAuthTokens(string AccessToken, string? RefreshToken, DateTimeOffset ExpiresAt, string? IdToken);
 
 /// <summary>
 /// Signs in in the user's browser: a one-off listener on the loopback address receives the answer (no browser control
 /// inside the app, the password never passes through ThixCalendar), the code is exchanged with PKCE. Refresh tokens are
 /// stored by the business layer (TokenStore); access tokens live in memory only.
 /// </summary>
-internal static class OAuthClient
+public static class OAuthClient
 {
     public static readonly TimeSpan SignInTimeout = TimeSpan.FromMinutes(5);
 
@@ -182,7 +181,7 @@ internal static class OAuthClient
 
         var error = body["error"]?.GetValue<string>() ?? $"HTTP {(int)status}";
         var description = body["error_description"]?.GetValue<string>() ?? "";
-        Log.Warning($"{profile.ProviderName} token request failed: {error}");
+        ProviderLog.Warning($"{profile.ProviderName} token request failed: {error}");
         if (error is "invalid_grant" or "interaction_required" or "invalid_client" or "unauthorized_client")
         {
             throw new ProviderException(error == "invalid_client" || error == "unauthorized_client"
@@ -202,12 +201,12 @@ internal static class OAuthClient
     /// Microsoft's answers when the company does not let its users allow apps themselves: AADSTS65001 (no consent yet),
     /// AADSTS90094 / 90095 (an administrator has to approve).
     /// </summary>
-    internal static bool NeedsAdminConsent(string description) =>
+    public static bool NeedsAdminConsent(string description) =>
         description.Contains("AADSTS65001", StringComparison.Ordinal) || description.Contains("AADSTS90094", StringComparison.Ordinal) ||
         description.Contains("AADSTS90095", StringComparison.Ordinal);
 
     /// <summary>The address an administrator opens once to allow ThixCalendar for the whole company ("organizations": their own).</summary>
-    internal static string AdminConsentUrl(string clientId) =>
+    public static string AdminConsentUrl(string clientId) =>
         $"https://login.microsoftonline.com/organizations/v2.0/adminconsent?client_id={clientId}" +
         "&scope=https://graph.microsoft.com/.default&redirect_uri=http://localhost";
 

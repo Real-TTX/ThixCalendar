@@ -1,16 +1,16 @@
 using System.Text.RegularExpressions;
-using ThixCalendar.Core.Models;
+using ThixCalendar.Domain.Models;
 
-namespace ThixCalendar.Core.Providers;
+namespace ThixCalendar.Domain.Providers;
 
 /// <summary>A calendar as its provider lists it.</summary>
-internal sealed record RemoteCalendar(string RemoteId, string Name, string? Color, bool IsReadOnly, bool IsPrimary, int? DefaultReminderMinutes);
+public sealed record RemoteCalendar(string RemoteId, string Name, string? Color, bool IsReadOnly, bool IsPrimary, int? DefaultReminderMinutes);
 
 /// <summary>
 /// One calendar service (Microsoft Graph, Google Calendar, an ICS address). Events come back as
 /// <see cref="CalendarEvent"/> rows without Id/CalendarId; recurring events are expanded into their occurrences.
 /// </summary>
-internal interface ICalendarProvider
+public interface ICalendarProvider
 {
     Task<IReadOnlyList<RemoteCalendar>> ListCalendarsAsync(CancellationToken cancellationToken);
 

@@ -5,7 +5,6 @@ using Avalonia.Threading;
 using ThixCalendar.Core.Business;
 using ThixCalendar.Core.Infrastructure;
 using ThixCalendar.Core.Models;
-using ThixCalendar.Core.Providers;
 
 namespace ThixCalendar;
 

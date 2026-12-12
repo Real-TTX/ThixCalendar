@@ -2,7 +2,6 @@ using System.Net;
 using System.Text.Json.Nodes;
 using ThixCalendar.Core.Business;
 using ThixCalendar.Core.Models;
-using ThixCalendar.Core.Providers;
 
 namespace ThixCalendar.Tests;
 

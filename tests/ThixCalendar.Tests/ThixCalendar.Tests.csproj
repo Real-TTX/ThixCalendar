@@ -22,6 +22,9 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Using Include="ThixCalendar.Domain.Tests" />
+    <Compile Include="..\ThixCalendar.Domain.Tests\Events.cs" Link="Events.cs" />
+    <Compile Include="..\ThixCalendar.Domain.Tests\Ics.cs" Link="Ics.cs" />
   </ItemGroup>
 
   <ItemGroup>

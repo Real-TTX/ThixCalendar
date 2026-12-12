@@ -24,9 +24,12 @@ the tokens, title bar, menu, tray, setup window), SQLite (Microsoft.Data.Sqlite)
 ## Build / run / test
 
 - `dotnet build ThixCalendar.slnx` – expected: 0 warnings, 0 errors.
-- **The providers are copied into MatCloud** (its calendar module syncs on the server with the same code): after a change of
-  `Models/CalendarModels.cs` or `Providers/*` run `node tools/providers-copy.js ../MatCloud/src/Apps/MatCloud.Apps.Calendar` and
-  commit it in MatCloud (its tests hold the copy to `thixcalendar.version`).
+- **The domain is the package ThixCalendar.Domain** (`src/ThixCalendar.Domain`: the models of calendars and the providers; MatDesign
+  `docs/DOMAIN-PACKAGES.md`). This repository takes it as a project; MatCloud's module Calendar (it syncs on the server with the same code) takes it
+  as the NuGet package from GitHub Packages. A change there needs a new `<Version>` in `ThixCalendar.Domain.csproj`: `.github/workflows/domain.yml`
+  publishes it on dev/main and tags `ThixCalendar.Domain/v<version>` (a change without one fails); then raise `ThixCalendarDomainVersion` in MatCloud.
+  The package is trimmable (no reflection: JSON only through JsonNode). `Infrastructure/DomainHooks.cs` sets its user agent and log sink.
+  `dotnet test tests/ThixCalendar.Domain.Tests`: Graph / Google / ICS read and written (`Events`, `Ics` are linked into ThixCalendar.Tests too).
 - `dotnet test tests/ThixCalendar.Tests` – reminder rules (pure `ReminderService.ComputeDue` with explicit times, and
   through the database), events / accounts / settings with validation and policies, Graph / Google / ICS parsing, sync
   against fake providers (`FakeHttp` replaces the network via `ProviderHttp.HandlerForTests`, `AccountService.SignInForTests`
@@ -58,10 +61,16 @@ the tokens, title bar, menu, tray, setup window), SQLite (Microsoft.Data.Sqlite)
 ## Map
 
 ```
-src/ThixCalendar.Core   (no UI) models, business layer (static classes), infrastructure, providers, native bits
+src/ThixCalendar.Domain (the domain package, no UI, no store) models and providers
   Models/               CalendarAccount (Kind Local/Microsoft/Google/Ics, State), CalendarInfo, CalendarEvent (absolute
                         Start/End; all-day = dates at midnight UTC, StartLocal/EndLocal; OccurrenceKey), EventItem,
-                        EventQuery, CalendarColors, AppSettings (reminders, sync, app registrations, updates, CloudSettings, the main window WindowX / WindowY /
+                        EventQuery, CalendarColors
+  Providers/            ICalendarProvider; GraphProvider (calendarView expanded, Prefer: local time zone + text body, PATCH
+                        only changed fields), GoogleProvider (singleEvents, popup reminders, attendee answer), IcsProvider
+                        (Ical.Net, read-only), OAuthClient (PKCE, loopback TcpListener on IPv4+IPv6, token refresh),
+                        ProviderHttp (one HttpClient, JsonNode only, ProviderException, UserAgent), ProviderLog (Sink), MeetingLinks (Teams/Meet/Zoom/Webex)
+src/ThixCalendar.Core   (no UI) business layer (static classes), infrastructure, native bits
+  Models/               AppSettings (reminders, sync, app registrations, updates, CloudSettings, the main window WindowX / WindowY /
                         WindowWidth / WindowHeight / WindowMode – MatDesktop's MatWindowPlacement, only SettingsService.Remember writes it),
                         BusinessException; an account has a SyncId, an own calendar and its events a key of their own (RemoteId)
   Business/             CalendarService (queries, save/delete – provider first, then the store; validation and permission:
@@ -90,11 +99,8 @@ src/ThixCalendar.Core   (no UI) models, business layer (static classes), infrast
                         sign-in to MatCloud and forget it here / let it go back to the computers)
   Infrastructure/       CalendarStore (SQLite calendar.db: Account, Calendar, CalendarEvent, ReminderState; ReplaceEvents keeps
                         row ids of known remote keys), SettingsStore (settings.json), TokenStore (DPAPI / Keychain), AppPaths,
-                        AppInfo (version, channel, built-in client ids), Log, ProblemReports (crash / hang reports)
-  Providers/            ICalendarProvider; GraphProvider (calendarView expanded, Prefer: local time zone + text body, PATCH
-                        only changed fields), GoogleProvider (singleEvents, popup reminders, attendee answer), IcsProvider
-                        (Ical.Net, read-only), OAuthClient (PKCE, loopback TcpListener on IPv4+IPv6, token refresh),
-                        ProviderHttp (one HttpClient, JsonNode only, ProviderException), MeetingLinks (Teams/Meet/Zoom/Webex)
+                        AppInfo (version, channel, built-in client ids), Log, ProblemReports (crash / hang reports), DomainHooks (the
+                        package's user agent and log sink)
   MatCloud/             COPY of MatCloud's contract (never edited here): CloudContract, CloudApps, Devices, Handoff (CloudHandoff),
                         Sync (the general sync), MatCloudClient
   Platform/             Chime (own two-note WAV via winmm on Windows, afplay "Glass" on macOS), WindowActivation, Windows/ShellLink,

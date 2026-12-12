@@ -1,15 +1,15 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
-using ThixCalendar.Core.Models;
+using ThixCalendar.Domain.Models;
 
-namespace ThixCalendar.Core.Providers;
+namespace ThixCalendar.Domain.Providers;
 
 /// <summary>
 /// Microsoft 365 / Exchange Online / Outlook.com through Microsoft Graph (v1.0). Times are asked for in the local time
 /// zone of this computer (Prefer: outlook.timezone): timed events are converted to absolute times, all-day events keep
 /// their dates. Recurring events come expanded (calendarView); every occurrence has its own id and is changed alone.
 /// </summary>
-internal sealed class GraphProvider(Func<CancellationToken, Task<string>> accessToken) : ICalendarProvider
+public sealed class GraphProvider(Func<CancellationToken, Task<string>> accessToken) : ICalendarProvider
 {
     private const string Graph = "https://graph.microsoft.com/v1.0";
 
@@ -80,7 +80,7 @@ internal sealed class GraphProvider(Func<CancellationToken, Task<string>> access
     }
 
     /// <summary>The time zone Graph speaks with us: the computer's, as a Windows id (Graph's own naming).</summary>
-    internal static string TimeZoneId
+    public static string TimeZoneId
     {
         get
         {
@@ -100,7 +100,7 @@ internal sealed class GraphProvider(Func<CancellationToken, Task<string>> access
     };
 
     /// <summary>The fields of a new event, or only the changed ones of an existing one.</summary>
-    internal static JsonObject Body(CalendarEvent? previous, CalendarEvent calendarEvent)
+    public static JsonObject Body(CalendarEvent? previous, CalendarEvent calendarEvent)
     {
         var body = new JsonObject();
         if (previous is null || previous.Title != calendarEvent.Title)
@@ -145,7 +145,7 @@ internal sealed class GraphProvider(Func<CancellationToken, Task<string>> access
     };
 
     /// <summary>One event of Graph as a row (null for cancelled occurrences).</summary>
-    internal static CalendarEvent? ReadEvent(JsonNode item)
+    public static CalendarEvent? ReadEvent(JsonNode item)
     {
         if (item["isCancelled"]?.GetValue<bool>() == true || Text(item, "id").Length == 0)
         {

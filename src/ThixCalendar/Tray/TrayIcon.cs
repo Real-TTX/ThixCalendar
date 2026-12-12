@@ -140,7 +140,7 @@ internal sealed class TrayIcon : IDisposable
             if (calendarEvent.MeetingUrl.Length > 0 && !calendarEvent.IsAllDay && calendarEvent.Start - now < TimeSpan.FromMinutes(30) && calendarEvent.End > now)
             {
                 var url = calendarEvent.MeetingUrl;
-                _menu.Items.Add(Item($"      ↳ {Core.Providers.MeetingLinks.ServiceName(url)} beitreten", () => Ui.OpenExternal(url)));
+                _menu.Items.Add(Item($"      ↳ {ThixCalendar.Domain.Providers.MeetingLinks.ServiceName(url)} beitreten", () => Ui.OpenExternal(url)));
             }
         }
 

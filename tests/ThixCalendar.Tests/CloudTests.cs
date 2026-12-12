@@ -301,7 +301,7 @@ public sealed class CloudTests : IDisposable
     /// <summary>Microsoft "signs in" (ThixCalendar's own registration, as MatCloud needs it) and Graph names the account.</summary>
     private void SignInAtMicrosoft()
     {
-        AccountService.SignInForTests = (_, _) => Task.FromResult(new ThixCalendar.Core.Providers.OAuthTokens("access-1", "refresh-1", DateTimeOffset.UtcNow.AddHours(1), null));
+        AccountService.SignInForTests = (_, _) => Task.FromResult(new ThixCalendar.Domain.Providers.OAuthTokens("access-1", "refresh-1", DateTimeOffset.UtcNow.AddHours(1), null));
         _data.Http.Json("graph.microsoft.com/v1.0/me?", """{"displayName":"Anna","mail":"anna@firma.de"}""");
     }
 

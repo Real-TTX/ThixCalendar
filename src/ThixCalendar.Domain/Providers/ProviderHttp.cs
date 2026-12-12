@@ -2,9 +2,8 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json.Nodes;
-using ThixCalendar.Core.Infrastructure;
 
-namespace ThixCalendar.Core.Providers;
+namespace ThixCalendar.Domain.Providers;
 
 /// <summary>A provider refused or failed. <see cref="IsSignInExpired"/>: the account has to sign in again.</summary>
 public sealed class ProviderException(string message, bool isSignInExpired = false, Exception? inner = null) : Exception(message, inner)
@@ -16,7 +15,7 @@ public sealed class ProviderException(string message, bool isSignInExpired = fal
 /// The one HTTP client of the calendar providers (Graph, Google, ICS, the OAuth token endpoints). JSON goes through
 /// JsonNode: no reflection, nothing a trimmed build could lose. Tests replace the network with <see cref="HandlerForTests"/>.
 /// </summary>
-internal static class ProviderHttp
+public static class ProviderHttp
 {
     private static readonly object Gate = new();
     private static HttpClient? _client;
@@ -24,6 +23,12 @@ internal static class ProviderHttp
 
     /// <summary>Tests answer every request themselves (null = the network).</summary>
     public static HttpMessageHandler? HandlerForTests { get; set; }
+
+    /// <summary>
+    /// The user agent of every request: the app sets it once at its start, before the first request (ThixCalendar: <c>ThixCalendar/&lt;build&gt;</c>,
+    /// MatCloud: <c>ThixCalendar/MatCloud</c>).
+    /// </summary>
+    public static string UserAgent { get; set; } = "ThixCalendar";
 
     public static HttpClient Client
     {
@@ -40,7 +45,7 @@ internal static class ProviderHttp
                     ? new HttpClient(new SocketsHttpHandler { AutomaticDecompression = DecompressionMethods.All, PooledConnectionLifetime = TimeSpan.FromMinutes(10) })
                     : new HttpClient(HandlerForTests, disposeHandler: false);
                 _client.Timeout = TimeSpan.FromSeconds(60);
-                _client.DefaultRequestHeaders.UserAgent.ParseAdd($"ThixCalendar/{AppInfo.BuildNumber}");
+                _client.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);
                 _clientHandler = HandlerForTests;
                 return _client;
             }

@@ -1,4 +1,4 @@
-namespace ThixCalendar.Core.Models;
+namespace ThixCalendar.Domain.Models;
 
 /// <summary>Where the calendars of an account come from.</summary>
 public enum AccountKind

@@ -5,7 +5,6 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using ThixCalendar.Core.Models;
-using ThixCalendar.Core.Providers;
 using MatDesktop;
 
 namespace ThixCalendar.Controls;

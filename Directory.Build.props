@@ -14,6 +14,12 @@
     <SatelliteResourceLanguages>de;en</SatelliteResourceLanguages>
   </PropertyGroup>
 
+  <!-- The domain (src/ThixCalendar.Domain): its namespaces are global in every project. -->
+  <ItemGroup>
+    <Using Include="ThixCalendar.Domain.Models" />
+    <Using Include="ThixCalendar.Domain.Providers" />
+  </ItemGroup>
+
   <!--
     Versioning (single source of truth: Major/Minor below). CI sets Channel / BuildNumber / BuildDate:
       release : <major>.<minor>.<build>-<date>   e.g. 0.1.42-20261115   (branch main)

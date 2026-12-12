@@ -3,7 +3,6 @@ using Avalonia.Interactivity;
 using ThixCalendar.Controls;
 using ThixCalendar.Core.Business;
 using ThixCalendar.Core.Models;
-using ThixCalendar.Core.Providers;
 using ThixCalendar.Dialogs;
 
 namespace ThixCalendar.Pages;

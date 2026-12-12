@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    ThixCalendar.Domain: the domain of ThixCalendar, once for the desktop app and MatCloud's module Calendar (which keeps the accounts in step on the
+    server with the same code) – the models of accounts, calendars and events, and the providers (Microsoft Graph, Google Calendar, ICS, the OAuth
+    token calls, the one HTTP client). ThixCalendar takes it as a project, MatCloud as the NuGet package ThixCalendar.Domain from GitHub Packages
+    (MatDesign docs/DOMAIN-PACKAGES.md). No files, no database, no UI; JSON only through JsonNode (no reflection: trimmable, IsAotCompatible).
+    The app sets ProviderHttp.UserAgent and ProviderLog.Sink at its start.
+
+    The version is set here by hand (SemVer): CI (.github/workflows/domain.yml) publishes a version that is not published yet and tags it
+    ThixCalendar.Domain/v<version>; a change of this folder without a new version fails the run.
+  -->
+  <PropertyGroup>
+    <RootNamespace>ThixCalendar.Domain</RootNamespace>
+    <AssemblyName>ThixCalendar.Domain</AssemblyName>
+
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <InformationalVersion>$(Version)</InformationalVersion>
+
+    <IsPackable>true</IsPackable>
+    <PackageId>ThixCalendar.Domain</PackageId>
+    <Description>The domain of ThixCalendar: models of accounts, calendars and events, and the calendar providers (Microsoft Graph, Google, ICS, OAuth).</Description>
+    <RepositoryUrl>https://github.com/Real-TTX/ThixCalendar</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/Real-TTX/ThixCalendar/tree/main/src/ThixCalendar.Domain</PackageProjectUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsTrimmable>true</IsTrimmable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ThixCalendar.Domain.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Ical.Net" Version="5.*" />
+  </ItemGroup>
+
+</Project>

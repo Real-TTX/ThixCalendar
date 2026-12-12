@@ -1,15 +1,19 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    Models, business layer (static classes), infrastructure (SQLite store, settings, protected tokens, OAuth, the calendar
-    providers Microsoft Graph / Google Calendar / ICS) and the native bits (sound) of the desktop app for Windows and
-    macOS. No UI.
+    Models, business layer (static classes), infrastructure (SQLite store, settings, protected tokens) and the native bits (sound) of the desktop
+    app for Windows and macOS. No UI. The models of calendars and the providers (Microsoft Graph, Google Calendar, ICS, OAuth) are the domain
+    package ThixCalendar.Domain (src/ThixCalendar.Domain), which MatCloud takes from GitHub Packages.
   -->
   <PropertyGroup>
     <RootNamespace>ThixCalendar.Core</RootNamespace>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <SupportedOSPlatformVersion Condition="'$(OS)' == 'Windows_NT'">10.0.17763.0</SupportedOSPlatformVersion>
   </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ThixCalendar.Domain\ThixCalendar.Domain.csproj" />
+  </ItemGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="ThixCalendar.Tests" />
@@ -22,7 +26,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Ical.Net" Version="5.*" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
     <PackageReference Include="SkiaSharp" Version="2.88.9" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.15" />

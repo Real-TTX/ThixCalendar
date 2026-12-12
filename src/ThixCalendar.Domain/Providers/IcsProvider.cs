@@ -1,16 +1,16 @@
 using Ical.Net.DataTypes;
-using ThixCalendar.Core.Models;
+using ThixCalendar.Domain.Models;
 using IcalCalendar = Ical.Net.Calendar;
 using IcalEvent = Ical.Net.CalendarComponents.CalendarEvent;
 
-namespace ThixCalendar.Core.Providers;
+namespace ThixCalendar.Domain.Providers;
 
 /// <summary>
 /// A subscribed iCalendar address (read-only): Google's "secret address in iCal format", a published Outlook / Exchange
 /// calendar, holidays, school dates … One address is one calendar. Recurrences, exceptions and time zones are expanded
 /// by Ical.Net.
 /// </summary>
-internal sealed class IcsProvider(string url) : ICalendarProvider
+public sealed class IcsProvider(string url) : ICalendarProvider
 {
     /// <summary>webcal:// is http(s) for us.</summary>
     public static string NormalizeUrl(string url)
@@ -48,7 +48,7 @@ internal sealed class IcsProvider(string url) : ICalendarProvider
     public Task DeleteEventAsync(CalendarInfo calendar, CalendarEvent calendarEvent, CancellationToken cancellationToken) =>
         throw new ProviderException("Ein abonnierter Kalender (ICS) kann nur gelesen werden.");
 
-    internal static IcalCalendar Parse(string text)
+    public static IcalCalendar Parse(string text)
     {
         try
         {
@@ -61,7 +61,7 @@ internal sealed class IcsProvider(string url) : ICalendarProvider
     }
 
     /// <summary>The occurrences that overlap [from, to) as rows; the key is the UID plus the start of the occurrence.</summary>
-    internal static List<CalendarEvent> Expand(IcalCalendar calendar, DateTimeOffset from, DateTimeOffset to)
+    public static List<CalendarEvent> Expand(IcalCalendar calendar, DateTimeOffset from, DateTimeOffset to)
     {
         var events = new List<CalendarEvent>();
         // Start a day early: an occurrence that began before the window and still runs belongs in it.

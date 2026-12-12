@@ -158,7 +158,7 @@ public partial class EventsPage : UserControl, IRefreshable
                 new TextBlock { Text = Ui.TimeRange(calendarEvent), FontSize = 12.5, Foreground = Ui.Brush("Mat.TextMuted") },
             },
         };
-        var details = calendarEvent.Location.Length > 0 ? calendarEvent.Location : calendarEvent.MeetingUrl.Length > 0 ? Core.Providers.MeetingLinks.ServiceName(calendarEvent.MeetingUrl) : "";
+        var details = calendarEvent.Location.Length > 0 ? calendarEvent.Location : calendarEvent.MeetingUrl.Length > 0 ? ThixCalendar.Domain.Providers.MeetingLinks.ServiceName(calendarEvent.MeetingUrl) : "";
         var what = new StackPanel
         {
             VerticalAlignment = VerticalAlignment.Center,
