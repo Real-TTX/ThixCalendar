@@ -105,6 +105,7 @@ public sealed class PageTests
 
         var html = await client.GetStringAsync("/Calendar");
         Assert.Contains("/_content/ThixCalendar.Web/js/calendar-schedule.js", html);
+        Assert.Contains("/_content/ThixCalendar.Web/css/calendar.css", html);
         Assert.DoesNotContain("Google im Browser", await client.GetStringAsync("/Calendar/Settings")); // only for administrators
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/Calendar/Event?key=nope&src=own")).StatusCode);
     }

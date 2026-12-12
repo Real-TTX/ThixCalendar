@@ -36,6 +36,31 @@ public sealed class AdapterTests
         Assert.Equal(("calendar", "MatCloud"), (sync.LastApp, sync.LastActor!.Source));
         Assert.Equal(new CalendarStoredItem("cloud-events", "acc1/a/b", "{}", "h", DateTime.UnixEpoch, "MatCloud"), found);
         Assert.Null(await store.FindAsync(5, "cloud-events", "acc1/a", CancellationToken.None)); // a key, not a prefix
+        Assert.Equal(["acc1/a/b"], (await store.HashesAsync(5, "cloud-events", "acc1/", CancellationToken.None)).Keys);
+        Assert.Empty(await store.ReadAsync(5, "cloud-events", "acc2/", CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task A_long_push_goes_in_batches_of_a_device_push()
+    {
+        var sync = new FakeSync();
+        var changes = Enumerable.Range(0, 450).Select(i => new CalendarItemChange("cloud-events", $"acc1/a/{i}", "{}", "h", DateTimeOffset.UnixEpoch)).ToList();
+
+        await new CloudItemStore(sync).PushAsync(CalendarActor.Server(5), changes, CancellationToken.None);
+
+        Assert.Equal(450, (await sync.ItemsAsync(new Actor(5, false), "calendar", "cloud-events")).Count);
+    }
+
+    [Fact]
+    public void A_device_answer_is_MatClouds_JSON()
+    {
+        var error = CalendarDeviceApi.Error(400, "Das Konto fehlt.", "account");
+        var ok = CalendarDeviceApi.Answer(ThixCalendar.Web.Hosting.Outcome<ThixCalendar.Web.Items.CalendarCloudAccount>.Success(
+            new(ThixCalendar.Web.Items.CalendarAccountKind.Microsoft, "a@b.de", ThixCalendar.Web.Items.CalendarCloudState.Ready, null)));
+
+        Assert.Equal(400, ((Microsoft.AspNetCore.Http.IStatusCodeHttpResult)error).StatusCode);
+        Assert.Equal(404, ((Microsoft.AspNetCore.Http.IStatusCodeHttpResult)CalendarDeviceApi.Answer(ThixCalendar.Web.Hosting.Outcome<string>.Missing())).StatusCode);
+        Assert.NotNull(ok);
     }
 
     [Fact]
@@ -45,40 +70,38 @@ public sealed class AdapterTests
         Assert.Equal(("calendar", "/Calendar", "_CalendarMenu", true), (module.AppId, module.Home, module.MenuPartial, module.UsesGeneralSync));
         Assert.Equal(["mail"], module.GuestApps);
         Assert.Equal([typeof(CalendarDb)], module.DbContexts);
-        Assert.Equal(["/_content/ThixCalendar.Web/css/calendar.css"], module.Stylesheets);
     }
 
     private sealed class FakeSync : IGeneralSync
     {
-        private readonly List<(long User, ModuleSyncItem Item)> _items = [];
+        private readonly List<(long User, SyncEntry Item)> _items = [];
 
         public string? LastApp { get; private set; }
 
         public Actor? LastActor { get; private set; }
 
-        public Task<IReadOnlyList<ModuleSyncItem>> ReadAsync(long userId, string app, string collection, string? keyPrefix, CancellationToken ct) =>
-            Task.FromResult<IReadOnlyList<ModuleSyncItem>>(_items.Where(i => i.User == userId && i.Item.Collection == collection && !i.Item.IsDeleted &&
-                                                                              (keyPrefix is null || i.Item.Key.StartsWith(keyPrefix, StringComparison.Ordinal)))
+        public Task<IReadOnlyList<SyncEntry>> ItemsAsync(Actor actor, string appId, string collection, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<SyncEntry>>(_items.Where(i => i.User == actor.UserId && i.Item.Collection == collection && !i.Item.IsDeleted)
                 .Select(i => i.Item).ToList());
 
-        public Task<IReadOnlyDictionary<string, string?>> HashesAsync(long userId, string app, string collection, string? keyPrefix, CancellationToken ct) =>
-            throw new NotSupportedException();
-
-        public Task PushAsync(Actor actor, string app, IReadOnlyList<ModuleSyncItem> items, CancellationToken ct)
+        public Task<IReadOnlyList<SyncWrite>> PushAsync(Actor actor, string appId, IReadOnlyList<SyncEntry> items, CancellationToken ct = default)
         {
-            (LastActor, LastApp) = (actor, app);
+            (LastActor, LastApp) = (actor, appId);
             _items.AddRange(items.Select(i => (actor.UserId, i with { Source = actor.Source })));
-            return Task.CompletedTask;
+            return Task.FromResult<IReadOnlyList<SyncWrite>>([.. items.Select(i => new SyncWrite(i.Collection, i.Key, 1, true))]);
         }
 
-        public Task<long> LatestAsync(long userId, string app, CancellationToken ct) => Task.FromResult(0L);
+        public Task<IReadOnlyList<SyncWrite>> ChangeAsync(Actor actor, string appId, Func<Task<IReadOnlyList<SyncEntry>>> change, CancellationToken ct = default) =>
+            throw new NotSupportedException();
 
-        public Task<long> WaitAsync(Actor actor, string app, long since, TimeSpan timeout, CancellationToken ct) => Task.FromResult(0L);
+        public Task<long> LatestAsync(long userId, string appId, CancellationToken ct = default) => Task.FromResult(0L);
 
-        public Task<AppUsage> UsageAsync(long userId, string app, CancellationToken ct) => Task.FromResult(AppUsage.None);
+        public Task<long> WaitAsync(Actor actor, string appId, long since, TimeSpan timeout, CancellationToken ct = default) => Task.FromResult(0L);
 
-        public Task<AppUsage> TotalUsageAsync(string app, CancellationToken ct) => Task.FromResult(AppUsage.None);
+        public Task<AppUsage> UsageAsync(long userId, string appId, CancellationToken ct = default) => Task.FromResult(AppUsage.None);
 
-        public Task DeleteAsync(long userId, string app, CancellationToken ct) => Task.CompletedTask;
+        public Task<AppUsage> TotalUsageAsync(string appId, CancellationToken ct = default) => Task.FromResult(AppUsage.None);
+
+        public Task DeleteAsync(long userId, string appId, CancellationToken ct = default) => Task.CompletedTask;
     }
 }

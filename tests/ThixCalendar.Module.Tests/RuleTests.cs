@@ -57,10 +57,20 @@ public sealed class RuleTests
     }
 
     [Fact]
-    public void The_adapter_names_the_contract_major_it_was_built_for()
+    public void The_adapter_is_built_for_major_1_of_the_contract()
     {
-        MatCloud.Modules.ICloudModule module = new CalendarModule();
-        Assert.Equal(1, module.ContractMajor);
+        var contract = Adapter.GetReferencedAssemblies().Single(a => a.Name == MatCloud.Modules.ModuleSdk.AssemblyName);
+        Assert.Equal(MatCloud.Modules.ModuleSdk.Major, contract.Version!.Major);
+    }
+
+    [Fact]
+    public void Its_own_tables_and_their_history_are_in_its_own_schema()
+    {
+        using var db = new ThixCalendar.Web.Data.CalendarDbDesignFactory().CreateDbContext([]);
+        Assert.Equal("calendar", Microsoft.EntityFrameworkCore.RelationalModelExtensions.GetDefaultSchema(db.Model));
+        var relational = Microsoft.EntityFrameworkCore.Infrastructure.AccessorExtensions.GetService<Microsoft.EntityFrameworkCore.Infrastructure.IDbContextOptions>(db)
+            .Extensions.OfType<Microsoft.EntityFrameworkCore.Infrastructure.RelationalOptionsExtension>().Single();
+        Assert.Equal("calendar", relational.MigrationsHistoryTableSchema);
     }
 
     private static string Root()

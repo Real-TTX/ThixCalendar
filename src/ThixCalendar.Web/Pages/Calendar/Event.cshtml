@@ -12,6 +12,8 @@
     var back = Model.IsNew ? "/Calendar" : $"/Calendar?view=week&date={Model.StartDate}";
 }
 
+<partial name="_CalendarStyles" />
+
 @section TopActions {
     <partial name="_CalendarTopActions" />
 }

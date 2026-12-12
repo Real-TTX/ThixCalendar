@@ -15,6 +15,9 @@
     <FileVersion>$(ThixCalendarModuleVersion).0</FileVersion>
     <InformationalVersion>$(ThixCalendarModuleVersion)</InformationalVersion>
 
+    <!-- MatCloud's module contract the adapter is built for (GitHub Packages; MatCloud supplies the assembly at run time) -->
+    <MatCloudModulesVersion>1.0.0</MatCloudModulesVersion>
+
     <ModuleEfCoreVersion>10.0.15</ModuleEfCoreVersion>
     <ModuleNpgsqlVersion>10.0.4</ModuleNpgsqlVersion>
   </PropertyGroup>

@@ -11,7 +11,8 @@ namespace ThixCalendar.CloudModule;
 /// <summary>
 /// ThixCalendar in MatCloud: the calendars of an account in the browser (pages <c>/Calendar</c> of ThixCalendar.Web) and the accounts MatCloud keeps in
 /// step on the server (ThixCalendar.Web's worker). ThixCalendar keeps its data in the general sync (<see cref="UsesGeneralSync"/>); its own table
-/// (the protected sign-ins and how the last sync went) is in ThixCalendar's schema <c>calendar</c> (<see cref="DbContexts"/>).
+/// (the protected sign-ins and how the last sync went) is in ThixCalendar's schema <c>calendar</c> (<see cref="DbContexts"/>, migrated by MatCloud after
+/// its own model).
 /// </summary>
 public sealed class CalendarModule : ICloudModule
 {
@@ -34,14 +35,10 @@ public sealed class CalendarModule : ICloudModule
 
     public string MenuPartial => CalendarWeb.MenuPartial;
 
-    public long? MaxRequestBodyBytes => null;
-
     public bool UsesGeneralSync => true;
 
     /// <summary>ThixMail shows the calendar of its account and answers invitations (MatCloud.Contract CalendarContract.GuestApps).</summary>
     public IReadOnlyList<string> GuestApps { get; } = ["mail"];
-
-    public IReadOnlyList<string> Stylesheets { get; } = [CalendarWeb.Stylesheet];
 
     public IReadOnlyList<Type> DbContexts { get; } = [typeof(CalendarDb)];
 
@@ -51,7 +48,7 @@ public sealed class CalendarModule : ICloudModule
         Domain.Providers.ProviderHttp.UserAgent = "ThixCalendar/MatCloud";
         services.AddThixCalendarWeb(options =>
         {
-            options.ConnectionString = provider => provider.GetRequiredService<IModuleHost>().ConnectionString;
+            options.ConnectionString = provider => provider.GetRequiredService<IModuleDatabase>().ConnectionString;
             options.ProtectionPurpose = ProtectionPurpose;
             options.GoogleAppSecret = Environment.GetEnvironmentVariable("MATCLOUD_CALENDAR_GOOGLE_SECRET");
             options.GoogleWebClientId = Environment.GetEnvironmentVariable("MATCLOUD_CALENDAR_GOOGLE_WEB_CLIENT_ID");

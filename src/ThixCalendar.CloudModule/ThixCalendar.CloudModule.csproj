@@ -33,12 +33,9 @@
     <ProjectReference Include="..\ThixCalendar.Web\ThixCalendar.Web.csproj" />
   </ItemGroup>
 
-  <!-- MatCloud's contract: the package once it is published (MatCloudModulesVersion in module.props), the stand-in until then -->
-  <ItemGroup Condition="'$(MatCloudModulesVersion)' != ''">
+  <!-- MatCloud's contract, the only thing of MatCloud the adapter knows; MatCloud supplies the assembly (PrivateAssets) -->
+  <ItemGroup>
     <PackageReference Include="MatCloud.Modules" Version="$(MatCloudModulesVersion)" PrivateAssets="all" />
-  </ItemGroup>
-  <ItemGroup Condition="'$(MatCloudModulesVersion)' == ''">
-    <ProjectReference Include="..\MatCloud.Modules.Preview\MatCloud.Modules.Preview.csproj" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>

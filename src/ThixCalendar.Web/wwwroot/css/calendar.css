@@ -1,6 +1,6 @@
 /* ThixCalendar on the web (ThixCalendar.Web): the stylesheet of its pages. The pages wear MatUi (the host's toolkit) and only these classes of their
-   own (prefix tcal-); nothing here depends on the host's stylesheet. Served as /_content/ThixCalendar.Web/css/calendar.css; the host puts it into the
-   head of the module's pages. */
+   own (prefix tcal-); nothing here depends on the host's stylesheet. Served as /_content/ThixCalendar.Web/css/calendar.css; every page links
+   it first (Pages/Shared/_CalendarStyles). */
 
 /* a region the live pages swap (calendar-live.js): no box of its own */
 .tcal-live-region { display: contents; }

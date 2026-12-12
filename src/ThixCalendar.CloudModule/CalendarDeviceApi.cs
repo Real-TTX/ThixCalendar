@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using MatCloud.Modules;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -11,8 +13,9 @@ namespace ThixCalendar.CloudModule;
 
 /// <summary>
 /// The API of ThixCalendar's devices in MatCloud's protocol (MatCloud.Contract CalendarContract: hand a sign-in over, let an account go, sync now, change
-/// an event of an account MatCloud keeps): only a device of ThixCalendar while the app is on (MatCloud's guard), answered by ThixCalendar.Web's business
-/// layer. A refusal of the business layer is MatCloud's 403 with its message.
+/// an event of an account MatCloud keeps): only a device of ThixCalendar while the app is on (MatCloud's guard <see cref="IDeviceRoutes.ForApp"/>),
+/// answered by ThixCalendar.Web's business layer. Answers and errors in MatCloud's JSON (camelCase, enums as text, nulls left out;
+/// an error is <c>{"message", "field"}</c>); a refusal of the business layer is 403 with its message.
 /// </summary>
 internal static class CalendarDeviceApi
 {
@@ -33,27 +36,61 @@ internal static class CalendarDeviceApi
             }
             catch (CalendarNotAllowedException exception)
             {
-                return api.Error(StatusCodes.Status403Forbidden, exception.Message);
+                return Error(StatusCodes.Status403Forbidden, exception.Message);
             }
         });
 
-        device.MapPut(Connections, async (HttpContext http, CalendarStore store, CalendarKeys keys, CalendarHandover? handover) =>
-            api.Answer(ToCloud(await CalendarConnections.HandOverAsync(store, keys, Actor(api, http), handover, http.RequestAborted))));
-        device.MapPost(Disconnect, async (HttpContext http, CalendarStore store, CalendarAccountRequest? request) =>
+        device.MapPut(Connections, async (HttpContext http, CalendarStore store, CalendarKeys keys) =>
+            Answer(await CalendarConnections.HandOverAsync(store, keys, Actor(api, http), await BodyAsync<CalendarHandover>(http), http.RequestAborted)));
+        device.MapPost(Disconnect, async (HttpContext http, CalendarStore store) =>
         {
+            var request = await BodyAsync<CalendarAccountRequest>(http);
             var outcome = await CalendarConnections.DisconnectAsync(store, Actor(api, http), request?.Account, http.RequestAborted);
-            return outcome.Ok ? Results.NoContent() : api.Error(StatusCodes.Status400BadRequest, outcome.Error ?? "Nicht gefunden.", outcome.Field);
+            return outcome.Ok ? Results.NoContent() : Error(StatusCodes.Status400BadRequest, outcome.Error ?? "Nicht gefunden.", outcome.Field);
         });
-        device.MapPost(SyncNow, async (HttpContext http, CalendarStore store, CalendarAccountRequest? request) =>
+        device.MapPost(SyncNow, async (HttpContext http, CalendarStore store) =>
         {
+            var request = await BodyAsync<CalendarAccountRequest>(http);
             await CalendarConnections.SyncNowAsync(store, Actor(api, http), request?.Account, http.RequestAborted);
             return Results.Accepted();
         });
-        device.MapPost(EventChange, async (HttpContext http, CalendarStore store, CalendarKeys keys, CalendarEventChange? change) =>
-            api.Answer(ToCloud(await CalendarEvents.ChangeCloudAsync(store, keys, Actor(api, http), change, http.RequestAborted))));
+        device.MapPost(EventChange, async (HttpContext http, CalendarStore store, CalendarKeys keys) =>
+            Answer(await CalendarEvents.ChangeCloudAsync(store, keys, Actor(api, http), await BodyAsync<CalendarEventChange>(http), http.RequestAborted)));
+    }
+
+    /// <summary>The answer of an outcome: the value, 404, or 400 with the message at its field (as MatCloud's DeviceEndpoints.Answer).</summary>
+    internal static IResult Answer<T>(Web.Hosting.Outcome<T> outcome)
+    {
+        if (outcome.NotFound)
+        {
+            return Error(StatusCodes.Status404NotFound, "Nicht gefunden.");
+        }
+
+        return outcome.Ok ? Results.Json(outcome.Value, CalendarCollections.Json) : Error(StatusCodes.Status400BadRequest, outcome.Error!, outcome.Field);
+    }
+
+    internal static IResult Error(int status, string message, string? field = null) =>
+        Results.Json(new ApiError(message, field), CalendarCollections.Json, statusCode: status);
+
+    /// <summary>The body in the contract's JSON (never the host's JSON options); null when there is none or it cannot be read.</summary>
+    private static async Task<T?> BodyAsync<T>(HttpContext http) where T : class
+    {
+        if (http.Request.ContentLength is 0)
+        {
+            return null;
+        }
+
+        try
+        {
+            return await JsonSerializer.DeserializeAsync<T>(http.Request.Body, CalendarCollections.Json, http.RequestAborted);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
     }
 
     private static CalendarActor Actor(IDeviceRoutes api, HttpContext http) => CloudActors.ToCalendar(api.ActorOf(http));
 
-    private static MatCloud.Modules.Outcome<T> ToCloud<T>(Web.Hosting.Outcome<T> outcome) => new(outcome.Value, outcome.Error, outcome.Field, outcome.NotFound);
+    private sealed record ApiError(string Message, [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Field);
 }

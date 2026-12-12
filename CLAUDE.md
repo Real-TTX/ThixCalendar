@@ -36,15 +36,14 @@ the tokens, title bar, menu, tray, setup window), SQLite (Microsoft.Data.Sqlite)
   `CalendarDb` in schema `calendar` with its own migrations – the first one takes over MatCloud's old table `"CalendarConnection"` with its rows) knows
   NOTHING of MatCloud: who acts, the items of the sync, the layout and the public address come through its seam `Hosting/ICalendarHost` and
   `Hosting/ICalendarItemStore`. `src/ThixCalendar.CloudModule` (layer "adapter") implements MatCloud's contract `MatCloud.Modules` (`ICloudModule`) on
-  that seam, maps the device API `/api/v1/calendar/...` behind MatCloud's guard and references nothing of MatCloud but the contract. Until MatCloud
-  publishes `MatCloud.Modules`, the adapter compiles against `src/MatCloud.Modules.Preview` (a stand-in from the concept; set `MatCloudModulesVersion`
-  in `module.props` and delete it then). Both are packed under ONE version (`module.props`); `.github/workflows/module.yml` tests them (PostgreSQL
+  that seam, maps the device API `/api/v1/calendar/...` behind MatCloud's guard and references nothing of MatCloud but the contract (the package
+  `MatCloud.Modules`, `MatCloudModulesVersion` in `module.props`, from GitHub Packages: `nuget.config`, NUGET_AUTH_TOKEN). Both are packed under ONE version (`module.props`); `.github/workflows/module.yml` tests them (PostgreSQL
   service), publishes a new version from dev/main and tags `ThixCalendar.Module/v<version>`; MatCloud takes them by `ThixCalendarModuleVersion`.
   `dotnet test tests/ThixCalendar.Module.Tests` – business layer against `FakeItemStore` (the host's sync in memory) and a real PostgreSQL
   (`THIXCALENDAR_TEST_DB`, a connection string that may create databases; a throwaway container on ve-docker-2, never Docker Desktop here; without it
   those tests are skipped), the take-over migration, every page drawn in a bare host (`PageTests`), the JSON against the desktop app's contract copy
   (`FormatTests`), the adapter's translation and the layer rules (`RuleTests`). The pages use MatUi's classes, their own `tcal-` classes
-  (`wwwroot/css/calendar.css`) and their own small copies of MatUi's list / form markup (`Ui/`), never the host's. A change of a record of the
+  (`wwwroot/css/calendar.css`, linked first by every page: `_CalendarStyles`) and their own small copies of MatUi's list / form markup (`Ui/`), never the host's. A change of a record of the
   calendar in MatCloud's contract must be followed in `Items/CalendarRecords.cs` (FormatTests fails until it is).
 - `dotnet test tests/ThixCalendar.Tests` – reminder rules (pure `ReminderService.ComputeDue` with explicit times, and
   through the database), events / accounts / settings with validation and policies, Graph / Google / ICS parsing, sync
@@ -168,7 +167,6 @@ src/ThixCalendar.Web    (Razor class library, MatCloud module "product" – noth
   Ui/                   CalendarPageModel, CalendarUi, CalendarDates, the tcal-field / tcal-buttons tag helpers, list models
   CalendarWeb.cs        AddThixCalendarWeb, MigrateAsync, DeletePersonAsync, Home, Stylesheet, MenuPartial
 src/ThixCalendar.CloudModule (the adapter on MatCloud.Modules) CalendarModule, CloudCalendarHost, CloudItemStore, CloudActors, CalendarDeviceApi
-src/MatCloud.Modules.Preview  STAND-IN of MatCloud's contract until it is published (never packed)
 tests/ThixCalendar.Module.Tests
 tests/ThixCalendar.Tests
 ```
