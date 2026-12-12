@@ -1,0 +1,143 @@
+/* ThixCalendar on the web (ThixCalendar.Web): the stylesheet of its pages. The pages wear MatUi (the host's toolkit) and only these classes of their
+   own (prefix tcal-); nothing here depends on the host's stylesheet. Served as /_content/ThixCalendar.Web/css/calendar.css; the host puts it into the
+   head of the module's pages. */
+
+/* a region the live pages swap (calendar-live.js): no box of its own */
+.tcal-live-region { display: contents; }
+
+/* the buttons under a form (tcal-buttons): on a phone, Back and Delete show their icon only, so that the row stays one row */
+@media (max-width: 599px) {
+  .tcal-btn-row { flex-wrap: nowrap; }
+  .tcal-btn-row .tcal-btn-collapse > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .tcal-btn-row .tcal-btn-collapse { padding-inline: var(--mat-space-3); }
+}
+
+/* the code of the sign-in at Microsoft */
+.tcal-code { font-family: var(--mat-mono); font-size: var(--mat-fs-2xl); font-weight: 650; letter-spacing: 0.12em; text-align: center;
+  padding: var(--mat-space-4); margin: var(--mat-space-4) 0; border: 1px dashed var(--mat-border); border-radius: var(--mat-radius); color: var(--mat-accent-text); }
+
+/* ---- the calendar -------------------------------------------------------------------------------------------------- */
+/* MatUI's schedule draws the calendar (Tag | Woche | Monat | Agenda): ONE slim bar, the grid gets the room (the page has no big title); "Meine Kalender" beside it
+   on a wide screen, below it on a narrow one. The events wear the colour of their calendar (--tcal-event, set by calendar-schedule.js). */
+.tcal-cal-page { padding-top: var(--mat-space-4); gap: var(--mat-space-4); }
+.tcal-cal { display: grid; gap: var(--mat-gap); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 1180px) { .tcal-cal { grid-template-columns: minmax(0, 1fr) 15.5rem; } }
+.tcal-schedule { --mat-schedule-hour: 3.25rem; --mat-schedule-gutter: 4.5rem; --mat-schedule-max-h: max(26rem, calc(100dvh - var(--mat-topbar-h, 56px) - 7.75rem)); }
+.tcal-ev, .tcal-event-view, .tcal-agenda__item, .tcal-cal__calendar { --tcal-event: var(--mat-accent); }
+.tcal-schedule .mat-schedule__event.tcal-ev {
+  --mat-sch-bg: color-mix(in srgb, var(--tcal-event) 18%, var(--mat-surface)); --mat-sch-line: color-mix(in srgb, var(--tcal-event) 35%, transparent); --mat-sch-ink: var(--tcal-event);
+  border-left: 3px solid var(--tcal-event);
+}
+.tcal-schedule .mat-schedule__event.tcal-ev:hover { --mat-sch-bg: color-mix(in srgb, var(--tcal-event) 24%, var(--mat-surface)); border-color: color-mix(in srgb, var(--tcal-event) 60%, transparent); border-left-color: var(--tcal-event); }
+.tcal-schedule .mat-schedule__event--bar.tcal-ev { --mat-sch-bg: color-mix(in srgb, var(--tcal-event) 28%, var(--mat-surface)); }
+.tcal-schedule .mat-schedule__event--block.tcal-ev .mat-schedule__title { font-weight: 650; }
+.tcal-schedule .mat-schedule__col { cursor: cell; }
+.tcal-schedule .mat-schedule__col:hover { background: color-mix(in srgb, var(--mat-accent) 4%, transparent); }
+.tcal-schedule .mat-schedule__col.is-today:hover { background: color-mix(in srgb, var(--mat-accent) 9%, transparent); }
+.tcal-schedule .mat-schedule__event.tcal-ev.is-off { --mat-sch-bg: var(--mat-surface-2); opacity: .75; }
+.tcal-schedule .mat-schedule__event.tcal-ev.is-off .mat-schedule__title { text-decoration: line-through; color: var(--mat-text-muted); }
+
+/* "Meine Kalender": per account its calendars, each with a switch in the colour of the calendar */
+.tcal-cal__side { position: sticky; top: calc(var(--mat-topbar-h, 56px) + var(--mat-space-4)); display: grid; gap: var(--mat-space-3);
+  padding: var(--mat-space-4); border: 1px solid var(--mat-border); border-radius: var(--mat-radius-lg); background: var(--mat-surface); }
+@media (max-width: 1179px) { .tcal-cal__side { position: static; } }
+.tcal-cal__side-title { margin: 0; font-size: var(--mat-fs-md); font-weight: 650; }
+.tcal-cal__group { display: grid; gap: var(--mat-space-1); }
+.tcal-cal__account { display: flex; align-items: center; gap: var(--mat-space-2); margin: 0; font-size: var(--mat-fs-xs); font-weight: 650; color: var(--mat-text-muted);
+  text-transform: uppercase; letter-spacing: .04em; }
+.tcal-cal__account .mat-icon { flex: none; width: 14px; height: 14px; }
+.tcal-cal__account-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tcal-cal__calendars { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.tcal-cal__calendar { display: flex; align-items: center; gap: var(--mat-space-2); margin: 0; padding: 2px var(--mat-space-2); border-radius: var(--mat-radius);
+  background: color-mix(in srgb, var(--tcal-event) 8%, transparent); }
+.tcal-cal__calendar:hover { background: color-mix(in srgb, var(--tcal-event) 16%, transparent); }
+.tcal-cal__switch { flex: 1; min-width: 0; flex-direction: row-reverse; justify-content: space-between; gap: var(--mat-space-2); --mat-switch-width: 34px; --mat-switch-height: 20px; --mat-switch-thumb: 14px; }
+.tcal-cal__switch input:checked + .mat-switch__track { background: var(--tcal-event); }
+.tcal-cal__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--mat-fs-sm); }
+.tcal-cal__name::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: var(--mat-space-2); border-radius: 3px; background: var(--tcal-event); vertical-align: -1px; }
+.tcal-cal__calendar.is-elsewhere .tcal-cal__name { color: var(--mat-text-muted); }
+.tcal-cal__hint { flex: none; display: inline-flex; color: var(--mat-text-faint); }
+.tcal-cal__hint .mat-icon { width: 14px; height: 14px; }
+.tcal-cal__side-foot { margin: 0; padding-top: var(--mat-space-2); border-top: 1px solid var(--mat-border); }
+@media (min-width: 640px) and (max-width: 1179px) { .tcal-cal__side { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); } .tcal-cal__side-title, .tcal-cal__side-foot { grid-column: 1 / -1; } }
+
+
+/* the events as a list: per day a heading and one card, the rows divided by lines, the colour of the calendar at their edge */
+.tcal-agenda__group { display: grid; gap: var(--mat-space-2); }
+.tcal-agenda__day { display: flex; align-items: center; gap: var(--mat-space-2); margin: 0; font-size: var(--mat-fs-sm); font-weight: 650; color: var(--mat-text-muted); }
+.tcal-agenda__day.is-today { color: var(--mat-accent-text); }
+.tcal-agenda { list-style: none; margin: 0; padding: 0; display: grid; border: 1px solid var(--mat-border); border-radius: var(--mat-radius-lg); background: var(--mat-surface); overflow: hidden; }
+.tcal-agenda > li + li { border-top: 1px solid var(--mat-border); }
+.tcal-agenda__item { display: flex; align-items: center; gap: var(--mat-space-4); padding: var(--mat-space-2) var(--mat-space-4); border-left: 4px solid var(--tcal-event);
+  color: inherit; text-decoration: none; transition: background var(--mat-dur-fast) var(--mat-ease); }
+.tcal-agenda__item:hover { text-decoration: none; background: color-mix(in srgb, var(--tcal-event) 8%, var(--mat-surface)); }
+.tcal-agenda__item:focus-visible { outline: none; box-shadow: inset var(--mat-focus-ring); }
+.tcal-agenda__time { flex: none; width: 7.5rem; font-size: var(--mat-fs-sm); color: var(--mat-text-muted); font-variant-numeric: tabular-nums; }
+.tcal-agenda__text { flex: 1; min-width: 0; display: grid; }
+.tcal-agenda__title { font-weight: 600; overflow-wrap: anywhere; }
+.tcal-agenda__meta { display: flex; align-items: center; gap: var(--mat-space-1); font-size: var(--mat-fs-xs); color: var(--mat-text-muted); overflow: hidden; white-space: nowrap; }
+.tcal-agenda__meta::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--tcal-event); }
+.tcal-agenda__item.is-off .tcal-agenda__title { text-decoration: line-through; color: var(--mat-text-muted); }
+.tcal-agenda__meeting { flex: none; color: var(--mat-accent-text); }
+@media (max-width: 520px) { .tcal-agenda__time { width: auto; } .tcal-agenda__item { flex-wrap: wrap; gap: 2px var(--mat-space-3); } .tcal-agenda__text { flex-basis: 100%; } }
+
+/* an event: the times side by side, the clock times hidden for an all-day event */
+.tcal-event-form__body { display: grid; gap: var(--mat-space-4); }
+/* Beginn and its time in one row, Ende and its time in the next; all day: Beginn and Ende side by side */
+.tcal-event-form__times { display: grid; gap: var(--mat-space-3) var(--mat-space-4); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tcal-event-form:has(#IsAllDay:checked) .tcal-time { display: none; }
+.tcal-event-view { border-left: 4px solid var(--tcal-event); }
+.tcal-event-view p { display: flex; align-items: flex-start; gap: var(--mat-space-2); }
+.tcal-event-view__notes { white-space: pre-line; color: var(--mat-text-muted); }
+
+/* the accounts: what it is and who keeps it in step (a pill), how the last sync went (one line), the actions below */
+.tcal-account-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--mat-space-3); }
+.tcal-account__body { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--mat-space-1) var(--mat-space-3); }
+.tcal-account__icon { flex: none; width: 2.5rem; height: 2.5rem; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--mat-radius);
+  background: var(--mat-accent-soft); color: var(--mat-accent-text); }
+.tcal-account__text { min-width: 0; }
+.tcal-account__name { margin: 0; font-size: var(--mat-fs-md); font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tcal-account__meta { margin: 0; color: var(--mat-text-muted); font-size: var(--mat-fs-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tcal-account__pill { justify-self: end; white-space: nowrap; }
+.tcal-account__state { grid-column: 2 / -1; display: flex; align-items: flex-start; gap: var(--mat-space-2); margin: var(--mat-space-1) 0 0; color: var(--mat-text-muted); font-size: var(--mat-fs-sm); }
+.tcal-account__state .mat-icon { flex: none; width: 1rem; height: 1rem; margin-top: 2px; color: var(--mat-accent-text); }
+.tcal-account__state.is-warn { color: var(--mat-text); }
+.tcal-account__state.is-warn .mat-icon { color: var(--mat-danger-text); }
+.tcal-account__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mat-space-2); padding-block: var(--mat-space-3); }
+.tcal-account__gap { flex: 1; }
+.tcal-account__delete { color: var(--mat-danger-text); }
+@media (max-width: 520px) {
+  .tcal-account__body { grid-template-columns: auto minmax(0, 1fr); }
+  .tcal-account__pill { grid-column: 2; justify-self: start; }
+}
+.tcal-inline { display: inline; margin: 0; }
+
+/* connect: one tile per kind, the ICS address folds open below them */
+.tcal-connect { display: grid; gap: var(--mat-space-3); }
+.tcal-connect__title { margin: 0; font-size: var(--mat-fs-lg); font-weight: 650; }
+.tcal-connect__text { margin: 0; color: var(--mat-text-muted); }
+.tcal-connect__tiles { display: grid; gap: var(--mat-space-2); }
+.tcal-connect__tile { display: flex; align-items: center; gap: var(--mat-space-3); padding: var(--mat-space-3) var(--mat-space-4); border: 1px solid var(--mat-border);
+  border-radius: var(--mat-radius-lg); background: var(--mat-surface); color: inherit; text-decoration: none; transition: border-color var(--mat-dur-fast) var(--mat-ease); }
+a.tcal-connect__tile:hover { border-color: var(--mat-accent); text-decoration: none; }
+a.tcal-connect__tile:focus-visible { outline: none; box-shadow: var(--mat-focus-ring); }
+.tcal-connect__tile.is-off { background: var(--mat-surface-2); }
+.tcal-connect__tile.is-off .tcal-connect__icon { background: var(--mat-surface-3); color: var(--mat-text-muted); }
+.tcal-connect__icon { flex: none; width: 2.5rem; height: 2.5rem; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--mat-radius);
+  background: var(--mat-accent-soft); color: var(--mat-accent-text); }
+.tcal-connect__label { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.tcal-connect__label small { color: var(--mat-text-muted); font-size: var(--mat-fs-sm); }
+.tcal-connect__go { flex: none; color: var(--mat-text-muted); }
+.tcal-ics { overflow: hidden; }
+.tcal-ics__summary { display: flex; align-items: center; gap: var(--mat-space-2); padding: var(--mat-space-3) var(--mat-space-4); font-weight: 650; cursor: pointer; list-style: none; }
+.tcal-ics__summary::-webkit-details-marker { display: none; }
+.tcal-ics__summary .mat-icon { color: var(--mat-accent-text); }
+.tcal-ics[open] > .tcal-ics__summary { border-bottom: 1px solid var(--mat-border); }
+.tcal-ics__form { display: grid; gap: var(--mat-space-4); }
+.tcal-connect__hint { display: flex; align-items: flex-start; gap: var(--mat-space-2); margin: var(--mat-space-3) 0 0; color: var(--mat-text-muted); font-size: var(--mat-fs-sm); }
+.tcal-connect__hint .mat-icon { flex: none; width: 1rem; height: 1rem; margin-top: 2px; }
+.tcal-connect-steps ol { margin: 0 0 var(--mat-space-3); padding-left: 1.25rem; display: grid; gap: var(--mat-space-2); }
+.tcal-mscode__value { display: flex; align-items: center; justify-content: center; gap: var(--mat-space-2); }
+.tcal-mscode__state { display: flex; align-items: center; gap: var(--mat-space-2); color: var(--mat-text-muted); }
+.tcal-admin-google { margin-top: var(--mat-gap); }
+.tcal-copyable { user-select: all; overflow-wrap: anywhere; }

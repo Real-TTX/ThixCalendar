@@ -1,0 +1,109 @@
+name: module
+
+# ThixCalendar's MatCloud module (MatDesign docs/PRODUCT-MODULES.md): ThixCalendar.Web (the product's web side: pages, business layer, worker, schema
+# calendar) and ThixCalendar.CloudModule (the adapter on MatCloud's contract MatCloud.Modules), packed under ONE version (module.props). Every run builds
+# both and runs tests/ThixCalendar.Module.Tests against a PostgreSQL service. A push to dev or main publishes a version that is not published yet to
+# GitHub Packages and tags its commit ThixCalendar.Module/v<version>; a change of the module without a new version fails the run (a published version
+# never changes). Nothing is published while the adapter still compiles against the stand-in of the contract (MatCloudModulesVersion empty).
+# The desktop app's workflow (desktop.yml) is separate and unchanged.
+
+on:
+  push:
+    branches: ['**']
+    paths: ['src/ThixCalendar.Web/**', 'src/ThixCalendar.CloudModule/**', 'src/MatCloud.Modules.Preview/**', 'src/ThixCalendar.Domain/**',
+            'src/ThixCalendar.Core/MatCloud/**', 'tests/ThixCalendar.Module.Tests/**', 'module.props', 'Directory.Build.props', 'nuget.config',
+            'global.json', '.github/workflows/module.yml']
+  pull_request:
+    branches: [main, dev]
+    paths: ['src/ThixCalendar.Web/**', 'src/ThixCalendar.CloudModule/**', 'src/MatCloud.Modules.Preview/**', 'src/ThixCalendar.Domain/**',
+            'src/ThixCalendar.Core/MatCloud/**', 'tests/ThixCalendar.Module.Tests/**', 'module.props', 'Directory.Build.props', 'nuget.config',
+            'global.json', '.github/workflows/module.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write   # the tag of a published version
+  packages: write   # GitHub Packages (and reading MatCloud.Modules from it)
+
+concurrency:
+  group: module-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  # the secret of ThixCalendar's Google desktop client, built into ThixCalendar.Web (assembly metadata ThixCalendarGoogleClientSecret) as into the app
+  GoogleClientSecret: ${{ secrets.THIXCALENDAR_GOOGLE_CLIENT_SECRET }}
+  NUGET_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  module:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: module-tests
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Test
+        env:
+          THIXCALENDAR_TEST_DB: Host=localhost;Port=5432;Username=postgres;Password=module-tests;Database=postgres
+        run: dotnet test tests/ThixCalendar.Module.Tests -c Release --logger GitHubActions
+
+      - name: Pack
+        run: |
+          dotnet pack src/ThixCalendar.Web/ThixCalendar.Web.csproj -c Release -o out
+          dotnet pack src/ThixCalendar.CloudModule/ThixCalendar.CloudModule.csproj -c Release -o out
+
+      - name: Version
+        id: ver
+        shell: bash
+        run: |
+          v=$(dotnet msbuild src/ThixCalendar.Web/ThixCalendar.Web.csproj -getProperty:Version | tr -d '[:space:]')
+          contract=$(dotnet msbuild src/ThixCalendar.CloudModule/ThixCalendar.CloudModule.csproj -getProperty:MatCloudModulesVersion | tr -d '[:space:]')
+          tag="ThixCalendar.Module/v$v"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "preview=$([ -z "$contract" ] && echo yes || echo no)" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            if git diff --quiet "$tag" HEAD -- src/ThixCalendar.Web src/ThixCalendar.CloudModule module.props; then
+              echo "published=yes" >> "$GITHUB_OUTPUT"
+              echo "ThixCalendar.Module $v is published and unchanged."
+            else
+              echo "::error::The module changed since $tag: raise ThixCalendarModuleVersion in module.props (a published version never changes)."
+              exit 1
+            fi
+          else
+            echo "published=no" >> "$GITHUB_OUTPUT"
+          fi
+          printf '### ThixCalendar.Module\n\n- version: `%s`\n- contract MatCloud.Modules: `%s`\n' "$v" "${contract:-stand-in (not published)}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish to GitHub Packages and tag
+        if: >-
+          github.event_name != 'pull_request' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main') &&
+          steps.ver.outputs.published == 'no' && steps.ver.outputs.preview == 'no'
+        shell: bash
+        run: |
+          for package in ThixCalendar.Web ThixCalendar.CloudModule; do
+            dotnet nuget push "out/$package.${{ steps.ver.outputs.version }}.nupkg" \
+              --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" \
+              --api-key "${{ secrets.GITHUB_TOKEN }}" --skip-duplicate
+          done
+          git tag "${{ steps.ver.outputs.tag }}" "$GITHUB_SHA"
+          git push origin "refs/tags/${{ steps.ver.outputs.tag }}"
+          printf -- '- published, tag `%s` (%s)\n' "${{ steps.ver.outputs.tag }}" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ThixCalendar.Module
+          path: out/*.nupkg

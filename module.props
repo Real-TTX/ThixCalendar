@@ -1,0 +1,22 @@
+<Project>
+
+  <!--
+    The module of ThixCalendar for MatCloud: ThixCalendar.Web (the product's web side) and ThixCalendar.CloudModule (the adapter on MatCloud.Modules),
+    packed together under ONE version (MatDesign docs/PRODUCT-MODULES.md). .github/workflows/module.yml publishes a version that is not published yet
+    and tags it ThixCalendar.Module/v<version>; a change of either project without a new version here fails the run. MatCloud takes both by
+    ThixCalendarModuleVersion.
+
+    The lowest EF Core / Npgsql the packages ask for: the host (MatCloud) brings its own of the same major; they must not ask for more than it has.
+  -->
+  <PropertyGroup>
+    <ThixCalendarModuleVersion>1.0.0</ThixCalendarModuleVersion>
+    <Version>$(ThixCalendarModuleVersion)</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>$(ThixCalendarModuleVersion).0</FileVersion>
+    <InformationalVersion>$(ThixCalendarModuleVersion)</InformationalVersion>
+
+    <ModuleEfCoreVersion>10.0.15</ModuleEfCoreVersion>
+    <ModuleNpgsqlVersion>10.0.4</ModuleNpgsqlVersion>
+  </PropertyGroup>
+
+</Project>

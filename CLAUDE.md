@@ -13,8 +13,9 @@ meetings with one click. UI language German; code, comments and identifiers Engl
 **MatCloud** (the cloud of all Thix apps, `../MatCloud`, app id `calendar`, the general sync) keeps the accounts, the own
 calendars with their events, the reminder settings and the answers to reminders the same on every computer, and – per account,
 the user's choice (**sync mode** "Auf den Computern" | "Über MatCloud", default for new accounts in Einstellungen › Cloud, it travels)
-– it keeps Microsoft / Google / ICS accounts in step itself on the server (module `MatCloud.Apps.Calendar`, also a web app at
-`/Calendar`): then the computers need no sign-in, get the events from MatCloud and change them through it; **ThixLauncher**
+– it keeps Microsoft / Google / ICS accounts in step itself on the server (MatCloud's module Calendar, also a web app at
+`/Calendar` – its code lives in THIS repository: `ThixCalendar.Web` + `ThixCalendar.CloudModule`, below): then the computers need
+no sign-in, get the events from MatCloud and change them through it; **ThixLauncher**
 (`../ThixLauncher`, its catalog `AppCatalog`) installs ThixCalendar and hands over its MatCloud sign-in.
 
 Stack: **.NET 10**, C#. **Avalonia 11.3** with **MatDesktop 0.5.1** (the desktop toolkit of MatDesign: Fluent in the colours of
@@ -30,6 +31,21 @@ the tokens, title bar, menu, tray, setup window), SQLite (Microsoft.Data.Sqlite)
   publishes it on dev/main and tags `ThixCalendar.Domain/v<version>` (a change without one fails); then raise `ThixCalendarDomainVersion` in MatCloud.
   The package is trimmable (no reflection: JSON only through JsonNode). `Infrastructure/DomainHooks.cs` sets its user agent and log sink.
   `dotnet test tests/ThixCalendar.Domain.Tests`: Graph / Google / ICS read and written (`Events`, `Ics` are linked into ThixCalendar.Tests too).
+- **The MatCloud module is built here** (MatDesign `docs/PRODUCT-MODULES.md`: the product delivers its MatCloud module). `src/ThixCalendar.Web`
+  (Razor class library, layer "product": pages `/Calendar`, business layer, `CalendarWorker`, the Google / Microsoft / ICS connections, its own
+  `CalendarDb` in schema `calendar` with its own migrations – the first one takes over MatCloud's old table `"CalendarConnection"` with its rows) knows
+  NOTHING of MatCloud: who acts, the items of the sync, the layout and the public address come through its seam `Hosting/ICalendarHost` and
+  `Hosting/ICalendarItemStore`. `src/ThixCalendar.CloudModule` (layer "adapter") implements MatCloud's contract `MatCloud.Modules` (`ICloudModule`) on
+  that seam, maps the device API `/api/v1/calendar/...` behind MatCloud's guard and references nothing of MatCloud but the contract. Until MatCloud
+  publishes `MatCloud.Modules`, the adapter compiles against `src/MatCloud.Modules.Preview` (a stand-in from the concept; set `MatCloudModulesVersion`
+  in `module.props` and delete it then). Both are packed under ONE version (`module.props`); `.github/workflows/module.yml` tests them (PostgreSQL
+  service), publishes a new version from dev/main and tags `ThixCalendar.Module/v<version>`; MatCloud takes them by `ThixCalendarModuleVersion`.
+  `dotnet test tests/ThixCalendar.Module.Tests` – business layer against `FakeItemStore` (the host's sync in memory) and a real PostgreSQL
+  (`THIXCALENDAR_TEST_DB`, a connection string that may create databases; a throwaway container on ve-docker-2, never Docker Desktop here; without it
+  those tests are skipped), the take-over migration, every page drawn in a bare host (`PageTests`), the JSON against the desktop app's contract copy
+  (`FormatTests`), the adapter's translation and the layer rules (`RuleTests`). The pages use MatUi's classes, their own `tcal-` classes
+  (`wwwroot/css/calendar.css`) and their own small copies of MatUi's list / form markup (`Ui/`), never the host's. A change of a record of the
+  calendar in MatCloud's contract must be followed in `Items/CalendarRecords.cs` (FormatTests fails until it is).
 - `dotnet test tests/ThixCalendar.Tests` – reminder rules (pure `ReminderService.ComputeDue` with explicit times, and
   through the database), events / accounts / settings with validation and policies, Graph / Google / ICS parsing, sync
   against fake providers (`FakeHttp` replaces the network via `ProviderHttp.HandlerForTests`, `AccountService.SignInForTests`
@@ -140,6 +156,20 @@ src/ThixCalendar        (Avalonia app)
                         NotificationToast
   Setup/                SetupWindow (Windows install / update / uninstall assistant; its options follow installer.json)
   Dialogs/              ConfirmDialog, SignInDialog (waits for the browser sign-in), PauseDialog, ProblemReportDialog
+src/ThixCalendar.Web    (Razor class library, MatCloud module "product" – nothing of MatCloud)
+  Items/                CalendarCollections + the records of ThixCalendar's items in the sync (the JSON of the contract copy, FormatTests)
+  Hosting/              the seam: CalendarActor (Browser / OwnDevice / GuestDevice / Server), ICalendarHost, ICalendarItemStore, Outcome,
+                        CalendarWebOptions (connection, Data Protection purpose, Google secrets, worker on/off)
+  Data/                 CalendarDb (schema calendar: CalendarConnection, Setting), Migrations/ (TakeOverFromMatCloud)
+  Business/             CalendarStore (db + items), CalendarItems, CalendarCloudSync, CalendarConnections, CalendarEvents, CalendarPages,
+                        CalendarAdmin, CalendarKeys, CalendarWorker, GermanDates
+  Api/                  CalendarEndpoints.MapLive (/live/calendar: long poll, the Microsoft code)
+  Pages/                Calendar/* (Index, Events, Event, Accounts, Connect, Google, Settings), Shared/_Calendar*
+  Ui/                   CalendarPageModel, CalendarUi, CalendarDates, the tcal-field / tcal-buttons tag helpers, list models
+  CalendarWeb.cs        AddThixCalendarWeb, MigrateAsync, DeletePersonAsync, Home, Stylesheet, MenuPartial
+src/ThixCalendar.CloudModule (the adapter on MatCloud.Modules) CalendarModule, CloudCalendarHost, CloudItemStore, CloudActors, CalendarDeviceApi
+src/MatCloud.Modules.Preview  STAND-IN of MatCloud's contract until it is published (never packed)
+tests/ThixCalendar.Module.Tests
 tests/ThixCalendar.Tests
 ```
 

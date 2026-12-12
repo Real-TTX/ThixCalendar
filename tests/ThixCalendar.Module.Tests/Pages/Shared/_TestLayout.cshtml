@@ -1,0 +1,10 @@
+@* The shell of the page tests: what a host's layout draws around ThixCalendar.Web's pages (title, the top actions, the body, the scripts). *@
+<!DOCTYPE html>
+<html lang="de">
+<head><title>@ViewData["Title"]</title></head>
+<body>
+<header data-test-top>@await RenderSectionAsync("TopActions", required: false)</header>
+<main data-test-main>@RenderBody()</main>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    ThixCalendar.CloudModule: the adapter that makes ThixCalendar's web side (ThixCalendar.Web) a module of MatCloud (MatDesign docs/PRODUCT-MODULES.md,
+    layer 4 "adapter"). It implements MatCloud's contract ICloudModule, turns MatCloud's actor into ThixCalendar's, gives ThixCalendar.Web its seam
+    (ICalendarHost, ICalendarItemStore) on MatCloud's host services and the general sync, maps the device API of ThixCalendar (/api/v1/calendar/...)
+    behind MatCloud's guard, and answers usage and erasure. It references nothing of MatCloud but the contract MatCloud.Modules (a test holds it),
+    which MatCloud supplies at run time (PrivateAssets="all").
+
+    Packed with ThixCalendar.Web under one version (module.props, workflow module.yml); MatCloud takes it by ThixCalendarModuleVersion.
+  -->
+  <PropertyGroup>
+    <RootNamespace>ThixCalendar.CloudModule</RootNamespace>
+    <AssemblyName>ThixCalendar.CloudModule</AssemblyName>
+
+    <IsPackable>true</IsPackable>
+    <PackageId>ThixCalendar.CloudModule</PackageId>
+    <Description>The adapter of ThixCalendar's web side for MatCloud (MatCloud.Modules): ThixCalendar as a MatCloud module.</Description>
+    <RepositoryUrl>https://github.com/Real-TTX/ThixCalendar</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <Import Project="..\..\module.props" />
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ThixCalendar.Web\ThixCalendar.Web.csproj" />
+  </ItemGroup>
+
+  <!-- MatCloud's contract: the package once it is published (MatCloudModulesVersion in module.props), the stand-in until then -->
+  <ItemGroup Condition="'$(MatCloudModulesVersion)' != ''">
+    <PackageReference Include="MatCloud.Modules" Version="$(MatCloudModulesVersion)" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MatCloudModulesVersion)' == ''">
+    <ProjectReference Include="..\MatCloud.Modules.Preview\MatCloud.Modules.Preview.csproj" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ThixCalendar.Module.Tests" />
+  </ItemGroup>
+
+</Project>

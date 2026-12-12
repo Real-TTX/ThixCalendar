@@ -1,0 +1,5 @@
+@using Microsoft.Extensions.DependencyInjection
+@{
+    // the host's shell (ICalendarHost.Layout): its menu, its top bar, MatUi
+    Layout = Context.RequestServices.GetRequiredService<ICalendarHost>().Layout;
+}

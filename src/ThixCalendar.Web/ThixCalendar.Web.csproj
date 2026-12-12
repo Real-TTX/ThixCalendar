@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <!--
+    ThixCalendar.Web: ThixCalendar's web side, as a Razor class library (MatDesign docs/PRODUCT-MODULES.md, layer 3 "product"): the calendars of an
+    account in the browser (pages /Calendar), the accounts kept in step on the server (CalendarWorker: Microsoft, Google, ICS with the providers of
+    ThixCalendar.Domain), the sign-ins in the browser (Microsoft with a code, Google through the installation's web client, ICS), its own data in its
+    own schema (CalendarDb, schema calendar, own migrations).
+
+    It knows nothing of its host: who acts, the items of ThixCalendar's sync, the layout and the public address come through its seam
+    (Hosting/ICalendarHost, Hosting/ICalendarItemStore), which a host implements once (MatCloud: ThixCalendar.CloudModule). A test holds that this
+    assembly references no assembly of MatCloud (rule 3 of PRODUCT-MODULES.md section 1a).
+
+    Packed with ThixCalendar.CloudModule under one version (workflow module.yml, tag ThixCalendar.Module/v<version>); ThixCalendar.Domain is a
+    project here (rule 5) and a package dependency of the package.
+  -->
+  <PropertyGroup>
+    <RootNamespace>ThixCalendar.Web</RootNamespace>
+    <AssemblyName>ThixCalendar.Web</AssemblyName>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <StaticWebAssetBasePath>_content/ThixCalendar.Web</StaticWebAssetBasePath>
+
+    <IsPackable>true</IsPackable>
+    <PackageId>ThixCalendar.Web</PackageId>
+    <Description>ThixCalendar on the web: pages, business layer, server sync and data of ThixCalendar as a Razor class library for a host (MatCloud).</Description>
+    <RepositoryUrl>https://github.com/Real-TTX/ThixCalendar</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <Import Project="..\..\module.props" />
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="$(ModuleNpgsqlVersion)" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="$(ModuleEfCoreVersion)" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ThixCalendar.Domain\ThixCalendar.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ThixCalendar.Module.Tests" />
+  </ItemGroup>
+
+</Project>

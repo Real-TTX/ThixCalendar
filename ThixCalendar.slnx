@@ -3,9 +3,13 @@
     <Project Path="src/ThixCalendar.Core/ThixCalendar.Core.csproj" />
     <Project Path="src/ThixCalendar.Domain/ThixCalendar.Domain.csproj" />
     <Project Path="src/ThixCalendar/ThixCalendar.csproj" />
+    <Project Path="src/ThixCalendar.Web/ThixCalendar.Web.csproj" />
+    <Project Path="src/ThixCalendar.CloudModule/ThixCalendar.CloudModule.csproj" />
+    <Project Path="src/MatCloud.Modules.Preview/MatCloud.Modules.Preview.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ThixCalendar.Domain.Tests/ThixCalendar.Domain.Tests.csproj" />
+    <Project Path="tests/ThixCalendar.Module.Tests/ThixCalendar.Module.Tests.csproj" />
     <Project Path="tests/ThixCalendar.Tests/ThixCalendar.Tests.csproj" />
   </Folder>
 </Solution>
