@@ -14,8 +14,8 @@ public sealed class CopyTests
 
     [Fact]
     public void The_copy_of_the_MatCloud_contract_is_unchanged() =>
-        AssertCopy(Path.Combine(RepositoryRoot(), "src", "ThixCalendar.Core", "MatCloud"), "matcloud.version", "MatCloud.Contract ", "*.cs",
-            "copy the contract again from MatCloud (node ../MatCloud/tools/contract-copy.js src/ThixCalendar.Core) instead of editing it");
+        AssertCopy(Path.Combine(RepositoryRoot(), "src", "ThixCalendar.Contract", "MatCloud"), "matcloud.version", "MatCloud.Contract ", "*.cs",
+            "copy the contract again from MatCloud (node ../MatCloud/tools/contract-copy.js src/ThixCalendar.Contract) instead of editing it");
 
     private static void AssertCopy(string folder, string manifest, string header, string pattern, string advice)
     {

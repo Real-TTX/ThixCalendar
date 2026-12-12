@@ -8,8 +8,8 @@ using Microsoft.Extensions.Hosting;
 using ThixCalendar.Web;
 using ThixCalendar.Web.Business;
 using ThixCalendar.Web.Hosting;
-using ThixCalendar.Domain.Cloud;
-using ThixCalendar.Web.Items;
+using MatCloud.Contract;
+using MatCloud.Contract.Calendar;
 
 namespace ThixCalendar.Module.Tests;
 
@@ -49,17 +49,17 @@ public sealed class PageTests
 
     private static void Seed(FakeItemStore items)
     {
-        string Json<T>(T value) => JsonSerializer.Serialize(value, CalendarJson.Options);
-        var calendar = CalendarCollections.CalendarKey("own", "privat");
+        string Json<T>(T value) => JsonSerializer.Serialize(value, CloudContract.Json);
+        var calendar = CalendarContract.CalendarKey("own", "privat");
         var start = DateTimeOffset.UtcNow.Date.AddDays(1).AddHours(9);
-        items.DevicePush(Anna, new CalendarItemChange(CalendarCollections.Accounts, "own",
+        items.DevicePush(Anna, new CalendarItemChange(CalendarContract.Accounts, "own",
             Json(new CalendarAccountItem(CalendarAccountKind.Local, "Eigene Kalender", "", "", true)), null, DateTimeOffset.UtcNow));
-        items.DevicePush(Anna, new CalendarItemChange(CalendarCollections.Calendars, calendar,
+        items.DevicePush(Anna, new CalendarItemChange(CalendarContract.Calendars, calendar,
             Json(new CalendarCalendarItem("privat", "Privat", "#2F6FED", true, true, null, 0)), null, DateTimeOffset.UtcNow));
-        items.DevicePush(Anna, new CalendarItemChange(CalendarCollections.Events, "e1",
+        items.DevicePush(Anna, new CalendarItemChange(CalendarContract.Events, "e1",
             Json(new CalendarEventItem(calendar, "Zahnarzt", start, start.AddHours(1), false, "Praxis", "", "", null, CalendarEventStatus.Confirmed)), null,
             DateTimeOffset.UtcNow));
-        items.DevicePush(Anna, new CalendarItemChange(CalendarCollections.Accounts, "ics1",
+        items.DevicePush(Anna, new CalendarItemChange(CalendarContract.Accounts, "ics1",
             Json(new CalendarAccountItem(CalendarAccountKind.Ics, "Feiertage", "", "https://example.org/f.ics", true, CalendarSyncMode.Computers)), null,
             DateTimeOffset.UtcNow));
     }

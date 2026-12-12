@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/ThixCalendar.Contract/ThixCalendar.Contract.csproj" />
     <Project Path="src/ThixCalendar.Core/ThixCalendar.Core.csproj" />
     <Project Path="src/ThixCalendar.Domain/ThixCalendar.Domain.csproj" />
     <Project Path="src/ThixCalendar/ThixCalendar.csproj" />

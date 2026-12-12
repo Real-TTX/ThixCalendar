@@ -3,7 +3,8 @@
   <!--
     Models, business layer (static classes), infrastructure (SQLite store, settings, protected tokens) and the native bits (sound) of the desktop
     app for Windows and macOS. No UI. The models of calendars and the providers (Microsoft Graph, Google Calendar, ICS, OAuth) are the domain
-    package ThixCalendar.Domain (src/ThixCalendar.Domain), which MatCloud takes from GitHub Packages.
+    package ThixCalendar.Domain (src/ThixCalendar.Domain), which MatCloud takes from GitHub Packages. MatCloud's contract (the sync, the calendar's
+    records, MatCloudClient) is the copy in src/ThixCalendar.Contract, shared with ThixCalendar.Web.
   -->
   <PropertyGroup>
     <RootNamespace>ThixCalendar.Core</RootNamespace>
@@ -13,6 +14,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ThixCalendar.Domain\ThixCalendar.Domain.csproj" />
+    <ProjectReference Include="..\ThixCalendar.Contract\ThixCalendar.Contract.csproj" />
   </ItemGroup>
 
   <ItemGroup>

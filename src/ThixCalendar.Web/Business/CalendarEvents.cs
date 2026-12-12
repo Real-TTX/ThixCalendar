@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using ThixCalendar.Domain.Cloud;
+using MatCloud.Contract;
+using MatCloud.Contract.Calendar;
 using ThixCalendar.Domain.Models;
 using ThixCalendar.Domain.Providers;
 using ThixCalendar.Web.Data;
@@ -28,7 +29,7 @@ public static class CalendarEvents
         }
 
         var existing = change.Event is null ? null
-            : await CalendarItems.FindAsync<CalendarCloudEvent>(store, actor.PersonId, CalendarCollections.CloudEvents, change.Event, ct);
+            : await CalendarItems.FindAsync<CalendarCloudEvent>(store, actor.PersonId, CalendarContract.CloudEvents, change.Event, ct);
         if (change.Event is not null && existing is null)
         {
             return Outcome<CalendarEventChangeResult>.Missing();
@@ -40,7 +41,7 @@ public static class CalendarEvents
         }
 
         var calendarKey = change.Data?.Calendar is { Length: > 0 } target && !change.Delete ? target : existing!.Data.Calendar;
-        var calendar = await CalendarItems.FindAsync<CalendarCloudCalendar>(store, actor.PersonId, CalendarCollections.CloudCalendars, calendarKey, ct);
+        var calendar = await CalendarItems.FindAsync<CalendarCloudCalendar>(store, actor.PersonId, CalendarContract.CloudCalendars, calendarKey, ct);
         var account = calendarKey.Split('/')[0];
         var connection = await store.Db.Connections.FirstOrDefaultAsync(c => c.PersonId == actor.PersonId && c.Account == account, ct);
         if (calendar is null || connection is null)
@@ -67,7 +68,7 @@ public static class CalendarEvents
             if (change.Delete)
             {
                 await provider.DeleteEventAsync(info, CalendarItems.FromCloud(existing!.Data), ct);
-                await CalendarItems.PushAsync(store, server, [CalendarItems.Deleted(CalendarCollections.CloudEvents, existing.Key)], ct);
+                await CalendarItems.PushAsync(store, server, [CalendarItems.Deleted(CalendarContract.CloudEvents, existing.Key)], ct);
                 return Outcome<CalendarEventChangeResult>.Success(new CalendarEventChangeResult(existing.Key, null));
             }
 
@@ -82,27 +83,27 @@ public static class CalendarEvents
             {
                 // Into another calendar: created there, then removed from the old one (the providers cannot move between calendars of every kind).
                 stored = await provider.CreateEventAsync(info, wanted with { RemoteId = string.Empty }, ct);
-                var oldCalendar = await CalendarItems.FindAsync<CalendarCloudCalendar>(store, actor.PersonId, CalendarCollections.CloudCalendars, existing.Data.Calendar, ct);
+                var oldCalendar = await CalendarItems.FindAsync<CalendarCloudCalendar>(store, actor.PersonId, CalendarContract.CloudCalendars, existing.Data.Calendar, ct);
                 if (oldCalendar is not null)
                 {
                     await provider.DeleteEventAsync(Info(oldCalendar.Data), CalendarItems.FromCloud(existing.Data), ct);
                 }
 
-                items.Add(CalendarItems.Deleted(CalendarCollections.CloudEvents, existing.Key));
+                items.Add(CalendarItems.Deleted(CalendarContract.CloudEvents, existing.Key));
             }
             else
             {
                 stored = await provider.UpdateEventAsync(info, CalendarItems.FromCloud(existing.Data), wanted with { RemoteId = existing.Data.RemoteId }, ct);
             }
 
-            var key = CalendarCollections.EventKey(calendarKey, stored.RemoteId);
+            var key = CalendarContract.EventKey(calendarKey, stored.RemoteId);
             if (existing is not null && existing.Key != key && !items.Any(i => i.Key == existing.Key))
             {
-                items.Add(CalendarItems.Deleted(CalendarCollections.CloudEvents, existing.Key));
+                items.Add(CalendarItems.Deleted(CalendarContract.CloudEvents, existing.Key));
             }
 
             var data = CalendarItems.ToCloud(calendarKey, stored);
-            items.Add(CalendarItems.Item(CalendarCollections.CloudEvents, key, data));
+            items.Add(CalendarItems.Item(CalendarContract.CloudEvents, key, data));
             await CalendarItems.PushAsync(store, server, items, ct);
             return Outcome<CalendarEventChangeResult>.Success(new CalendarEventChangeResult(key, data));
         }
@@ -126,9 +127,9 @@ public static class CalendarEvents
     public static async Task<Outcome<string>> SaveOwnAsync(CalendarStore store, CalendarActor actor, string? key, CalendarEventItem data, CancellationToken ct)
     {
         CalendarItems.RequireBrowser(actor);
-        var calendar = await CalendarItems.FindAsync<CalendarCalendarItem>(store, actor.PersonId, CalendarCollections.Calendars, data.Calendar, ct);
+        var calendar = await CalendarItems.FindAsync<CalendarCalendarItem>(store, actor.PersonId, CalendarContract.Calendars, data.Calendar, ct);
         var account = calendar is null ? null
-            : await CalendarItems.FindAsync<CalendarAccountItem>(store, actor.PersonId, CalendarCollections.Accounts, data.Calendar.Split('/')[0], ct);
+            : await CalendarItems.FindAsync<CalendarAccountItem>(store, actor.PersonId, CalendarContract.Accounts, data.Calendar.Split('/')[0], ct);
         if (account?.Data.Kind != CalendarAccountKind.Local)
         {
             return Outcome<string>.Fail("Den Kalender gibt es nicht.", "Calendar");
@@ -139,14 +140,14 @@ public static class CalendarEvents
             return Outcome<string>.Fail(problem.Message, problem.Field);
         }
 
-        if (key is not null && await CalendarItems.FindAsync<CalendarEventItem>(store, actor.PersonId, CalendarCollections.Events, key, ct) is null)
+        if (key is not null && await CalendarItems.FindAsync<CalendarEventItem>(store, actor.PersonId, CalendarContract.Events, key, ct) is null)
         {
             return Outcome<string>.Missing();
         }
 
         key ??= CalendarItems.NewKey();
         var meeting = MeetingLinks.Find(data.Location, data.Description);
-        await CalendarItems.PushAsync(store, actor, [CalendarItems.Item(CalendarCollections.Events, key, data with
+        await CalendarItems.PushAsync(store, actor, [CalendarItems.Item(CalendarContract.Events, key, data with
         {
             Start = data.Start.ToUniversalTime(),
             End = data.End.ToUniversalTime(),
@@ -158,12 +159,12 @@ public static class CalendarEvents
     public static async Task<Outcome> DeleteOwnAsync(CalendarStore store, CalendarActor actor, string key, CancellationToken ct)
     {
         CalendarItems.RequireBrowser(actor);
-        if (await CalendarItems.FindAsync<CalendarEventItem>(store, actor.PersonId, CalendarCollections.Events, key, ct) is null)
+        if (await CalendarItems.FindAsync<CalendarEventItem>(store, actor.PersonId, CalendarContract.Events, key, ct) is null)
         {
             return Outcome.Missing();
         }
 
-        await CalendarItems.PushAsync(store, actor, [CalendarItems.Deleted(CalendarCollections.Events, key)], ct);
+        await CalendarItems.PushAsync(store, actor, [CalendarItems.Deleted(CalendarContract.Events, key)], ct);
         return Outcome.Success();
     }
 

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using MatUi.Razor;
-using ThixCalendar.Domain.Cloud;
+using MatCloud.Contract;
+using MatCloud.Contract.Calendar;
 using ThixCalendar.Web.Business;
 using ThixCalendar.Web.Ui;
 

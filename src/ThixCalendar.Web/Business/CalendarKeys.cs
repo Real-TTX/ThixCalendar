@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using ThixCalendar.Domain.Cloud;
+using MatCloud.Contract;
+using MatCloud.Contract.Calendar;
 using ThixCalendar.Domain.Providers;
 using ThixCalendar.Web.Data;
 using ThixCalendar.Web.Hosting;
@@ -68,10 +69,10 @@ public sealed class CalendarKeys
     /// <summary>The registration a refresh token of <paramref name="connection"/> is refreshed with.</summary>
     internal async Task<OAuthProfile?> ProfileAsync(CalendarDb db, CalendarConnection connection, CancellationToken ct) => connection.Kind switch
     {
-        CalendarAccountKind.Microsoft => OAuthProfile.Microsoft(CalendarCollections.MicrosoftClientId),
+        CalendarAccountKind.Microsoft => OAuthProfile.Microsoft(CalendarContract.MicrosoftClientId),
         CalendarAccountKind.Google when connection.Client == CalendarTokenClient.Web =>
             await GoogleWebClientAsync(db, ct) is { IsSet: true } web ? OAuthProfile.Google(web.ClientId, web.ClientSecret) : null,
-        CalendarAccountKind.Google => GoogleAppSecret.Length > 0 ? OAuthProfile.Google(CalendarCollections.GoogleClientId, GoogleAppSecret) : null,
+        CalendarAccountKind.Google => GoogleAppSecret.Length > 0 ? OAuthProfile.Google(CalendarContract.GoogleClientId, GoogleAppSecret) : null,
         _ => null,
     };
 

@@ -34,19 +34,18 @@ the tokens, title bar, menu, tray, setup window), SQLite (Microsoft.Data.Sqlite)
 - **The MatCloud module is built here** (MatDesign `docs/PRODUCT-MODULES.md`: the product delivers its MatCloud module). `src/ThixCalendar.Web`
   (Razor class library, layer "product": pages `/Calendar`, business layer, `CalendarWorker`, the Google / Microsoft / ICS connections, its own
   `CalendarDb` in schema `calendar` with its own migrations – the first one takes over MatCloud's old table `"CalendarConnection"` with its rows) knows
-  NOTHING of MatCloud: who acts, the items of the sync, the layout and the public address come through its seam `Hosting/ICalendarHost` and
+  nothing of MatCloud but its DATA contract (`src/ThixCalendar.Contract`, the one copy, compiled against with PrivateAssets, the host brings its own
+  MatCloud.Contract.dll): who acts, the items of the sync, the layout and the public address come through its seam `Hosting/ICalendarHost` and
   `Hosting/ICalendarItemStore`. `src/ThixCalendar.CloudModule` (layer "adapter") implements MatCloud's contract `MatCloud.Modules` (`ICloudModule`) on
-  that seam, maps the device API `/api/v1/calendar/...` behind MatCloud's guard and references nothing of MatCloud but the contract (the package
+  that seam, gives the library MatCloud's guarded group for the device API `/api/v1/calendar/...` (`CalendarEndpoints.MapDevice`) and references nothing of MatCloud but the contract (the package
   `MatCloud.Modules`, `MatCloudModulesVersion` in `module.props`, from GitHub Packages: `nuget.config`, NUGET_AUTH_TOKEN). Both are packed under ONE version (`module.props`); `.github/workflows/module.yml` tests them (PostgreSQL
   service), publishes a new version from dev/main and tags `ThixCalendar.Module/v<version>`; MatCloud takes them by `ThixCalendarModuleVersion`.
   `dotnet test tests/ThixCalendar.Module.Tests` – business layer against `FakeItemStore` (the host's sync in memory) and a real PostgreSQL
   (`THIXCALENDAR_TEST_DB`, a connection string that may create databases; a throwaway container on ve-docker-2, never Docker Desktop here; without it
-  those tests are skipped), the take-over migration, every page drawn in a bare host (`PageTests`), the JSON against the desktop app's contract copy
-  (`FormatTests`), the adapter's translation and the layer rules (`RuleTests`). The pages are drawn with MatUi's Razor helpers (package `MatUi`,
+  those tests are skipped), the take-over migration, every page drawn in a bare host (`PageTests`), the adapter's translation and the layer rules (`RuleTests`). The pages are drawn with MatUi's Razor helpers (package `MatUi`,
   `MatUiVersion` in `module.props`: `<mat-field>`, `<mat-buttons>`, `_MatToolbar`, `_MatPager`, `_MatEmpty`, `_MatFormSummary`, `UiHtml`, `UiDates`,
   `UiPageModel`) plus their own `tcal-` classes (`wwwroot/css/calendar.css`, put into the head by the host: `ICloudModule.Stylesheets`), never the
-  host's. The records of the items are ThixCalendar.Domain's (`Cloud/CalendarCloudRecords.cs`, one definition); a change of them in MatCloud's contract
-  must be followed there (FormatTests fails until it is).
+  host's. The records of the items are the contract copy's (`MatCloud.Contract.Calendar`), never a second definition.
 - `dotnet test tests/ThixCalendar.Tests` – reminder rules (pure `ReminderService.ComputeDue` with explicit times, and
   through the database), events / accounts / settings with validation and policies, Graph / Google / ICS parsing, sync
   against fake providers (`FakeHttp` replaces the network via `ProviderHttp.HandlerForTests`, `AccountService.SignInForTests`
@@ -71,8 +70,9 @@ the tokens, title bar, menu, tray, setup window), SQLite (Microsoft.Data.Sqlite)
 - **MatDesktop** (`src/ThixCalendar/MatDesktop/`) is a COPY from MatDesign (branch `feature/desktop-and-services`,
   `src/MatDesktop`): never edit it here. Change it in MatDesign and copy again with
   `node tools/matdesktop-copy.js <path>/ThixCalendar/src/ThixCalendar` (there); `CopyTests` holds the files to `matdesktop.version`.
-- **The MatCloud contract** (`src/ThixCalendar.Core/MatCloud/`, namespace `MatCloud.Contract`) is a COPY: change it in MatCloud
-  and copy again with `node ../MatCloud/tools/contract-copy.js src/ThixCalendar.Core`. Run MatCloud locally with
+- **The MatCloud contract** (`src/ThixCalendar.Contract/MatCloud/`, project ThixCalendar.Contract, assembly and namespace `MatCloud.Contract`,
+  AssemblyVersion 0.0.0.0) is a COPY, the one of this repository for the desktop app (ThixCalendar.Core) and the web side (ThixCalendar.Web): change
+  it in MatCloud and copy again with `node ../MatCloud/tools/contract-copy.js src/ThixCalendar.Contract`. Run MatCloud locally with
   `../MatCloud/scripts/redeploy.ps1` (http://localhost:4950).
 
 ## Map
@@ -82,8 +82,6 @@ src/ThixCalendar.Domain (the domain package, no UI, no store) models and provide
   Models/               CalendarAccount (Kind Local/Microsoft/Google/Ics, State), CalendarInfo, CalendarEvent (absolute
                         Start/End; all-day = dates at midnight UTC, StartLocal/EndLocal; OccurrenceKey), EventItem,
                         EventQuery, CalendarColors
-  Cloud/                CalendarCollections + the records of the items in MatCloud's sync (accounts, calendars, events, cloud-*), one definition
-                        for the desktop app's logic and ThixCalendar.Web (plain records, no serializer)
   Providers/            ICalendarProvider; GraphProvider (calendarView expanded, Prefer: local time zone + text body, PATCH
                         only changed fields), GoogleProvider (singleEvents, popup reminders, attendee answer), IcsProvider
                         (Ical.Net, read-only), OAuthClient (PKCE, loopback TcpListener on IPv4+IPv6, token refresh),
@@ -120,8 +118,6 @@ src/ThixCalendar.Core   (no UI) business layer (static classes), infrastructure,
                         row ids of known remote keys), SettingsStore (settings.json), TokenStore (DPAPI / Keychain), AppPaths,
                         AppInfo (version, channel, built-in client ids), Log, ProblemReports (crash / hang reports), DomainHooks (the
                         package's user agent and log sink)
-  MatCloud/             COPY of MatCloud's contract (never edited here): CloudContract, CloudApps, Devices, Handoff (CloudHandoff),
-                        Sync (the general sync), MatCloudClient
   Platform/             Chime (own two-note WAV via winmm on Windows, afplay "Glass" on macOS), WindowActivation, Windows/ShellLink,
                         Windows/FileAssociations, Mac/MacFileAssociations (install options)
 src/ThixCalendar        (Avalonia app)
@@ -159,18 +155,19 @@ src/ThixCalendar        (Avalonia app)
                         NotificationToast
   Setup/                SetupWindow (Windows install / update / uninstall assistant; its options follow installer.json)
   Dialogs/              ConfirmDialog, SignInDialog (waits for the browser sign-in), PauseDialog, ProblemReportDialog
-src/ThixCalendar.Web    (Razor class library, MatCloud module "product" – nothing of MatCloud)
-  Items/                CalendarJson (the JSON of the items; the records are ThixCalendar.Domain.Cloud)
+src/ThixCalendar.Contract  MatCloud/: COPY of MatCloud's contract (never edited here): CloudContract, CloudApps, Devices, Handoff, Sync, Calendar/
+                        (the calendar's records), Clip/, MatCloudClient – assembly MatCloud.Contract, for ThixCalendar.Core and ThixCalendar.Web
+src/ThixCalendar.Web    (Razor class library, MatCloud module "product" – of MatCloud only its data contract)
   Hosting/              the seam: CalendarActor (Browser / OwnDevice / GuestDevice / Server), ICalendarHost, ICalendarItemStore, Outcome,
                         CalendarWebOptions (connection, Data Protection purpose, Google secrets, worker on/off)
   Data/                 CalendarDb (schema calendar: CalendarConnection, Setting), Migrations/ (TakeOverFromMatCloud)
   Business/             CalendarStore (db + items), CalendarItems, CalendarCloudSync, CalendarConnections, CalendarEvents, CalendarPages,
                         CalendarAdmin, CalendarKeys, CalendarWorker, GermanDates
-  Api/                  CalendarEndpoints.MapLive (/live/calendar: long poll, the Microsoft code)
+  Api/                  CalendarEndpoints.MapDevice (the device API on the host's guarded group), MapLive (/live/calendar: long poll, the Microsoft code)
   Pages/                Calendar/* (Index, Events, Event, Accounts, Connect, Google, Settings), Shared/_Calendar*
   Ui/                   CalendarPageModel (on MatUi's UiPageModel)
   CalendarWeb.cs        AddThixCalendarWeb, MigrateAsync, DeletePersonAsync, Home, Stylesheet, MenuPartial
-src/ThixCalendar.CloudModule (the adapter on MatCloud.Modules) CalendarModule, CloudCalendarHost, CloudItemStore, CloudActors, CalendarDeviceApi
+src/ThixCalendar.CloudModule (the adapter on MatCloud.Modules) CalendarModule, CloudCalendarHost, CloudItemStore, CloudActors
 tests/ThixCalendar.Module.Tests
 tests/ThixCalendar.Tests
 ```

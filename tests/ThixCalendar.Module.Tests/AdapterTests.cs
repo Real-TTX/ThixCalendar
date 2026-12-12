@@ -54,12 +54,12 @@ public sealed class AdapterTests
     [Fact]
     public void A_device_answer_is_MatClouds_JSON()
     {
-        var error = CalendarDeviceApi.Error(400, "Das Konto fehlt.", "account");
-        var ok = CalendarDeviceApi.Answer(ThixCalendar.Web.Hosting.Outcome<ThixCalendar.Domain.Cloud.CalendarCloudAccount>.Success(
-            new(ThixCalendar.Domain.Cloud.CalendarAccountKind.Microsoft, "a@b.de", ThixCalendar.Domain.Cloud.CalendarCloudState.Ready, null)));
+        var error = ThixCalendar.Web.Api.CalendarEndpoints.Error(400, "Das Konto fehlt.", "account");
+        var ok = ThixCalendar.Web.Api.CalendarEndpoints.Answer(ThixCalendar.Web.Hosting.Outcome<MatCloud.Contract.Calendar.CalendarCloudAccount>.Success(
+            new(MatCloud.Contract.Calendar.CalendarAccountKind.Microsoft, "a@b.de", MatCloud.Contract.Calendar.CalendarCloudState.Ready, null)));
 
         Assert.Equal(400, ((Microsoft.AspNetCore.Http.IStatusCodeHttpResult)error).StatusCode);
-        Assert.Equal(404, ((Microsoft.AspNetCore.Http.IStatusCodeHttpResult)CalendarDeviceApi.Answer(ThixCalendar.Web.Hosting.Outcome<string>.Missing())).StatusCode);
+        Assert.Equal(404, ((Microsoft.AspNetCore.Http.IStatusCodeHttpResult)ThixCalendar.Web.Api.CalendarEndpoints.Answer(ThixCalendar.Web.Hosting.Outcome<string>.Missing())).StatusCode);
         Assert.NotNull(ok);
     }
 

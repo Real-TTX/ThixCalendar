@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using ThixCalendar.Domain.Cloud;
+using MatCloud.Contract;
+using MatCloud.Contract.Calendar;
 using ThixCalendar.Domain.Models;
 using ThixCalendar.Domain.Providers;
 using ThixCalendar.Web.Data;
@@ -23,7 +24,7 @@ internal static class CalendarCloudSync
     {
         var db = store.Db;
         db.ActingPersonId = connection.PersonId;
-        var account = await CalendarItems.FindAsync<CalendarAccountItem>(store, connection.PersonId, CalendarCollections.Accounts, connection.Account, ct);
+        var account = await CalendarItems.FindAsync<CalendarAccountItem>(store, connection.PersonId, CalendarContract.Accounts, connection.Account, ct);
         if (account is null && connection.State == CalendarCloudState.Connecting && connection.UpdateDate > DateTime.UtcNow.AddMinutes(-15))
         {
             // Handed over just now: the item of the account may still be on its way from the device.
@@ -75,7 +76,7 @@ internal static class CalendarCloudSync
         {
             CalendarCloudState.SignInRequired => Never,
             CalendarCloudState.Ready => now.AddMinutes(await IntervalAsync(store, connection.PersonId, ct)),
-            _ => now.AddMinutes(Math.Min(60, CalendarCollections.MinSyncMinutes << Math.Min(connection.Failures, 4))),
+            _ => now.AddMinutes(Math.Min(60, CalendarContract.MinSyncMinutes << Math.Min(connection.Failures, 4))),
         };
         await db.SaveChangesAsync(ct);
         await WriteStateAsync(store, connection, ct);
@@ -115,21 +116,21 @@ internal static class CalendarCloudSync
         var prefix = connection.Account + "/";
         var calendars = await provider.ListCalendarsAsync(ct);
         var items = new List<CalendarItemChange>();
-        var known = await store.Items.HashesAsync(connection.PersonId, CalendarCollections.CloudCalendars, prefix, ct);
-        var knownEvents = await store.Items.HashesAsync(connection.PersonId, CalendarCollections.CloudEvents, prefix, ct);
+        var known = await store.Items.HashesAsync(connection.PersonId, CalendarContract.CloudCalendars, prefix, ct);
+        var knownEvents = await store.Items.HashesAsync(connection.PersonId, CalendarContract.CloudEvents, prefix, ct);
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var seenEvents = new HashSet<string>(StringComparer.Ordinal);
-        var from = DateTimeOffset.UtcNow.Date.AddDays(-CalendarCollections.WindowPastDays);
-        var to = DateTimeOffset.UtcNow.Date.AddDays(CalendarCollections.WindowFutureDays + 1);
+        var from = DateTimeOffset.UtcNow.Date.AddDays(-CalendarContract.WindowPastDays);
+        var to = DateTimeOffset.UtcNow.Date.AddDays(CalendarContract.WindowFutureDays + 1);
         foreach (var calendar in calendars)
         {
-            var calendarKey = CalendarCollections.CalendarKey(connection.Account, calendar.RemoteId);
+            var calendarKey = CalendarContract.CalendarKey(connection.Account, calendar.RemoteId);
             if (!seen.Add(calendarKey))
             {
                 continue;
             }
 
-            Add(items, known, CalendarCollections.CloudCalendars, calendarKey, new CalendarCloudCalendar(
+            Add(items, known, CalendarContract.CloudCalendars, calendarKey, new CalendarCloudCalendar(
                 connection.Account, calendar.RemoteId, calendar.Name, calendar.Color ?? CalendarColors.Default, calendar.IsReadOnly, calendar.IsPrimary,
                 calendar.DefaultReminderMinutes));
 
@@ -142,16 +143,16 @@ internal static class CalendarCloudSync
             };
             foreach (var calendarEvent in await provider.ListEventsAsync(info, from, to, ct))
             {
-                var eventKey = CalendarCollections.EventKey(calendarKey, calendarEvent.RemoteId);
+                var eventKey = CalendarContract.EventKey(calendarKey, calendarEvent.RemoteId);
                 if (calendarEvent.RemoteId.Length > 0 && seenEvents.Add(eventKey))
                 {
-                    Add(items, knownEvents, CalendarCollections.CloudEvents, eventKey, CalendarItems.ToCloud(calendarKey, calendarEvent));
+                    Add(items, knownEvents, CalendarContract.CloudEvents, eventKey, CalendarItems.ToCloud(calendarKey, calendarEvent));
                 }
             }
         }
 
-        items.AddRange(known.Keys.Where(key => !seen.Contains(key)).Select(key => CalendarItems.Deleted(CalendarCollections.CloudCalendars, key)));
-        items.AddRange(knownEvents.Keys.Where(key => !seenEvents.Contains(key)).Select(key => CalendarItems.Deleted(CalendarCollections.CloudEvents, key)));
+        items.AddRange(known.Keys.Where(key => !seen.Contains(key)).Select(key => CalendarItems.Deleted(CalendarContract.CloudCalendars, key)));
+        items.AddRange(knownEvents.Keys.Where(key => !seenEvents.Contains(key)).Select(key => CalendarItems.Deleted(CalendarContract.CloudEvents, key)));
         return items;
     }
 
@@ -170,12 +171,12 @@ internal static class CalendarCloudSync
         var prefix = connection.Account + "/";
         var person = connection.PersonId;
         var gone = new List<CalendarItemChange>();
-        if (await store.Items.FindAsync(person, CalendarCollections.CloudAccounts, connection.Account, ct) is not null)
+        if (await store.Items.FindAsync(person, CalendarContract.CloudAccounts, connection.Account, ct) is not null)
         {
-            gone.Add(CalendarItems.Deleted(CalendarCollections.CloudAccounts, connection.Account));
+            gone.Add(CalendarItems.Deleted(CalendarContract.CloudAccounts, connection.Account));
         }
 
-        foreach (var collection in new[] { CalendarCollections.CloudCalendars, CalendarCollections.CloudEvents })
+        foreach (var collection in new[] { CalendarContract.CloudCalendars, CalendarContract.CloudEvents })
         {
             gone.AddRange((await CalendarItems.KeysAsync(store, person, collection, prefix, ct)).Select(key => CalendarItems.Deleted(collection, key)));
         }
@@ -190,7 +191,7 @@ internal static class CalendarCloudSync
     {
         var state = new CalendarCloudAccount(connection.Kind, connection.UserName, connection.State,
             connection.LastSync is { } last ? new DateTimeOffset(DateTime.SpecifyKind(last, DateTimeKind.Utc)) : null, connection.Problem);
-        var current = await CalendarItems.FindAsync<CalendarCloudAccount>(store, connection.PersonId, CalendarCollections.CloudAccounts, connection.Account, ct);
+        var current = await CalendarItems.FindAsync<CalendarCloudAccount>(store, connection.PersonId, CalendarContract.CloudAccounts, connection.Account, ct);
         if (current is not null && current.Data with { LastSync = null } == state with { LastSync = null } &&
             (current.Data.LastSync is null) == (state.LastSync is null) &&
             (state.LastSync is null || state.LastSync - current.Data.LastSync < TimeSpan.FromHours(1)))
@@ -199,14 +200,14 @@ internal static class CalendarCloudSync
         }
 
         await CalendarItems.PushAsync(store, CalendarActor.Server(connection.PersonId),
-            [CalendarItems.Item(CalendarCollections.CloudAccounts, connection.Account, state)], ct);
+            [CalendarItems.Item(CalendarContract.CloudAccounts, connection.Account, state)], ct);
     }
 
-    /// <summary>The sync interval the user chose in ThixCalendar (at least <see cref="CalendarCollections.MinSyncMinutes"/>).</summary>
+    /// <summary>The sync interval the user chose in ThixCalendar (at least <see cref="CalendarContract.MinSyncMinutes"/>).</summary>
     private static async Task<int> IntervalAsync(CalendarStore store, long personId, CancellationToken ct)
     {
-        var settings = await CalendarItems.FindAsync<CalendarSettingsItem>(store, personId, CalendarCollections.Settings, CalendarCollections.SettingsKey, ct);
-        return Math.Max(CalendarCollections.MinSyncMinutes, settings?.Data.SyncIntervalMinutes ?? 15);
+        var settings = await CalendarItems.FindAsync<CalendarSettingsItem>(store, personId, CalendarContract.Settings, CalendarContract.SettingsKey, ct);
+        return Math.Max(CalendarContract.MinSyncMinutes, settings?.Data.SyncIntervalMinutes ?? 15);
     }
 
     private static string Clip(string text) => text.Length <= 500 ? text : text[..500];

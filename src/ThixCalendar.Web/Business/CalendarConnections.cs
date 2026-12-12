@@ -3,7 +3,8 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
-using ThixCalendar.Domain.Cloud;
+using MatCloud.Contract;
+using MatCloud.Contract.Calendar;
 using ThixCalendar.Domain.Providers;
 using ThixCalendar.Web.Data;
 using ThixCalendar.Web.Hosting;
@@ -106,7 +107,7 @@ public static class CalendarConnections
     {
         CalendarItems.RequireBrowser(actor);
         var (status, body) = await ProviderHttp.PostFormAsync(MicrosoftDeviceCodeUrl,
-            new Dictionary<string, string> { ["client_id"] = CalendarCollections.MicrosoftClientId, ["scope"] = MicrosoftScope }, ct);
+            new Dictionary<string, string> { ["client_id"] = CalendarContract.MicrosoftClientId, ["scope"] = MicrosoftScope }, ct);
         if (status != HttpStatusCode.OK || body["device_code"]?.GetValue<string>() is not { Length: > 0 } deviceCode)
         {
             return Outcome<MicrosoftCodeStart>.Fail("Microsoft hat die Anmeldung mit Code abgelehnt" +
@@ -135,7 +136,7 @@ public static class CalendarConnections
 
         var (status, body) = await ProviderHttp.PostFormAsync(MicrosoftTokenUrl, new Dictionary<string, string>
         {
-            ["client_id"] = CalendarCollections.MicrosoftClientId,
+            ["client_id"] = CalendarContract.MicrosoftClientId,
             ["grant_type"] = "urn:ietf:params:oauth:grant-type:device_code",
             ["device_code"] = pending.DeviceCode,
         }, ct);
@@ -155,7 +156,7 @@ public static class CalendarConnections
                 "authorization_declined" or "access_denied" => "Die Anmeldung wurde abgelehnt.",
                 _ when OAuthClient.NeedsAdminConsent(description) =>
                     "Deine Firma lässt ThixCalendar noch nicht zu. Ein Administrator von Microsoft 365 gibt ThixCalendar einmal frei: " +
-                    OAuthClient.AdminConsentUrl(CalendarCollections.MicrosoftClientId),
+                    OAuthClient.AdminConsentUrl(CalendarContract.MicrosoftClientId),
                 _ => "Microsoft hat die Anmeldung abgelehnt" + (description.Length > 0 ? ": " + description.Split('\n', '\r')[0] : "."),
             });
         }
@@ -260,11 +261,11 @@ public static class CalendarConnections
     public static async Task<IReadOnlyList<CalendarAccountView>> ListAsync(CalendarStore store, CalendarActor actor, CancellationToken ct)
     {
         CalendarItems.RequireBrowser(actor);
-        var accounts = await CalendarItems.ReadAsync<CalendarAccountItem>(store, actor.PersonId, CalendarCollections.Accounts, ct);
-        var states = (await CalendarItems.ReadAsync<CalendarCloudAccount>(store, actor.PersonId, CalendarCollections.CloudAccounts, ct)).ToDictionary(r => r.Key, r => r.Data);
+        var accounts = await CalendarItems.ReadAsync<CalendarAccountItem>(store, actor.PersonId, CalendarContract.Accounts, ct);
+        var states = (await CalendarItems.ReadAsync<CalendarCloudAccount>(store, actor.PersonId, CalendarContract.CloudAccounts, ct)).ToDictionary(r => r.Key, r => r.Data);
         var connected = (await store.Db.Connections.AsNoTracking().Where(c => c.PersonId == actor.PersonId).Select(c => c.Account).ToListAsync(ct)).ToHashSet();
-        var calendars = await CalendarItems.KeysAsync(store, actor.PersonId, CalendarCollections.Calendars, null, ct);
-        var cloudCalendars = await CalendarItems.KeysAsync(store, actor.PersonId, CalendarCollections.CloudCalendars, null, ct);
+        var calendars = await CalendarItems.KeysAsync(store, actor.PersonId, CalendarContract.Calendars, null, ct);
+        var cloudCalendars = await CalendarItems.KeysAsync(store, actor.PersonId, CalendarContract.CloudCalendars, null, ct);
         int Count(string key) => calendars.Concat(cloudCalendars).Where(k => k.StartsWith(key + "/", StringComparison.Ordinal)).Distinct().Count();
         return accounts
             .Select(a => new CalendarAccountView(a.Key, a.Data, states.GetValueOrDefault(a.Key), connected.Contains(a.Key), Count(a.Key)))
@@ -279,7 +280,7 @@ public static class CalendarConnections
     public static async Task<Outcome> SetModeAsync(CalendarStore store, CalendarKeys keys, CalendarActor actor, string key, CalendarSyncMode mode, CancellationToken ct)
     {
         CalendarItems.RequireBrowser(actor);
-        var account = await CalendarItems.FindAsync<CalendarAccountItem>(store, actor.PersonId, CalendarCollections.Accounts, key, ct);
+        var account = await CalendarItems.FindAsync<CalendarAccountItem>(store, actor.PersonId, CalendarContract.Accounts, key, ct);
         if (account is null || account.Data.Kind == CalendarAccountKind.Local)
         {
             return Outcome.Missing();
@@ -287,7 +288,7 @@ public static class CalendarConnections
 
         if ((account.Data.SyncMode ?? CalendarSyncMode.Computers) != mode)
         {
-            await CalendarItems.PushAsync(store, actor, [CalendarItems.Item(CalendarCollections.Accounts, key, account.Data with { SyncMode = mode })], ct);
+            await CalendarItems.PushAsync(store, actor, [CalendarItems.Item(CalendarContract.Accounts, key, account.Data with { SyncMode = mode })], ct);
         }
 
         var connection = await store.Db.Connections.FirstOrDefaultAsync(c => c.PersonId == actor.PersonId && c.Account == key, ct);
@@ -307,7 +308,7 @@ public static class CalendarConnections
     public static async Task<Outcome> DeleteAccountAsync(CalendarStore store, CalendarActor actor, string key, CancellationToken ct)
     {
         CalendarItems.RequireBrowser(actor);
-        var account = await CalendarItems.FindAsync<CalendarAccountItem>(store, actor.PersonId, CalendarCollections.Accounts, key, ct);
+        var account = await CalendarItems.FindAsync<CalendarAccountItem>(store, actor.PersonId, CalendarContract.Accounts, key, ct);
         if (account is null)
         {
             return Outcome.Missing();
@@ -319,9 +320,9 @@ public static class CalendarConnections
             await CalendarCloudSync.RemoveAsync(store, connection, ct);
         }
 
-        var calendars = await CalendarItems.KeysAsync(store, actor.PersonId, CalendarCollections.Calendars, key + "/", ct);
+        var calendars = await CalendarItems.KeysAsync(store, actor.PersonId, CalendarContract.Calendars, key + "/", ct);
         await CalendarItems.PushAsync(store, actor,
-            [CalendarItems.Deleted(CalendarCollections.Accounts, key), .. calendars.Select(c => CalendarItems.Deleted(CalendarCollections.Calendars, c))], ct);
+            [CalendarItems.Deleted(CalendarContract.Accounts, key), .. calendars.Select(c => CalendarItems.Deleted(CalendarContract.Calendars, c))], ct);
         return Outcome.Success();
     }
 
@@ -332,16 +333,16 @@ public static class CalendarConnections
         string name, string url, string refreshToken, CalendarTokenClient client, CancellationToken ct)
     {
         var key = existing;
-        var account = key is null ? null : await CalendarItems.FindAsync<CalendarAccountItem>(store, actor.PersonId, CalendarCollections.Accounts, key, ct);
+        var account = key is null ? null : await CalendarItems.FindAsync<CalendarAccountItem>(store, actor.PersonId, CalendarContract.Accounts, key, ct);
         if (account is null)
         {
             key = CalendarItems.NewKey();
             await CalendarItems.PushAsync(store, actor,
-                [CalendarItems.Item(CalendarCollections.Accounts, key, new CalendarAccountItem(kind, name.Length > 0 ? name : userName, userName, url, true, CalendarSyncMode.Cloud))], ct);
+                [CalendarItems.Item(CalendarContract.Accounts, key, new CalendarAccountItem(kind, name.Length > 0 ? name : userName, userName, url, true, CalendarSyncMode.Cloud))], ct);
         }
         else if (account.Data.SyncMode != CalendarSyncMode.Cloud)
         {
-            await CalendarItems.PushAsync(store, actor, [CalendarItems.Item(CalendarCollections.Accounts, key!, account.Data with { SyncMode = CalendarSyncMode.Cloud })], ct);
+            await CalendarItems.PushAsync(store, actor, [CalendarItems.Item(CalendarContract.Accounts, key!, account.Data with { SyncMode = CalendarSyncMode.Cloud })], ct);
         }
 
         await SaveAsync(store, keys, actor.PersonId, key!, kind, userName, url, refreshToken, client, ct);

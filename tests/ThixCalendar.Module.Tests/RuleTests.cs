@@ -5,7 +5,7 @@ using ThixCalendar.Web;
 namespace ThixCalendar.Module.Tests;
 
 /// <summary>
-/// The rules of the layers (MatDesign docs/PRODUCT-MODULES.md section 1a), as tests: the product knows nothing of MatCloud, the adapter only the
+/// The rules of the layers (MatDesign docs/PRODUCT-MODULES.md section 1a), as tests: the product knows nothing of MatCloud but its data contract, the adapter only the
 /// contract, and neither knows the desktop app.
 /// </summary>
 public sealed class RuleTests
@@ -13,14 +13,28 @@ public sealed class RuleTests
     private static readonly Assembly Product = typeof(CalendarWeb).Assembly;
     private static readonly Assembly Adapter = typeof(CalendarModule).Assembly;
 
+    /// <summary>
+    /// The product speaks MatCloud's DATA contract (MatCloud.Contract: the shape of the items and of the device API, the same copy the desktop app uses,
+    /// compiled against and never shipped) – never MatCloud's module SDK or anything else of MatCloud (rule 3).
+    /// </summary>
     [Fact]
-    public void The_product_references_no_assembly_of_MatCloud_not_even_the_contract()
+    public void The_product_references_of_MatCloud_only_the_data_contract()
     {
         var names = Product.GetReferencedAssemblies().Select(a => a.Name!).ToList();
-        Assert.DoesNotContain(names, n => n.StartsWith("MatCloud", StringComparison.Ordinal));
+        Assert.Equal(["MatCloud.Contract"], names.Where(n => n.StartsWith("MatCloud", StringComparison.Ordinal)));
         Assert.DoesNotContain("ThixCalendar.CloudModule", names);
         Assert.DoesNotContain("ThixCalendar.Core", names);
         Assert.Contains("ThixCalendar.Domain", names); // the domain as a project (rule 5), never a copy
+        Assert.Contains("MatUi", names); // the UI helpers from MatUi, never a copy
+    }
+
+    [Fact]
+    public void The_records_of_the_items_exist_once_in_the_contract_copy()
+    {
+        Assert.DoesNotContain(Product.GetTypes(), t => t.Name is "CalendarAccountItem" or "CalendarCloudEvent" or "CalendarContract" or "CalendarCollections");
+        Assert.DoesNotContain(typeof(ThixCalendar.Domain.Models.CalendarEvent).Assembly.GetTypes(), t => t.Name is "CalendarAccountItem" or "CalendarCloudEvent");
+        Assert.Equal("MatCloud.Contract", typeof(MatCloud.Contract.Calendar.CalendarCloudEvent).Assembly.GetName().Name);
+        Assert.DoesNotContain(Product.GetTypes(), t => t.Name.EndsWith("TagHelper", StringComparison.Ordinal) || t.Name is "ToolbarModel" or "PagerModel");
     }
 
     [Fact]
@@ -33,13 +47,15 @@ public sealed class RuleTests
     }
 
     [Fact]
-    public void No_type_of_the_product_lives_in_a_namespace_of_MatCloud_and_its_sources_use_none()
+    public void No_type_of_the_product_lives_in_a_namespace_of_MatCloud_and_its_sources_use_only_the_data_contract()
     {
         Assert.DoesNotContain(Product.GetTypes(), t => t.Namespace?.StartsWith("MatCloud", StringComparison.Ordinal) == true);
+        static bool Forbidden(string line) => (line.StartsWith("using MatCloud", StringComparison.Ordinal) || line.StartsWith("@using MatCloud", StringComparison.Ordinal))
+                                              && !line.Contains("MatCloud.Contract", StringComparison.Ordinal);
         var folder = Path.Combine(Root(), "src", "ThixCalendar.Web");
         var offenders = Directory.EnumerateFiles(folder, "*.*", SearchOption.AllDirectories)
             .Where(f => (f.EndsWith(".cs", StringComparison.Ordinal) || f.EndsWith(".cshtml", StringComparison.Ordinal)) && !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar))
-            .Where(f => File.ReadAllLines(f).Any(l => l.TrimStart().StartsWith("using MatCloud", StringComparison.Ordinal) || l.TrimStart().StartsWith("@using MatCloud", StringComparison.Ordinal)))
+            .Where(f => File.ReadAllLines(f).Any(l => Forbidden(l.TrimStart())))
             .ToList();
         Assert.Empty(offenders);
     }

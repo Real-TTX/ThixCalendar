@@ -11,12 +11,12 @@ on:
   push:
     branches: ['**']
     paths: ['src/ThixCalendar.Web/**', 'src/ThixCalendar.CloudModule/**', 'src/ThixCalendar.Domain/**',
-            'src/ThixCalendar.Core/MatCloud/**', 'tests/ThixCalendar.Module.Tests/**', 'module.props', 'Directory.Build.props', 'nuget.config',
+            'src/ThixCalendar.Contract/**', 'tests/ThixCalendar.Module.Tests/**', 'module.props', 'Directory.Build.props', 'nuget.config',
             'global.json', '.github/workflows/module.yml']
   pull_request:
     branches: [main, dev]
     paths: ['src/ThixCalendar.Web/**', 'src/ThixCalendar.CloudModule/**', 'src/ThixCalendar.Domain/**',
-            'src/ThixCalendar.Core/MatCloud/**', 'tests/ThixCalendar.Module.Tests/**', 'module.props', 'Directory.Build.props', 'nuget.config',
+            'src/ThixCalendar.Contract/**', 'tests/ThixCalendar.Module.Tests/**', 'module.props', 'Directory.Build.props', 'nuget.config',
             'global.json', '.github/workflows/module.yml']
   workflow_dispatch:
 

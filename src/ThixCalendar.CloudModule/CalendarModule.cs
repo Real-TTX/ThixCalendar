@@ -65,7 +65,8 @@ public sealed class CalendarModule : ICloudModule
 
     public void MapEndpoints(IEndpointRouteBuilder routes)
     {
-        CalendarDeviceApi.Map(routes);
+        var api = routes.ServiceProvider.GetRequiredService<IDeviceRoutes>();
+        Web.Api.CalendarEndpoints.MapDevice(api.ForApp(routes, App), http => CloudActors.ToCalendar(api.ActorOf(http)));
         Web.Api.CalendarEndpoints.MapLive(routes);
     }
 

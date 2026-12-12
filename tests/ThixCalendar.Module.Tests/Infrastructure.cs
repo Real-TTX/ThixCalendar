@@ -7,7 +7,8 @@ using Npgsql;
 using ThixCalendar.Web.Business;
 using ThixCalendar.Web.Data;
 using ThixCalendar.Web.Hosting;
-using ThixCalendar.Domain.Cloud;
+using MatCloud.Contract;
+using MatCloud.Contract.Calendar;
 
 namespace ThixCalendar.Module.Tests;
 

@@ -9,9 +9,9 @@
     The lowest EF Core / Npgsql the packages ask for: the host (MatCloud) brings its own of the same major; they must not ask for more than it has.
   -->
   <PropertyGroup>
-    <ThixCalendarModuleVersion>1.1.0</ThixCalendarModuleVersion>
+    <ThixCalendarModuleVersion>1.2.0</ThixCalendarModuleVersion>
     <Version>$(ThixCalendarModuleVersion)</Version>
-    <AssemblyVersion>1.1.0.0</AssemblyVersion>
+    <AssemblyVersion>1.2.0.0</AssemblyVersion>
     <FileVersion>$(ThixCalendarModuleVersion).0</FileVersion>
     <InformationalVersion>$(ThixCalendarModuleVersion)</InformationalVersion>
 

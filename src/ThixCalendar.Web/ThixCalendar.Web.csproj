@@ -7,8 +7,9 @@
     own schema (CalendarDb, schema calendar, own migrations).
 
     It knows nothing of its host: who acts, the items of ThixCalendar's sync, the layout and the public address come through its seam
-    (Hosting/ICalendarHost, Hosting/ICalendarItemStore), which a host implements once (MatCloud: ThixCalendar.CloudModule). A test holds that this
-    assembly references no assembly of MatCloud (rule 3 of PRODUCT-MODULES.md section 1a).
+    (Hosting/ICalendarHost, Hosting/ICalendarItemStore), which a host implements once (MatCloud: ThixCalendar.CloudModule). It speaks MatCloud's
+    data contract (MatCloud.Contract: the shape of the items and of the device API, shared with the desktop app and ThixMail) but references neither
+    MatCloud's module SDK nor any other assembly of MatCloud (rule 3 of PRODUCT-MODULES.md section 1a; RuleTests).
 
     Packed with ThixCalendar.CloudModule under one version (workflow module.yml, tag ThixCalendar.Module/v<version>); ThixCalendar.Domain is a
     project here (rule 5) and a package dependency of the package.
@@ -43,6 +44,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ThixCalendar.Domain\ThixCalendar.Domain.csproj" />
+    <!-- MatCloud's data contract (the calendar's records, the device API's bodies, CloudContract.Json): the one copy of this repository, compiled
+         against and never shipped – the host (MatCloud) brings its own MatCloud.Contract.dll -->
+    <ProjectReference Include="..\ThixCalendar.Contract\ThixCalendar.Contract.csproj" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>

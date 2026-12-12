@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The contract of MatCloud as ThixCalendar has it: MatCloud/ is a COPY of MatCloud's src/MatCloud.Contract (routes, DTOs, the calendar's records,
+    limits, JSON options, MatCloudClient), never edited here, copied again with node ../MatCloud/tools/contract-copy.js src/ThixCalendar.Contract
+    (CopyTests hold it to matcloud.version).
+
+    One copy, one assembly, for the desktop app (ThixCalendar.Core) and the web side (ThixCalendar.Web) alike. The assembly is named like MatCloud's
+    own (MatCloud.Contract) on purpose: ThixCalendar.Web compiles against it with PrivateAssets="all", and inside MatCloud the host's
+    MatCloud.Contract.dll supplies the same types at run time (the contract only grows). AssemblyVersion 0.0.0.0, so that any version of MatCloud's
+    assembly satisfies the reference.
+  -->
+  <PropertyGroup>
+    <RootNamespace>MatCloud.Contract</RootNamespace>
+    <AssemblyName>MatCloud.Contract</AssemblyName>
+    <AssemblyVersion>0.0.0.0</AssemblyVersion>
+    <FileVersion>0.0.0.0</FileVersion>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <!-- MatCloud's contract knows no product: none of ThixCalendar's global usings or build metadata (the app registrations) -->
+  <ItemGroup>
+    <Using Remove="ThixCalendar.Domain.Models" />
+    <Using Remove="ThixCalendar.Domain.Providers" />
+    <AssemblyMetadata Remove="@(AssemblyMetadata)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="MatCloud\matcloud.version" />
+  </ItemGroup>
+
+</Project>

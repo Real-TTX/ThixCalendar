@@ -1,10 +1,10 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using MatUi.Razor;
-using ThixCalendar.Domain.Cloud;
+using MatCloud.Contract;
+using MatCloud.Contract.Calendar;
 using ThixCalendar.Domain.Models;
 using ThixCalendar.Web.Hosting;
-using ThixCalendar.Web.Items;
 
 namespace ThixCalendar.Web.Business;
 
@@ -66,9 +66,9 @@ public static class CalendarPages
     public static async Task<IReadOnlyList<CalendarEntry>> CalendarsAsync(CalendarStore store, CalendarActor actor, CancellationToken ct)
     {
         CalendarItems.RequireBrowser(actor);
-        var accounts = (await CalendarItems.ReadAsync<CalendarAccountItem>(store, actor.PersonId, CalendarCollections.Accounts, ct)).ToDictionary(a => a.Key, a => a.Data);
-        var choices = (await CalendarItems.ReadAsync<CalendarCalendarItem>(store, actor.PersonId, CalendarCollections.Calendars, ct)).ToDictionary(c => c.Key, c => c.Data);
-        var cloud = (await CalendarItems.ReadAsync<CalendarCloudCalendar>(store, actor.PersonId, CalendarCollections.CloudCalendars, ct)).ToDictionary(c => c.Key, c => c.Data);
+        var accounts = (await CalendarItems.ReadAsync<CalendarAccountItem>(store, actor.PersonId, CalendarContract.Accounts, ct)).ToDictionary(a => a.Key, a => a.Data);
+        var choices = (await CalendarItems.ReadAsync<CalendarCalendarItem>(store, actor.PersonId, CalendarContract.Calendars, ct)).ToDictionary(c => c.Key, c => c.Data);
+        var cloud = (await CalendarItems.ReadAsync<CalendarCloudCalendar>(store, actor.PersonId, CalendarContract.CloudCalendars, ct)).ToDictionary(c => c.Key, c => c.Data);
         var result = new List<CalendarEntry>();
         foreach (var key in choices.Keys.Union(cloud.Keys))
         {
@@ -98,7 +98,7 @@ public static class CalendarPages
         CalendarItems.RequireBrowser(actor);
         var byKey = calendars.Where(c => !shownOnly || c.IsVisible).ToDictionary(c => c.Key);
         var result = new List<EventEntry>();
-        foreach (var row in await CalendarItems.ReadAsync<CalendarEventItem>(store, actor.PersonId, CalendarCollections.Events, ct))
+        foreach (var row in await CalendarItems.ReadAsync<CalendarEventItem>(store, actor.PersonId, CalendarContract.Events, ct))
         {
             if (byKey.TryGetValue(row.Data.Calendar, out var calendar))
             {
@@ -106,7 +106,7 @@ public static class CalendarPages
             }
         }
 
-        foreach (var row in await CalendarItems.ReadAsync<CalendarCloudEvent>(store, actor.PersonId, CalendarCollections.CloudEvents, ct))
+        foreach (var row in await CalendarItems.ReadAsync<CalendarCloudEvent>(store, actor.PersonId, CalendarContract.CloudEvents, ct))
         {
             if (byKey.TryGetValue(row.Data.Calendar, out var calendar))
             {
@@ -129,12 +129,12 @@ public static class CalendarPages
         var calendars = await CalendarsAsync(store, actor, ct);
         if (cloud)
         {
-            var row = await CalendarItems.FindAsync<CalendarCloudEvent>(store, actor.PersonId, CalendarCollections.CloudEvents, key, ct);
+            var row = await CalendarItems.FindAsync<CalendarCloudEvent>(store, actor.PersonId, CalendarContract.CloudEvents, key, ct);
             var calendar = row is null ? null : calendars.FirstOrDefault(c => c.Key == row.Data.Calendar);
             return row is null || calendar is null ? null : new EventEntry(row.Key, true, calendar, row.Data);
         }
 
-        var own = await CalendarItems.FindAsync<CalendarEventItem>(store, actor.PersonId, CalendarCollections.Events, key, ct);
+        var own = await CalendarItems.FindAsync<CalendarEventItem>(store, actor.PersonId, CalendarContract.Events, key, ct);
         var ownCalendar = own is null ? null : calendars.FirstOrDefault(c => c.Key == own.Data.Calendar);
         return own is null || ownCalendar is null ? null : new EventEntry(own.Key, false, ownCalendar, FromOwn(own.Data));
     }
@@ -146,7 +146,7 @@ public static class CalendarPages
     public static async Task<CalendarPageSettings> SettingsAsync(CalendarStore store, CalendarActor actor, CancellationToken ct)
     {
         CalendarItems.RequireBrowser(actor);
-        var settings = await CalendarItems.FindAsync<CalendarSettingsItem>(store, actor.PersonId, CalendarCollections.Settings, CalendarCollections.SettingsKey, ct);
+        var settings = await CalendarItems.FindAsync<CalendarSettingsItem>(store, actor.PersonId, CalendarContract.Settings, CalendarContract.SettingsKey, ct);
         return new CalendarPageSettings(settings?.Data.DefaultSyncMode ?? CalendarSyncMode.Cloud,
             settings?.Data.SyncIntervalMinutes is > 0 and var minutes ? minutes : 15);
     }
@@ -160,11 +160,11 @@ public static class CalendarPages
             return Outcome.Fail("Bitte einen der angebotenen Abstände wählen.", "SyncIntervalMinutes");
         }
 
-        var row = await store.Items.FindAsync(actor.PersonId, CalendarCollections.Settings, CalendarCollections.SettingsKey, ct);
+        var row = await store.Items.FindAsync(actor.PersonId, CalendarContract.Settings, CalendarContract.SettingsKey, ct);
         var json = (row?.Data is { } data ? JsonNode.Parse(data) as JsonObject : null) ?? new JsonObject();
-        json["defaultSyncMode"] = JsonSerializer.SerializeToNode(mode, CalendarJson.Options);
+        json["defaultSyncMode"] = JsonSerializer.SerializeToNode(mode, CloudContract.Json);
         json["syncIntervalMinutes"] = interval;
-        var item = CalendarItems.Item(CalendarCollections.Settings, CalendarCollections.SettingsKey, json);
+        var item = CalendarItems.Item(CalendarContract.Settings, CalendarContract.SettingsKey, json);
         await CalendarItems.PushAsync(store, actor, [item], ct);
         return Outcome.Success();
     }
@@ -182,10 +182,10 @@ public static class CalendarPages
             return Outcome.Missing();
         }
 
-        var choice = await CalendarItems.FindAsync<CalendarCalendarItem>(store, actor.PersonId, CalendarCollections.Calendars, key, ct);
-        var remote = await CalendarItems.FindAsync<CalendarCloudCalendar>(store, actor.PersonId, CalendarCollections.CloudCalendars, key, ct);
+        var choice = await CalendarItems.FindAsync<CalendarCalendarItem>(store, actor.PersonId, CalendarContract.Calendars, key, ct);
+        var remote = await CalendarItems.FindAsync<CalendarCloudCalendar>(store, actor.PersonId, CalendarContract.CloudCalendars, key, ct);
         var data = choice?.Data ?? new CalendarCalendarItem(remote?.Data.RemoteId ?? string.Empty, calendar.Name, string.Empty, true, true, null, 0);
-        await CalendarItems.PushAsync(store, actor, [CalendarItems.Item(CalendarCollections.Calendars, key, data with { IsVisible = visible })], ct);
+        await CalendarItems.PushAsync(store, actor, [CalendarItems.Item(CalendarContract.Calendars, key, data with { IsVisible = visible })], ct);
         return Outcome.Success();
     }
 

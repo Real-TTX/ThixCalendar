@@ -10,8 +10,8 @@ using ThixCalendar.Web;
 using ThixCalendar.Web.Business;
 using ThixCalendar.Web.Data;
 using ThixCalendar.Web.Hosting;
-using ThixCalendar.Domain.Cloud;
-using ThixCalendar.Web.Items;
+using MatCloud.Contract;
+using MatCloud.Contract.Calendar;
 
 namespace ThixCalendar.Module.Tests;
 
@@ -41,8 +41,8 @@ public sealed class CalendarTests : IDisposable
     private static CalendarItemChange Account(string key, CalendarSyncMode? mode = CalendarSyncMode.Cloud, DateTimeOffset? at = null)
     {
         var json = JsonSerializer.Serialize(new CalendarAccountItem(CalendarAccountKind.Microsoft, "Arbeit", "anna@firma.de", string.Empty, true, mode),
-            CalendarJson.Options);
-        return new CalendarItemChange(CalendarCollections.Accounts, key, json, null, at ?? DateTimeOffset.UtcNow.AddMinutes(-1));
+            CloudContract.Json);
+        return new CalendarItemChange(CalendarContract.Accounts, key, json, null, at ?? DateTimeOffset.UtcNow.AddMinutes(-1));
     }
 
     private async Task<CalendarConnection> HandOverAsync(TestDatabase test, string account = "acc1")
@@ -73,15 +73,15 @@ public sealed class CalendarTests : IDisposable
 
         await SyncAsync(test);
 
-        var calendar = Assert.Single(Items(CalendarCollections.CloudCalendars)).Item;
-        Assert.Equal(CalendarCollections.CalendarKey("acc1", "CAL1"), calendar.Key);
+        var calendar = Assert.Single(Items(CalendarContract.CloudCalendars)).Item;
+        Assert.Equal(CalendarContract.CalendarKey("acc1", "CAL1"), calendar.Key);
         Assert.Equal("MatCloud", calendar.Source);
-        var meeting = Assert.Single(Items(CalendarCollections.CloudEvents)).Item;
-        Assert.Equal(CalendarCollections.EventKey(calendar.Key, "E1"), meeting.Key);
-        var data = JsonSerializer.Deserialize<CalendarCloudEvent>(meeting.Data!, CalendarJson.Options)!;
+        var meeting = Assert.Single(Items(CalendarContract.CloudEvents)).Item;
+        Assert.Equal(CalendarContract.EventKey(calendar.Key, "E1"), meeting.Key);
+        var data = JsonSerializer.Deserialize<CalendarCloudEvent>(meeting.Data!, CloudContract.Json)!;
         Assert.Equal("Team-Meeting", data.Title);
         Assert.Equal(calendar.Key, data.Calendar);
-        var state = JsonSerializer.Deserialize<CalendarCloudAccount>(Assert.Single(Items(CalendarCollections.CloudAccounts)).Item.Data!, CalendarJson.Options)!;
+        var state = JsonSerializer.Deserialize<CalendarCloudAccount>(Assert.Single(Items(CalendarContract.CloudAccounts)).Item.Data!, CloudContract.Json)!;
         Assert.Equal(CalendarCloudState.Ready, state.State);
 
         // Microsoft rotated the refresh token: the new one is kept (and used next time)
@@ -104,7 +104,7 @@ public sealed class CalendarTests : IDisposable
 
         _microsoft.Events.Clear();
         await SyncAsync(test);
-        Assert.True(Assert.Single(Items(CalendarCollections.CloudEvents)).IsDeleted);
+        Assert.True(Assert.Single(Items(CalendarContract.CloudEvents)).IsDeleted);
     }
 
     [DbFact]
@@ -120,7 +120,7 @@ public sealed class CalendarTests : IDisposable
         Assert.Equal(CalendarCloudState.SignInRequired, stored.State);
         Assert.Equal(string.Empty, stored.ProtectedToken);
         Assert.True(stored.NextSync > DateTime.UtcNow.AddYears(100));
-        var state = JsonSerializer.Deserialize<CalendarCloudAccount>(Assert.Single(Items(CalendarCollections.CloudAccounts)).Item.Data!, CalendarJson.Options)!;
+        var state = JsonSerializer.Deserialize<CalendarCloudAccount>(Assert.Single(Items(CalendarContract.CloudAccounts)).Item.Data!, CloudContract.Json)!;
         Assert.Equal(CalendarCloudState.SignInRequired, state.State);
     }
 
@@ -136,9 +136,9 @@ public sealed class CalendarTests : IDisposable
         await SyncAsync(test);
 
         Assert.Empty(await test.NewContext().Connections.ToListAsync());
-        Assert.All(Items(CalendarCollections.CloudEvents), i => Assert.True(i.IsDeleted));
-        Assert.All(Items(CalendarCollections.CloudCalendars), i => Assert.True(i.IsDeleted));
-        Assert.All(Items(CalendarCollections.CloudAccounts), i => Assert.True(i.IsDeleted));
+        Assert.All(Items(CalendarContract.CloudEvents), i => Assert.True(i.IsDeleted));
+        Assert.All(Items(CalendarContract.CloudCalendars), i => Assert.True(i.IsDeleted));
+        Assert.All(Items(CalendarContract.CloudAccounts), i => Assert.True(i.IsDeleted));
     }
 
     [DbFact]
@@ -147,7 +147,7 @@ public sealed class CalendarTests : IDisposable
         await using var test = await TestDatabase.CreateAsync();
         await HandOverAsync(test);
         await SyncAsync(test);
-        var calendar = CalendarCollections.CalendarKey("acc1", "CAL1");
+        var calendar = CalendarContract.CalendarKey("acc1", "CAL1");
         var start = DateTimeOffset.UtcNow.Date.AddDays(3).AddHours(14);
 
         var created = await CalendarEvents.ChangeCloudAsync(Build.Store(test, _items), Build.Keys(), Build.Device(Anna),
@@ -155,14 +155,14 @@ public sealed class CalendarTests : IDisposable
 
         Assert.True(created.Ok, created.Error);
         Assert.Equal(1, _microsoft.Created);
-        Assert.Equal(CalendarCollections.EventKey(calendar, "NEW1"), created.Value!.Event);
-        Assert.Contains(Items(CalendarCollections.CloudEvents), i => i.Item.Key == created.Value.Event && !i.IsDeleted);
+        Assert.Equal(CalendarContract.EventKey(calendar, "NEW1"), created.Value!.Event);
+        Assert.Contains(Items(CalendarContract.CloudEvents), i => i.Item.Key == created.Value.Event && !i.IsDeleted);
 
         var deleted = await CalendarEvents.ChangeCloudAsync(Build.Store(test, _items), Build.Keys(), Build.Device(Anna),
             new CalendarEventChange(created.Value.Event, null, Delete: true), CancellationToken.None);
         Assert.True(deleted.Ok, deleted.Error);
         Assert.Equal(1, _microsoft.Deleted);
-        Assert.True(Items(CalendarCollections.CloudEvents).Single(i => i.Item.Key == created.Value.Event).IsDeleted);
+        Assert.True(Items(CalendarContract.CloudEvents).Single(i => i.Item.Key == created.Value.Event).IsDeleted);
     }
 
     [DbFact]
@@ -173,7 +173,7 @@ public sealed class CalendarTests : IDisposable
         await SyncAsync(test);
 
         var outcome = await CalendarEvents.ChangeCloudAsync(Build.Store(test, _items), Build.Keys(), Build.Device(Anna),
-            new CalendarEventChange(null, new CalendarCloudEvent { Calendar = CalendarCollections.CalendarKey("acc1", "CAL1"), Title = " " }), CancellationToken.None);
+            new CalendarEventChange(null, new CalendarCloudEvent { Calendar = CalendarContract.CalendarKey("acc1", "CAL1"), Title = " " }), CancellationToken.None);
 
         Assert.False(outcome.Ok);
         Assert.Equal("Title", outcome.Field);
@@ -215,13 +215,13 @@ public sealed class CalendarTests : IDisposable
     public async Task The_settings_of_the_browser_keep_what_ThixCalendar_wrote()
     {
         await using var test = await TestDatabase.CreateAsync();
-        _items.DevicePush(Anna, new CalendarItemChange(CalendarCollections.Settings, CalendarCollections.SettingsKey,
+        _items.DevicePush(Anna, new CalendarItemChange(CalendarContract.Settings, CalendarContract.SettingsKey,
             """{"dayStartHour":7,"defaultReminderMinutes":10,"syncIntervalMinutes":15}""", null, DateTimeOffset.UtcNow.AddMinutes(-1)));
 
         var saved = await CalendarPages.SaveSettingsAsync(Build.Store(test, _items), Build.Browser(Anna), CalendarSyncMode.Computers, 30, CancellationToken.None);
 
         Assert.True(saved.Ok, saved.Error);
-        var item = Assert.Single(Items(CalendarCollections.Settings)).Item;
+        var item = Assert.Single(Items(CalendarContract.Settings)).Item;
         var json = JsonNode.Parse(item.Data!)!;
         Assert.Equal(7, json["dayStartHour"]!.GetValue<int>());
         Assert.Equal(30, json["syncIntervalMinutes"]!.GetValue<int>());
