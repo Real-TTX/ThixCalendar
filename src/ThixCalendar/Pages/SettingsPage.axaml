@@ -105,7 +105,7 @@
 
             <!-- Not connected: sign in, in the browser (every account, also MatIdentity) or with user name and password -->
             <StackPanel x:Name="CloudLogin" MaxWidth="520" HorizontalAlignment="Left">
-              <mat:MatFormField Label="Adresse der MatCloud" controls:FormErrors.Field="ServerUrl" Hint="z. B. https://cloud.example.com – ThixLauncher meldet ThixCalendar beim Installieren schon an.">
+              <mat:MatFormField Label="Adresse der MatCloud" controls:FormErrors.Field="ServerUrl" Hint="z. B. https://cloud.example.com – MatLauncher meldet ThixCalendar beim Installieren schon an.">
                 <TextBox x:Name="ServerUrlBox" Watermark="https://" />
               </mat:MatFormField>
               <mat:MatFormField Label="Name dieses Geräts" controls:FormErrors.Field="DeviceName" Hint="So erscheint dieser Computer in der MatCloud unter „Geräte“.">

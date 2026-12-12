@@ -15,7 +15,7 @@ calendars with their events, the reminder settings and the answers to reminders 
 the user's choice (**sync mode** "Auf den Computern" | "Über MatCloud", default for new accounts in Einstellungen › Cloud, it travels)
 – it keeps Microsoft / Google / ICS accounts in step itself on the server (MatCloud's module Calendar, also a web app at
 `/Calendar` – its code lives in THIS repository: `ThixCalendar.Web` + `ThixCalendar.CloudModule`, below): then the computers need
-no sign-in, get the events from MatCloud and change them through it; **ThixLauncher**
+no sign-in, get the events from MatCloud and change them through it; **MatLauncher**
 (`../ThixLauncher`, its catalog `AppCatalog`) installs ThixCalendar and hands over its MatCloud sign-in.
 
 Stack: **.NET 10**, C#. **Avalonia 11.3** with **MatDesktop 0.5.1** (the desktop toolkit of MatDesign: Fluent in the colours of
@@ -52,7 +52,7 @@ the tokens, title bar, menu, tray, setup window), SQLite (Microsoft.Data.Sqlite)
   replaces the browser), the real OAuth loopback, event layout, time input, and the **UI rendered headless** (`UiTests`;
   with `THIXCALENDAR_SCREENSHOTS=<folder>` screenshots of every page and the reminder window in light and dark – look at
   them). `InstallTests`: install / update / uninstall with the install options, the window after an update, and the command line (program, registry
-  and autostart redirected). `CloudTests`: sign-in (browser, password, ThixLauncher's hand-over) and two computers (two data
+  and autostart redirected). `CloudTests`: sign-in (browser, password, MatLauncher's hand-over) and two computers (two data
   folders) meeting in `FakeCloud` (MatCloud's general sync in memory). `CopyTests` hold the copies of MatDesktop and of the MatCloud contract.
   Tests never touch real data, Keychain, registry values or LaunchAgents (`TestData`), and never play a sound.
 - Run with sample data: `THIXCALENDAR_DATA_DIR=<folder> THIXCALENDAR_SAMPLE_DATA=1 dotnet run --project src/ThixCalendar`
@@ -106,7 +106,7 @@ src/ThixCalendar.Core   (no UI) business layer (static classes), infrastructure,
                         Platform/Mac/MacFileAssociations with Launch Services), UpdateService + MacAppBundle (OTA from GitHub
                         releases; the restart says "--tray", a marker "show-window-after-update" in the update folder
                         brings the window back after an update asked for in the window or with the window open), SampleData,
-                        CloudService (MatCloud: sign-in in the browser / with a password / ThixLauncher's hand-over, the loop
+                        CloudService (MatCloud: sign-in in the browser / with a password / MatLauncher's hand-over, the loop
                         pull -> push -> long poll, 401 signs out, 403 waits), CloudItems (what travels: settings, accounts
                         WITHOUT sign-ins, calendars – for online ones only what the user chose –, the events of the own
                         calendars, the answers to reminders; index cloud-sync.json; items that cannot be applied yet are parked;
@@ -122,7 +122,7 @@ src/ThixCalendar.Core   (no UI) business layer (static classes), infrastructure,
                         Windows/FileAssociations, Mac/MacFileAssociations (install options)
 src/ThixCalendar        (Avalonia app)
   Program / App         start-up: ProblemReports first, self test, Windows setup mode, single instance (mutex + pipe), tray,
-                        sync, MatCloud (+ ThixLauncher's sign-in), reminders; Initialize installs MatDesktop's theme with
+                        sync, MatCloud (+ MatLauncher's sign-in), reminders; Initialize installs MatDesktop's theme with
                         ThixCalendar's accent (#AE410C, text #CD4D0B; the icon's #EA580C), then Themes/Icons.axaml and Themes/Theme.axaml; ApplyTheme =
                         MatTheme.SetAppearance; ToggleReminderPauseAsync, ExitApplication. The menu of the program on macOS
                         is MatDesktop's (`UseMatAppMenu()` in Program, `MatAppMenu.Install` in Initialize): "Über ThixCalendar"
