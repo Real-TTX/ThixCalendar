@@ -17,6 +17,6 @@ UI-Akzent **#AE410C** (weißer Text darauf ≥ 4,5 : 1), Akzenttext auf Hell **#
 cd tools && npm install && node render-icons.js
 ```
 
-Das Skript rendert mit dem installierten Microsoft Edge (headless) und schreibt zusätzlich `src/ThixCalendar/Assets/*`
+Das Skript rendert mit Playwrights Headless-Shell (nie Edge oder Chrome unter Windows) und schreibt zusätzlich `src/ThixCalendar/Assets/*`
 (thixcalendar.ico, Tray-Icons, Logos). Die macOS-Varianten `png/thixcalendar-mac-*.png` halten Apples Rand um die Kachel
 ein; `scripts/package-macos.sh` baut daraus das `.icns`.

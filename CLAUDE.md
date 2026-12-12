@@ -62,7 +62,7 @@ the tokens, title bar, menu, tray, setup window), SQLite (Microsoft.Data.Sqlite)
   `ThixCalendar.exe --self-test <report>` checks the published program (JSON, SQLite, Ical.Net, provider JSON, token store,
   SkiaSharp, sound, COM, every window) in a temporary data folder; CI runs it after every Windows publish.
 - `scripts/package-macos.sh` builds `ThixCalendar.app` (Info.plist, icns, ad-hoc signature), the update zip and the dmg.
-- Icons: `cd tools && npm install && node render-icons.js` renders `branding/*.svg` (installed Edge, headless) into
+- Icons: `cd tools && npm install && node render-icons.js` renders `branding/*.svg` (Playwright's headless shell) into
   `branding/png` and `src/ThixCalendar/Assets`. The line icons of the app are MatDesktop's (every symbol of MatDesign's sprite,
   `<mat:MatIcon Icon="calendar"/>`). The few the sprite lacks (window, video, map-pin, bell-ring, bell-off, snooze,
   calendar-plus, today, rss) are drawn by `node tools/avalonia-icons.js` into `src/ThixCalendar/Themes/Icons.axaml` with keys
