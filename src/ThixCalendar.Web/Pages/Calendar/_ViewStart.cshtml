@@ -1,0 +1,6 @@
+@using Microsoft.Extensions.DependencyInjection
+@{
+    // the host's shell (ICalendarHost.Layout): its menu, its top bar, MatUi. Here, not at /Pages: a host has its own /Pages/_ViewStart.cshtml,
+    // and of several at one path only one runs (MatCloud's rule 2 refuses a product file at a path of the host)
+    Layout = Context.RequestServices.GetRequiredService<ICalendarHost>().Layout;
+}
