@@ -1,3 +1,4 @@
+using MatUi.Razor;
 using ThixCalendar.Web.Business;
 using ThixCalendar.Web.Ui;
 
@@ -25,7 +26,7 @@ public sealed class EventsModel : CalendarPageModel
         var period = ListQuery.Choice(Request, "period", "7", "30", "90", "past") ?? "30";
         var page = ListQuery.Page(Request);
         var ct = HttpContext.RequestAborted;
-        var today = CalendarDates.Local(DateTime.UtcNow).Date;
+        var today = UiDates.Local(DateTime.UtcNow).Date;
         var (from, to) = period switch
         {
             "past" => (today.AddDays(-14), today.AddDays(1)),

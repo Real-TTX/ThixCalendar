@@ -55,8 +55,8 @@ public sealed class AdapterTests
     public void A_device_answer_is_MatClouds_JSON()
     {
         var error = CalendarDeviceApi.Error(400, "Das Konto fehlt.", "account");
-        var ok = CalendarDeviceApi.Answer(ThixCalendar.Web.Hosting.Outcome<ThixCalendar.Web.Items.CalendarCloudAccount>.Success(
-            new(ThixCalendar.Web.Items.CalendarAccountKind.Microsoft, "a@b.de", ThixCalendar.Web.Items.CalendarCloudState.Ready, null)));
+        var ok = CalendarDeviceApi.Answer(ThixCalendar.Web.Hosting.Outcome<ThixCalendar.Domain.Cloud.CalendarCloudAccount>.Success(
+            new(ThixCalendar.Domain.Cloud.CalendarAccountKind.Microsoft, "a@b.de", ThixCalendar.Domain.Cloud.CalendarCloudState.Ready, null)));
 
         Assert.Equal(400, ((Microsoft.AspNetCore.Http.IStatusCodeHttpResult)error).StatusCode);
         Assert.Equal(404, ((Microsoft.AspNetCore.Http.IStatusCodeHttpResult)CalendarDeviceApi.Answer(ThixCalendar.Web.Hosting.Outcome<string>.Missing())).StatusCode);
@@ -70,6 +70,7 @@ public sealed class AdapterTests
         Assert.Equal(("calendar", "/Calendar", "_CalendarMenu", true), (module.AppId, module.Home, module.MenuPartial, module.UsesGeneralSync));
         Assert.Equal(["mail"], module.GuestApps);
         Assert.Equal([typeof(CalendarDb)], module.DbContexts);
+        Assert.Equal(["/_content/ThixCalendar.Web/css/calendar.css"], module.Stylesheets);
     }
 
     private sealed class FakeSync : IGeneralSync

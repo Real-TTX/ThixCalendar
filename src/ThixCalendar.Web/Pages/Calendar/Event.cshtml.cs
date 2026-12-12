@@ -1,8 +1,9 @@
 using System.Globalization;
-using ThixCalendar.Web.Business;
-using ThixCalendar.Web.Items;
-using ThixCalendar.Web.Ui;
 using Microsoft.AspNetCore.Mvc;
+using MatUi.Razor;
+using ThixCalendar.Domain.Cloud;
+using ThixCalendar.Web.Business;
+using ThixCalendar.Web.Ui;
 
 namespace ThixCalendar.Web.Pages.Calendar;
 
@@ -60,8 +61,8 @@ public sealed class EventModel : CalendarPageModel
 
         if (Existing is null)
         {
-            var day = DateTime.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d : CalendarDates.Local(DateTime.UtcNow).Date;
-            var start = day == CalendarDates.Local(DateTime.UtcNow).Date ? CalendarDates.Local(DateTime.UtcNow).AddHours(1) : day.AddHours(9);
+            var day = DateTime.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d : UiDates.Local(DateTime.UtcNow).Date;
+            var start = day == UiDates.Local(DateTime.UtcNow).Date ? UiDates.Local(DateTime.UtcNow).AddHours(1) : day.AddHours(9);
             start = new DateTime(start.Year, start.Month, start.Day, start.Hour, 0, 0);
             // a click into the time grid of the calendar gives the time it hit (half hours)
             if (TimeSpan.TryParseExact(time, @"hh\:mm", CultureInfo.InvariantCulture, out var at) && at >= TimeSpan.Zero && at < TimeSpan.FromDays(1))
@@ -254,5 +255,5 @@ public sealed class EventModel : CalendarPageModel
         return true;
     }
 
-    private static DateTimeOffset Absolute(DateTime local) => new(local, CalendarDates.Zone.GetUtcOffset(local));
+    private static DateTimeOffset Absolute(DateTime local) => new(local, UiDates.Zone.GetUtcOffset(local));
 }

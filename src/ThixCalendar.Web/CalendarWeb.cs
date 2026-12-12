@@ -17,7 +17,7 @@ public static class CalendarWeb
     /// <summary>The address of the pages.</summary>
     public const string Home = "/Calendar";
 
-    /// <summary>The stylesheet of the pages (a static web asset of this library); every page links it itself (Pages/Shared/_CalendarStyles).</summary>
+    /// <summary>The stylesheet of the pages (a static web asset of this library); the host puts it into the head of the pages (MatCloud: ICloudModule.Stylesheets).</summary>
     public const string Stylesheet = "/_content/ThixCalendar.Web/css/calendar.css";
 
     /// <summary>The partial (Pages/Shared) that draws the entries of the menu; its model is whether it is the menu shown.</summary>

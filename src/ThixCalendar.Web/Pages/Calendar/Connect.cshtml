@@ -7,7 +7,6 @@
     ViewData["Width"] = "narrow";
 }
 
-<partial name="_CalendarStyles" />
 
 @section TopActions {
     <partial name="_CalendarTopActions" />
@@ -17,7 +16,7 @@
 {
     <form class="mat-form" method="post" novalidate>
         <input type="hidden" name="account" value="@Model.Account" />
-        <partial name="_CalendarFormSummary" model="ViewData.ModelState" />
+        <partial name="_MatFormSummary" model="ViewData.ModelState" />
         <div class="mat-card">
             <div class="mat-card__body tcal-connect-steps">
                 <p>So geht es:</p>
@@ -26,10 +25,10 @@
                     <li>Auf der Seite von Microsoft gibst du ihn ein und meldest dich mit deinem Konto an (Arbeit, Schule oder privat).</li>
                     <li>Du erlaubst ThixCalendar den Zugriff auf deine Kalender – dann steht das Konto hier und in ThixCalendar auf deinen Computern.</li>
                 </ol>
-                <p class="tcal-connect__hint">@CalendarUi.Icon("info")<span>Meldet Microsoft „Administratorgenehmigung erforderlich“, gibt ein Administrator deiner Firma ThixCalendar einmal frei – der Link dafür erscheint dann hier.</span></p>
+                <p class="tcal-connect__hint">@UiHtml.Icon("info")<span>Meldet Microsoft „Administratorgenehmigung erforderlich“, gibt ein Administrator deiner Firma ThixCalendar einmal frei – der Link dafür erscheint dann hier.</span></p>
             </div>
         </div>
-        <tcal-buttons save="Code holen" save-icon="key" back="/Calendar/Accounts" />
+        <mat-buttons save="Code holen" save-icon="key" back="/Calendar/Accounts" />
     </form>
 }
 else
@@ -39,18 +38,18 @@ else
         <div class="mat-card__body">
             <p>Öffne <a href="@Model.Start.VerificationUrl" target="_blank" rel="noopener">@Model.Start.VerificationUrl.Replace("https://", string.Empty)</a> und gib diesen Code ein:</p>
             <p class="tcal-code tcal-mscode__value"><span data-copy-source>@Model.Start.UserCode</span>
-                <button type="button" class="mat-btn mat-btn--ghost mat-btn--icon" data-copy="@Model.Start.UserCode" aria-label="Code kopieren" data-tip="Code kopieren">@CalendarUi.Icon("copy")</button>
+                <button type="button" class="mat-btn mat-btn--ghost mat-btn--icon" data-copy="@Model.Start.UserCode" aria-label="Code kopieren" data-tip="Code kopieren">@UiHtml.Icon("copy")</button>
             </p>
-            <p class="tcal-mscode__state" data-ms-state aria-live="polite">@CalendarUi.Icon("refresh")<span>Warte auf die Anmeldung bei Microsoft …</span></p>
+            <p class="tcal-mscode__state" data-ms-state aria-live="polite">@UiHtml.Icon("refresh")<span>Warte auf die Anmeldung bei Microsoft …</span></p>
             <div class="mat-alert mat-alert--danger" data-ms-error hidden role="alert">
-                @CalendarUi.Icon("alert")
+                @UiHtml.Icon("alert")
                 <div class="mat-alert__body" data-ms-error-text></div>
             </div>
         </div>
     </div>
-    <div class="mat-btn-row tcal-btn-row">
-        <a class="mat-btn mat-btn--primary" href="@Model.Start.VerificationUrl" target="_blank" rel="noopener">@CalendarUi.Icon("external")<span>Microsoft öffnen</span></a>
-        <a class="mat-btn mat-btn--secondary" href="/Calendar/Accounts">@CalendarUi.Icon("back")<span>Abbrechen</span></a>
+    <div class="mat-btn-row mat-btn-row--form">
+        <a class="mat-btn mat-btn--primary" href="@Model.Start.VerificationUrl" target="_blank" rel="noopener">@UiHtml.Icon("external")<span>Microsoft öffnen</span></a>
+        <a class="mat-btn mat-btn--secondary" href="/Calendar/Accounts">@UiHtml.Icon("back")<span>Abbrechen</span></a>
     </div>
 }
 

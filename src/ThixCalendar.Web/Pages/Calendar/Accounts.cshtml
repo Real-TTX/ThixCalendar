@@ -9,7 +9,6 @@
     var icsOpen = !ViewData.ModelState.IsValid;
 }
 
-<partial name="_CalendarStyles" />
 
 @section TopActions {
     <partial name="_CalendarTopActions" />
@@ -19,7 +18,7 @@
     <div class="tcal-live-region" data-live-region>
         @if (Model.Accounts.Count == 0)
         {
-            <partial name="_CalendarEmpty" model="@(new EmptyStateModel("users", "Noch keine Konten",
+            <partial name="_MatEmpty" model="@(new EmptyStateModel("users", "Noch keine Konten",
                 "Verbinde ThixCalendar in den Einstellungen unter „Cloud“ mit dieser MatCloud – oder verbinde unten ein Konto direkt hier.", true))" />
         }
         else
@@ -40,42 +39,42 @@
     <p class="tcal-connect__text">MatCloud gleicht ein Konto, das du hier verbindest, selbst ab. Es erscheint auch in ThixCalendar auf deinen Computern – ohne dass sie sich anmelden müssen.</p>
     <div class="tcal-connect__tiles">
         <a class="tcal-connect__tile" href="/Calendar/Connect">
-            <span class="tcal-connect__icon" aria-hidden="true">@CalendarUi.Icon("briefcase")</span>
+            <span class="tcal-connect__icon" aria-hidden="true">@UiHtml.Icon("briefcase")</span>
             <span class="tcal-connect__label"><strong>Microsoft 365</strong><small>Outlook.com, Exchange Online – Anmeldung mit einem Code</small></span>
-            @CalendarUi.Icon("chevron-right", "tcal-connect__go")
+            @UiHtml.Icon("chevron-right", "tcal-connect__go")
         </a>
         @if (Model.GoogleInBrowser)
         {
             <a class="tcal-connect__tile" href="/Calendar/Accounts?handler=Google">
-                <span class="tcal-connect__icon" aria-hidden="true">@CalendarUi.Icon("globe")</span>
+                <span class="tcal-connect__icon" aria-hidden="true">@UiHtml.Icon("globe")</span>
                 <span class="tcal-connect__label"><strong>Google Kalender</strong><small>Anmeldung bei Google in diesem Browser</small></span>
-                @CalendarUi.Icon("chevron-right", "tcal-connect__go")
+                @UiHtml.Icon("chevron-right", "tcal-connect__go")
             </a>
         }
         else
         {
             <div class="tcal-connect__tile is-off">
-                <span class="tcal-connect__icon" aria-hidden="true">@CalendarUi.Icon("globe")</span>
+                <span class="tcal-connect__icon" aria-hidden="true">@UiHtml.Icon("globe")</span>
                 <span class="tcal-connect__label"><strong>Google Kalender</strong>
                     <small>In ThixCalendar am Computer anmelden und „Über MatCloud“ wählen@(Model.GoogleFromComputer ? string.Empty : " (dafür fehlt dieser MatCloud noch die Google-Registrierung von ThixCalendar)"). Im Browser, sobald der Administrator unter Einstellungen den Google-Zugang einträgt.</small>
                 </span>
             </div>
         }
         <a class="tcal-connect__tile" href="#ics" data-ics-open>
-            <span class="tcal-connect__icon" aria-hidden="true">@CalendarUi.Icon("link")</span>
+            <span class="tcal-connect__icon" aria-hidden="true">@UiHtml.Icon("link")</span>
             <span class="tcal-connect__label"><strong>ICS-Abo</strong><small>Feiertage, Schulferien, Spielpläne – eine Adresse abonnieren (nur lesen)</small></span>
-            @CalendarUi.Icon("chevron-right", "tcal-connect__go")
+            @UiHtml.Icon("chevron-right", "tcal-connect__go")
         </a>
     </div>
 
     <details class="mat-card tcal-ics" id="ics" open="@icsOpen">
-        <summary class="tcal-ics__summary">@CalendarUi.Icon("link")<span>ICS-Adresse abonnieren</span></summary>
+        <summary class="tcal-ics__summary">@UiHtml.Icon("link")<span>ICS-Adresse abonnieren</span></summary>
         <form class="mat-form mat-card__body tcal-ics__form" method="post" asp-page-handler="Ics" novalidate>
-            <partial name="_CalendarFormSummary" model="ViewData.ModelState" />
-            <tcal-field name="IcsUrl" kind="url" label="Adresse" required value="@Model.IcsUrl" placeholder="https://… oder webcal://…" msg-required="Bitte die Adresse des Abos eingeben." full />
-            <tcal-field name="IcsName" label="Name" optional value="@Model.IcsName" maxlength="100" placeholder="z. B. Feiertage" />
+            <partial name="_MatFormSummary" model="ViewData.ModelState" />
+            <mat-field name="IcsUrl" kind="url" label="Adresse" required value="@Model.IcsUrl" placeholder="https://… oder webcal://…" msg-required="Bitte die Adresse des Abos eingeben." full />
+            <mat-field name="IcsName" label="Name" optional value="@Model.IcsName" maxlength="100" placeholder="z. B. Feiertage" />
             <div class="mat-btn-row">
-                <button type="submit" class="mat-btn mat-btn--primary">@CalendarUi.Icon("plus")<span>Abonnieren</span></button>
+                <button type="submit" class="mat-btn mat-btn--primary">@UiHtml.Icon("plus")<span>Abonnieren</span></button>
             </div>
         </form>
     </details>

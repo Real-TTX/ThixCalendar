@@ -1,14 +1,14 @@
 using System.Reflection;
 using System.Text.Json;
 using Contract = MatCloud.Contract;
-using Items = ThixCalendar.Web.Items;
+using Items = ThixCalendar.Domain.Cloud;
 
 namespace ThixCalendar.Module.Tests;
 
 /// <summary>
-/// The items ThixCalendar.Web reads and writes are the very JSON the desktop app syncs (its copy of MatCloud's contract, ThixCalendar.Core/MatCloud):
-/// the same collections, keys, constants and records, field by field. If MatCloud's contract changes the calendar's records, this fails until
-/// ThixCalendar.Web follows.
+/// The records of ThixCalendar.Domain.Cloud (the one definition the web side uses) are the very JSON of MatCloud's contract the desktop app speaks
+/// (its copy, ThixCalendar.Core/MatCloud): the same collections, keys, constants and records, field by field, written with ThixCalendar.Web's
+/// CalendarJson. If MatCloud's contract changes the calendar's records, this fails until the domain follows.
 /// </summary>
 public sealed class FormatTests
 {
@@ -41,7 +41,7 @@ public sealed class FormatTests
     {
         var contractType = typeof(Contract.Calendar.CalendarContract).Assembly.GetType("MatCloud.Contract.Calendar." + sample.GetType().Name)
                            ?? throw new InvalidOperationException($"MatCloud's contract has no {sample.GetType().Name}.");
-        var json = JsonSerializer.Serialize(sample, sample.GetType(), Items.CalendarCollections.Json);
+        var json = JsonSerializer.Serialize(sample, sample.GetType(), ThixCalendar.Web.Items.CalendarJson.Options);
 
         var asContract = JsonSerializer.Deserialize(json, contractType, Contract.CloudContract.Json);
         var back = JsonSerializer.Serialize(asContract, contractType, Contract.CloudContract.Json);
@@ -59,7 +59,7 @@ public sealed class FormatTests
         foreach (var name in new[] { "CalendarSyncMode", "CalendarAccountKind", "CalendarEventStatus", "CalendarResponse", "CalendarCloudState" })
         {
             var contract = typeof(Contract.Calendar.CalendarContract).Assembly.GetType("MatCloud.Contract.Calendar." + name)!;
-            var web = typeof(Items.CalendarCollections).Assembly.GetType("ThixCalendar.Web.Items." + name)!;
+            var web = typeof(Items.CalendarCollections).Assembly.GetType("ThixCalendar.Domain.Cloud." + name)!;
             Assert.Equal(Enum.GetNames(contract).Zip(Enum.GetValuesAsUnderlyingType(contract).Cast<object>()).Select(p => $"{p.First}={p.Second}"),
                 Enum.GetNames(web).Zip(Enum.GetValuesAsUnderlyingType(web).Cast<object>()).Select(p => $"{p.First}={p.Second}"));
         }

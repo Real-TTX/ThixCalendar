@@ -1,9 +1,10 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using MatUi.Razor;
+using ThixCalendar.Domain.Cloud;
 using ThixCalendar.Domain.Models;
 using ThixCalendar.Web.Hosting;
 using ThixCalendar.Web.Items;
-using ThixCalendar.Web.Ui;
 
 namespace ThixCalendar.Web.Business;
 
@@ -20,9 +21,9 @@ public sealed record CalendarEntry(
 /// <summary>An event (one occurrence) as the pages show it, with its calendar. <see cref="IsCloud"/>: of an account MatCloud keeps (cloud-events).</summary>
 public sealed record EventEntry(string Key, bool IsCloud, CalendarEntry Calendar, CalendarCloudEvent Data)
 {
-    public DateTime StartLocal => Data.IsAllDay ? Data.Start.UtcDateTime.Date : TimeZoneInfo.ConvertTime(Data.Start, CalendarDates.Zone).DateTime;
+    public DateTime StartLocal => Data.IsAllDay ? Data.Start.UtcDateTime.Date : TimeZoneInfo.ConvertTime(Data.Start, UiDates.Zone).DateTime;
 
-    public DateTime EndLocal => Data.IsAllDay ? Data.End.UtcDateTime.Date : TimeZoneInfo.ConvertTime(Data.End, CalendarDates.Zone).DateTime;
+    public DateTime EndLocal => Data.IsAllDay ? Data.End.UtcDateTime.Date : TimeZoneInfo.ConvertTime(Data.End, UiDates.Zone).DateTime;
 
     /// <summary>The days it touches (an all-day event: up to the day before its end).</summary>
     public bool Touches(DateTime day) => StartLocal < day.Date.AddDays(1) && (EndLocal > day.Date || (EndLocal == StartLocal && StartLocal.Date == day.Date));
@@ -161,7 +162,7 @@ public static class CalendarPages
 
         var row = await store.Items.FindAsync(actor.PersonId, CalendarCollections.Settings, CalendarCollections.SettingsKey, ct);
         var json = (row?.Data is { } data ? JsonNode.Parse(data) as JsonObject : null) ?? new JsonObject();
-        json["defaultSyncMode"] = JsonSerializer.SerializeToNode(mode, CalendarCollections.Json);
+        json["defaultSyncMode"] = JsonSerializer.SerializeToNode(mode, CalendarJson.Options);
         json["syncIntervalMinutes"] = interval;
         var item = CalendarItems.Item(CalendarCollections.Settings, CalendarCollections.SettingsKey, json);
         await CalendarItems.PushAsync(store, actor, [item], ct);

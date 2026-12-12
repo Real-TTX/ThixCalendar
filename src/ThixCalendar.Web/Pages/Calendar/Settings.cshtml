@@ -7,23 +7,22 @@
     ViewData["Width"] = "narrow";
 }
 
-<partial name="_CalendarStyles" />
 
 @section TopActions {
     <partial name="_CalendarTopActions" />
 }
 
 <form class="mat-form" method="post" novalidate>
-    <partial name="_CalendarFormSummary" model="ViewData.ModelState" />
+    <partial name="_MatFormSummary" model="ViewData.ModelState" />
     <div class="mat-card">
         <div class="mat-card__body">
-            <tcal-field name="DefaultSyncMode" kind="radios" label="Neue Konten abgleichen" value="@Model.DefaultSyncMode.ToString()" options="SettingsModel.Modes"
+            <mat-field name="DefaultSyncMode" kind="radios" label="Neue Konten abgleichen" value="@Model.DefaultSyncMode.ToString()" options="SettingsModel.Modes"
                       hint="Gilt für Konten, die du ab jetzt hinzufügst – hier oder in ThixCalendar. Jedes Konto lässt sich unter „Konten“ einzeln umstellen." />
-            <tcal-field name="SyncIntervalMinutes" kind="select" label="Abgleich" value="@Model.SyncIntervalMinutes.ToString()" options="SettingsModel.Intervals"
+            <mat-field name="SyncIntervalMinutes" kind="select" label="Abgleich" value="@Model.SyncIntervalMinutes.ToString()" options="SettingsModel.Intervals"
                       hint="Wie oft MatCloud und ThixCalendar bei Microsoft, Google und den ICS-Abos nachsehen." />
         </div>
     </div>
-    <tcal-buttons save="Speichern" back="/Calendar" />
+    <mat-buttons save="Speichern" back="/Calendar" />
 </form>
 
 @if (Model.IsAdmin)
@@ -39,19 +38,19 @@
                 <p><code class="tcal-copyable">@Model.RedirectUri</code></p>
                 @if (Model.GoogleFromEnvironment)
                 {
-                    <div class="mat-alert mat-alert--info" role="status">@CalendarUi.Icon("info")<div class="mat-alert__body">Eingerichtet über die Konfiguration des Servers.</div></div>
+                    <div class="mat-alert mat-alert--info" role="status">@UiHtml.Icon("info")<div class="mat-alert__body">Eingerichtet über die Konfiguration des Servers.</div></div>
                 }
                 else
                 {
-                    <tcal-field name="GoogleClientId" label="Client-ID" optional value="@Model.GoogleClientId" placeholder="….apps.googleusercontent.com" full mono />
-                    <tcal-field name="GoogleClientSecret" kind="password" label="Client-Secret" optional autocomplete="off"
+                    <mat-field name="GoogleClientId" label="Client-ID" optional value="@Model.GoogleClientId" placeholder="….apps.googleusercontent.com" full mono />
+                    <mat-field name="GoogleClientSecret" kind="password" label="Client-Secret" optional autocomplete="off"
                               hint="@(Model.HasGoogleSecret ? "Gespeichert (geschützt). Leer lassen, um es zu behalten." : "Wird geschützt gespeichert und nie wieder angezeigt.")" full />
                 }
             </div>
         </div>
         @if (!Model.GoogleFromEnvironment)
         {
-            <tcal-buttons save="Google-Zugang speichern" />
+            <mat-buttons save="Google-Zugang speichern" />
         }
     </form>
 }

@@ -12,7 +12,6 @@
     var back = Model.IsNew ? "/Calendar" : $"/Calendar?view=week&date={Model.StartDate}";
 }
 
-<partial name="_CalendarStyles" />
 
 @section TopActions {
     <partial name="_CalendarTopActions" />
@@ -23,17 +22,17 @@
     @* read only: an ICS address, a read-only calendar *@
     <div class="mat-card tcal-event-view" data-color="@e!.Calendar.Color">
         <div class="mat-card__body">
-            <p class="tcal-event-view__when">@CalendarUi.Icon("clock")<span>@GermanDates.Long(e.StartLocal) · @e.TimeText</span></p>
+            <p class="tcal-event-view__when">@UiHtml.Icon("clock")<span>@GermanDates.Long(e.StartLocal) · @e.TimeText</span></p>
             @if (e.Data.Location.Length > 0)
             {
-                <p class="tcal-event-view__where">@CalendarUi.Icon("globe")<span>@e.Data.Location</span></p>
+                <p class="tcal-event-view__where">@UiHtml.Icon("globe")<span>@e.Data.Location</span></p>
             }
             @if (e.Data.Description.Length > 0)
             {
                 <p class="tcal-event-view__notes">@e.Data.Description</p>
             }
             <div class="mat-alert mat-alert--info" role="status">
-                @CalendarUi.Icon("lock")
+                @UiHtml.Icon("lock")
                 <div class="mat-alert__body">Dieser Kalender lässt sich nur lesen.</div>
             </div>
         </div>
@@ -41,14 +40,14 @@
     <div class="mat-actions">
         @if (e.Data.MeetingUrl.Length > 0)
         {
-            <a class="mat-btn mat-btn--primary" href="@e.Data.MeetingUrl" target="_blank" rel="noopener">@CalendarUi.Icon("play")<span>Beitreten</span></a>
+            <a class="mat-btn mat-btn--primary" href="@e.Data.MeetingUrl" target="_blank" rel="noopener">@UiHtml.Icon("play")<span>Beitreten</span></a>
         }
-        <a class="mat-btn" href="@back">@CalendarUi.Icon("back")<span>Zurück</span></a>
+        <a class="mat-btn" href="@back">@UiHtml.Icon("back")<span>Zurück</span></a>
     </div>
 }
 else if (Model.Writable.Count == 0)
 {
-    <partial name="_CalendarEmpty" model="@(new EmptyStateModel("calendar", "Kein Kalender zum Schreiben",
+    <partial name="_MatEmpty" model="@(new EmptyStateModel("calendar", "Kein Kalender zum Schreiben",
         "Termine entstehen in deinen eigenen Kalendern (aus ThixCalendar) oder in Konten von Microsoft oder Google, die MatCloud hält. Verbinde eines unter „Konten“.",
         true, "/Calendar/Accounts", "Konten öffnen"))" />
 }
@@ -57,33 +56,33 @@ else
     <form class="mat-form tcal-event-form" method="post" novalidate>
         <input type="hidden" name="Key" value="@Model.Key" />
         <input type="hidden" name="Src" value="@Model.Src" />
-        <partial name="_CalendarFormSummary" model="ViewData.ModelState" />
+        <partial name="_MatFormSummary" model="ViewData.ModelState" />
 
         <div class="mat-card">
             <div class="mat-card__body tcal-event-form__body">
-                <tcal-field name="Title" label="Titel" required value="@Model.Title" maxlength="500" autofocus="@Model.IsNew" placeholder="Worum geht es?"
+                <mat-field name="Title" label="Titel" required value="@Model.Title" maxlength="500" autofocus="@Model.IsNew" placeholder="Worum geht es?"
                           msg-required="Bitte einen Titel eingeben." full />
-                <tcal-field name="Calendar" kind="select" label="Kalender" value="@Model.Calendar" options="calendars" />
-                <tcal-field name="IsAllDay" kind="switch" label="Ganztägig" value="@Model.IsAllDay" />
+                <mat-field name="Calendar" kind="select" label="Kalender" value="@Model.Calendar" options="calendars" />
+                <mat-field name="IsAllDay" kind="switch" label="Ganztägig" value="@Model.IsAllDay" />
                 <div class="tcal-event-form__times">
-                    <tcal-field name="StartDate" kind="date" label="Beginn" required value="@Model.StartDate" />
-                    <div class="tcal-time"><tcal-field name="StartTime" kind="time" label="Uhrzeit" value="@Model.StartTime" /></div>
-                    <tcal-field name="EndDate" kind="date" label="Ende" required value="@Model.EndDate" />
-                    <div class="tcal-time"><tcal-field name="EndTime" kind="time" label="Uhrzeit" value="@Model.EndTime" /></div>
+                    <mat-field name="StartDate" kind="date" label="Beginn" required value="@Model.StartDate" />
+                    <div class="tcal-time"><mat-field name="StartTime" kind="time" label="Uhrzeit" value="@Model.StartTime" /></div>
+                    <mat-field name="EndDate" kind="date" label="Ende" required value="@Model.EndDate" />
+                    <div class="tcal-time"><mat-field name="EndTime" kind="time" label="Uhrzeit" value="@Model.EndTime" /></div>
                 </div>
-                <tcal-field name="Location" label="Ort" optional value="@Model.Location" maxlength="500" placeholder="Raum, Adresse oder Link der Besprechung" full />
-                <tcal-field name="Description" kind="textarea" label="Notizen" optional value="@Model.Description" rows="6" full />
-                <tcal-field name="Reminder" kind="select" label="Erinnerung" value="@Model.Reminder" options="EventModel.ReminderChoices"
+                <mat-field name="Location" label="Ort" optional value="@Model.Location" maxlength="500" placeholder="Raum, Adresse oder Link der Besprechung" full />
+                <mat-field name="Description" kind="textarea" label="Notizen" optional value="@Model.Description" rows="6" full />
+                <mat-field name="Reminder" kind="select" label="Erinnerung" value="@Model.Reminder" options="EventModel.ReminderChoices"
                           hint="ThixCalendar erinnert auf deinen Computern – bis du antwortest." />
             </div>
         </div>
 
         @if (e is not null && e.Data.MeetingUrl.Length > 0)
         {
-            <p><a class="mat-btn" href="@e.Data.MeetingUrl" target="_blank" rel="noopener">@CalendarUi.Icon("play")<span>Besprechung beitreten</span></a></p>
+            <p><a class="mat-btn" href="@e.Data.MeetingUrl" target="_blank" rel="noopener">@UiHtml.Icon("play")<span>Besprechung beitreten</span></a></p>
         }
 
-        <tcal-buttons save="@(Model.IsNew ? "Anlegen" : "Speichern")" save-icon="@(Model.IsNew ? "plus" : "save")" back="@back"
+        <mat-buttons save="@(Model.IsNew ? "Anlegen" : "Speichern")" save-icon="@(Model.IsNew ? "plus" : "save")" back="@back"
                     delete-handler="@(Model.IsNew ? null : "Delete")" delete-confirm="Diesen Termin löschen – auch in ThixCalendar und bei Microsoft bzw. Google?" />
     </form>
 }

@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using ThixCalendar.Web.Data;
-using ThixCalendar.Web.Items;
+using ThixCalendar.Domain.Cloud;
 
 namespace ThixCalendar.Module.Tests;
 

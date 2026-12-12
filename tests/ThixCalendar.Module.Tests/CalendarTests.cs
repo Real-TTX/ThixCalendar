@@ -10,6 +10,7 @@ using ThixCalendar.Web;
 using ThixCalendar.Web.Business;
 using ThixCalendar.Web.Data;
 using ThixCalendar.Web.Hosting;
+using ThixCalendar.Domain.Cloud;
 using ThixCalendar.Web.Items;
 
 namespace ThixCalendar.Module.Tests;
@@ -40,7 +41,7 @@ public sealed class CalendarTests : IDisposable
     private static CalendarItemChange Account(string key, CalendarSyncMode? mode = CalendarSyncMode.Cloud, DateTimeOffset? at = null)
     {
         var json = JsonSerializer.Serialize(new CalendarAccountItem(CalendarAccountKind.Microsoft, "Arbeit", "anna@firma.de", string.Empty, true, mode),
-            CalendarCollections.Json);
+            CalendarJson.Options);
         return new CalendarItemChange(CalendarCollections.Accounts, key, json, null, at ?? DateTimeOffset.UtcNow.AddMinutes(-1));
     }
 
@@ -77,10 +78,10 @@ public sealed class CalendarTests : IDisposable
         Assert.Equal("MatCloud", calendar.Source);
         var meeting = Assert.Single(Items(CalendarCollections.CloudEvents)).Item;
         Assert.Equal(CalendarCollections.EventKey(calendar.Key, "E1"), meeting.Key);
-        var data = JsonSerializer.Deserialize<CalendarCloudEvent>(meeting.Data!, CalendarCollections.Json)!;
+        var data = JsonSerializer.Deserialize<CalendarCloudEvent>(meeting.Data!, CalendarJson.Options)!;
         Assert.Equal("Team-Meeting", data.Title);
         Assert.Equal(calendar.Key, data.Calendar);
-        var state = JsonSerializer.Deserialize<CalendarCloudAccount>(Assert.Single(Items(CalendarCollections.CloudAccounts)).Item.Data!, CalendarCollections.Json)!;
+        var state = JsonSerializer.Deserialize<CalendarCloudAccount>(Assert.Single(Items(CalendarCollections.CloudAccounts)).Item.Data!, CalendarJson.Options)!;
         Assert.Equal(CalendarCloudState.Ready, state.State);
 
         // Microsoft rotated the refresh token: the new one is kept (and used next time)
@@ -119,7 +120,7 @@ public sealed class CalendarTests : IDisposable
         Assert.Equal(CalendarCloudState.SignInRequired, stored.State);
         Assert.Equal(string.Empty, stored.ProtectedToken);
         Assert.True(stored.NextSync > DateTime.UtcNow.AddYears(100));
-        var state = JsonSerializer.Deserialize<CalendarCloudAccount>(Assert.Single(Items(CalendarCollections.CloudAccounts)).Item.Data!, CalendarCollections.Json)!;
+        var state = JsonSerializer.Deserialize<CalendarCloudAccount>(Assert.Single(Items(CalendarCollections.CloudAccounts)).Item.Data!, CalendarJson.Options)!;
         Assert.Equal(CalendarCloudState.SignInRequired, state.State);
     }
 

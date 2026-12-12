@@ -1,6 +1,6 @@
 namespace ThixCalendar.Web.Hosting;
 
-/// <summary>A live item of ThixCalendar's sync as the host keeps it: its data (JSON, <see cref="Items.CalendarCollections.Json"/>), its hash, when the writer changed it, who wrote it.</summary>
+/// <summary>A live item of ThixCalendar's sync as the host keeps it: its data (JSON, <see cref="Items.CalendarJson.Options"/>), its hash, when the writer changed it, who wrote it.</summary>
 public sealed record CalendarStoredItem(string Collection, string Key, string? Data, string? ContentHash, DateTime UpdatedAt, string? Source);
 
 /// <summary>A change of an item: new data (with its hash), or a delete (a tombstone in the host's sync).</summary>

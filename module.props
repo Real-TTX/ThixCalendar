@@ -9,14 +9,17 @@
     The lowest EF Core / Npgsql the packages ask for: the host (MatCloud) brings its own of the same major; they must not ask for more than it has.
   -->
   <PropertyGroup>
-    <ThixCalendarModuleVersion>1.0.1</ThixCalendarModuleVersion>
+    <ThixCalendarModuleVersion>1.1.0</ThixCalendarModuleVersion>
     <Version>$(ThixCalendarModuleVersion)</Version>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <AssemblyVersion>1.1.0.0</AssemblyVersion>
     <FileVersion>$(ThixCalendarModuleVersion).0</FileVersion>
     <InformationalVersion>$(ThixCalendarModuleVersion)</InformationalVersion>
 
     <!-- MatCloud's module contract the adapter is built for (GitHub Packages; MatCloud supplies the assembly at run time) -->
-    <MatCloudModulesVersion>1.0.0</MatCloudModulesVersion>
+    <MatCloudModulesVersion>1.2.0</MatCloudModulesVersion>
+
+    <!-- MatUi (MatDesign): the toolkit's Razor helpers the pages are drawn with (MatUi.Razor: mat-field, mat-buttons, _MatToolbar …) -->
+    <MatUiVersion>0.16.0</MatUiVersion>
 
     <ModuleEfCoreVersion>10.0.15</ModuleEfCoreVersion>
     <ModuleNpgsqlVersion>10.0.4</ModuleNpgsqlVersion>

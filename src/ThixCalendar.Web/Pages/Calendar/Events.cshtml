@@ -6,20 +6,19 @@
     ViewData["Crumbs"] = new List<(string, string?)> { ("Kalender", "/Calendar"), ("Termine", null) };
 }
 
-<partial name="_CalendarStyles" />
 
 @section TopActions {
     <partial name="_CalendarTopActions" />
 }
 
 <div class="mat-list" data-live data-live-revision="@Model.Latest">
-    <partial name="_CalendarToolbar" model="Model.Toolbar" />
+    <partial name="_MatToolbar" model="Model.Toolbar" />
 
     <div class="tcal-live-region" data-live-region>
         @if (Model.Items.Count == 0)
         {
             var first = Model.Total == 0;
-            <partial name="_CalendarEmpty" model="@(new EmptyStateModel("calendar", first ? "Keine Termine" : "Nichts gefunden",
+            <partial name="_MatEmpty" model="@(new EmptyStateModel("calendar", first ? "Keine Termine" : "Nichts gefunden",
                 first ? "In diesem Zeitraum steht nichts in deinen Kalendern." : "Kein Termin passt zur Suche oder zum Kalender.",
                 first, "/Calendar/Event", "Neuer Termin", Model.Toolbar.UrlReset()))" />
         }
@@ -27,7 +26,7 @@
         {
             @foreach (var day in Model.Items.GroupBy(e => e.StartLocal.Date))
             {
-                var isToday = day.Key == CalendarDates.Local(DateTime.UtcNow).Date;
+                var isToday = day.Key == UiDates.Local(DateTime.UtcNow).Date;
                 <section class="tcal-agenda__group">
                     <h2 class="tcal-agenda__day@(isToday ? " is-today" : string.Empty)">@GermanDates.Long(day.Key)@if (isToday) {<span class="mat-pill mat-pill--accent mat-pill--plain">Heute</span>}</h2>
                     <ul class="tcal-agenda" aria-label="@GermanDates.Long(day.Key, year: false)">
@@ -42,7 +41,7 @@
                                     </span>
                                     @if (e.Data.MeetingUrl.Length > 0)
                                     {
-                                        @CalendarUi.Icon("play", "tcal-agenda__meeting")
+                                        @UiHtml.Icon("play", "tcal-agenda__meeting")
                                     }
                                 </a>
                             </li>
@@ -51,7 +50,7 @@
                 </section>
             }
         }
-        <partial name="_CalendarPager" model="Model.Pager" />
+        <partial name="_MatPager" model="Model.Pager" />
     </div>
 </div>
 

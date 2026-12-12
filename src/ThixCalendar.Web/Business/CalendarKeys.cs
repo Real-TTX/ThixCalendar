@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using ThixCalendar.Domain.Cloud;
 using ThixCalendar.Domain.Providers;
 using ThixCalendar.Web.Data;
 using ThixCalendar.Web.Hosting;
-using ThixCalendar.Web.Items;
 
 namespace ThixCalendar.Web.Business;
 

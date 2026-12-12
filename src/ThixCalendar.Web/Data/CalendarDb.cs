@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
-using ThixCalendar.Web.Items;
+using ThixCalendar.Domain.Cloud;
 
 namespace ThixCalendar.Web.Data;
 

@@ -9,7 +9,6 @@
     var any = Model.Calendars.Count > 0;
 }
 
-<partial name="_CalendarStyles" />
 
 @section TopActions {
     <partial name="_CalendarTopActions" />
@@ -20,7 +19,7 @@
     <div class="mat-page__head">
         <div class="mat-page__title"><h1>Kalender</h1></div>
     </div>
-    <partial name="_CalendarEmpty" model="@(new EmptyStateModel("calendar", "Noch keine Kalender",
+    <partial name="_MatEmpty" model="@(new EmptyStateModel("calendar", "Noch keine Kalender",
         "Verbinde ThixCalendar in den Einstellungen unter „Cloud“ mit dieser MatCloud, oder verbinde hier unter „Konten“ ein Microsoft-, Google- oder ICS-Konto.",
         true, "/Calendar/Accounts", "Konten öffnen"))" />
 }
@@ -48,7 +47,7 @@ else
                 var first = group.First();
                 <section class="tcal-cal__group" aria-label="@first.AccountName">
                     <h3 class="tcal-cal__account">
-                        @CalendarUi.Icon(IndexModel.KindIcon(first.Kind))
+                        @UiHtml.Icon(IndexModel.KindIcon(first.Kind))
                         <span class="tcal-cal__account-name">@first.AccountName</span>
                     </h3>
                     <ul class="tcal-cal__calendars">
@@ -65,7 +64,7 @@ else
                                     </label>
                                     @if (!c.HasEvents)
                                     {
-                                        <span class="tcal-cal__hint" data-tip="Läuft über die Computer: die Termine sind nur in ThixCalendar">@CalendarUi.Icon("monitor")</span>
+                                        <span class="tcal-cal__hint" data-tip="Läuft über die Computer: die Termine sind nur in ThixCalendar">@UiHtml.Icon("monitor")</span>
                                     }
                                     <noscript><button type="submit" class="mat-btn mat-btn--ghost mat-btn--sm">OK</button></noscript>
                                 </form>
@@ -75,7 +74,7 @@ else
                 </section>
             }
             <p class="tcal-cal__side-foot">
-                <a class="mat-btn mat-btn--ghost mat-btn--sm" href="/Calendar/Accounts">@CalendarUi.Icon("users")<span>Konten verwalten</span></a>
+                <a class="mat-btn mat-btn--ghost mat-btn--sm" href="/Calendar/Accounts">@UiHtml.Icon("users")<span>Konten verwalten</span></a>
             </p>
         </aside>
     </div>

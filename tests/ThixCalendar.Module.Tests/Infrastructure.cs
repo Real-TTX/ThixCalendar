@@ -7,7 +7,7 @@ using Npgsql;
 using ThixCalendar.Web.Business;
 using ThixCalendar.Web.Data;
 using ThixCalendar.Web.Hosting;
-using ThixCalendar.Web.Items;
+using ThixCalendar.Domain.Cloud;
 
 namespace ThixCalendar.Module.Tests;
 
@@ -184,8 +184,6 @@ public sealed class FakeHost(CalendarActor actor) : ICalendarHost
 {
     public bool SwitchedOn { get; set; } = true;
 
-    public List<(string Message, bool Error)> Flashes { get; } = [];
-
     public CalendarActor Actor(HttpContext http) => actor;
 
     public Task<bool> IsSwitchedOnAsync(CancellationToken ct) => Task.FromResult(SwitchedOn);
@@ -193,8 +191,6 @@ public sealed class FakeHost(CalendarActor actor) : ICalendarHost
     public Task<string> PublicAddressAsync(HttpContext http, CancellationToken ct) => Task.FromResult("https://cloud.example");
 
     public string Layout { get; init; } = "_TestLayout";
-
-    public void Flash(HttpContext http, string message, bool error) => Flashes.Add((message, error));
 }
 
 /// <summary>What the tests build the business layer from.</summary>

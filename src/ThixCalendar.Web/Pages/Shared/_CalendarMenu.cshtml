@@ -11,10 +11,10 @@
 }
 <nav class="mat-nav__scroll" aria-label="Kalender" data-nav-panel="calendar" hidden="@(!Model)">
     <ul class="mat-nav__list">
-        <li><a class="mat-nav__item mat-nav__item--primary" href="/Calendar/Event">@CalendarUi.Icon("plus")<span>Neuer Termin</span></a></li>
-        <li><a class="@Cls(At("/Calendar"))" href="/Calendar" aria-current="@Cur(At("/Calendar"))">@CalendarUi.Icon("calendar")<span>Kalender</span></a></li>
-        <li><a class="@Cls(At("/Calendar/Events"))" href="/Calendar/Events" aria-current="@Cur(At("/Calendar/Events"))">@CalendarUi.Icon("list")<span>Termine</span></a></li>
-        <li><a class="@Cls(At("/Calendar/Accounts") || At("/Calendar/Connect"))" href="/Calendar/Accounts" aria-current="@Cur(At("/Calendar/Accounts"))">@CalendarUi.Icon("users")<span>Konten</span></a></li>
-        <li><a class="@Cls(At("/Calendar/Settings"))" href="/Calendar/Settings" aria-current="@Cur(At("/Calendar/Settings"))">@CalendarUi.Icon("settings")<span>Einstellungen</span></a></li>
+        <li><a class="mat-nav__item mat-nav__item--primary" href="/Calendar/Event">@UiHtml.Icon("plus")<span>Neuer Termin</span></a></li>
+        <li><a class="@Cls(At("/Calendar"))" href="/Calendar" aria-current="@Cur(At("/Calendar"))">@UiHtml.Icon("calendar")<span>Kalender</span></a></li>
+        <li><a class="@Cls(At("/Calendar/Events"))" href="/Calendar/Events" aria-current="@Cur(At("/Calendar/Events"))">@UiHtml.Icon("list")<span>Termine</span></a></li>
+        <li><a class="@Cls(At("/Calendar/Accounts") || At("/Calendar/Connect"))" href="/Calendar/Accounts" aria-current="@Cur(At("/Calendar/Accounts"))">@UiHtml.Icon("users")<span>Konten</span></a></li>
+        <li><a class="@Cls(At("/Calendar/Settings"))" href="/Calendar/Settings" aria-current="@Cur(At("/Calendar/Settings"))">@UiHtml.Icon("settings")<span>Einstellungen</span></a></li>
     </ul>
 </nav>

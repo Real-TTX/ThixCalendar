@@ -8,6 +8,7 @@ using Microsoft.Extensions.Hosting;
 using ThixCalendar.Web;
 using ThixCalendar.Web.Business;
 using ThixCalendar.Web.Hosting;
+using ThixCalendar.Domain.Cloud;
 using ThixCalendar.Web.Items;
 
 namespace ThixCalendar.Module.Tests;
@@ -48,7 +49,7 @@ public sealed class PageTests
 
     private static void Seed(FakeItemStore items)
     {
-        string Json<T>(T value) => JsonSerializer.Serialize(value, CalendarCollections.Json);
+        string Json<T>(T value) => JsonSerializer.Serialize(value, CalendarJson.Options);
         var calendar = CalendarCollections.CalendarKey("own", "privat");
         var start = DateTimeOffset.UtcNow.Date.AddDays(1).AddHours(9);
         items.DevicePush(Anna, new CalendarItemChange(CalendarCollections.Accounts, "own",
@@ -105,7 +106,6 @@ public sealed class PageTests
 
         var html = await client.GetStringAsync("/Calendar");
         Assert.Contains("/_content/ThixCalendar.Web/js/calendar-schedule.js", html);
-        Assert.Contains("/_content/ThixCalendar.Web/css/calendar.css", html);
         Assert.DoesNotContain("Google im Browser", await client.GetStringAsync("/Calendar/Settings")); // only for administrators
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/Calendar/Event?key=nope&src=own")).StatusCode);
     }

@@ -19,7 +19,4 @@ public interface ICalendarHost
 
     /// <summary>The layout the pages are drawn in (the host's shell: its menu, top bar, the toolkit MatUi, the stylesheet of this library).</summary>
     string Layout { get; }
-
-    /// <summary>A message for the person after a redirect (a toast of the host's shell); <paramref name="error"/>: it went wrong.</summary>
-    void Flash(HttpContext http, string message, bool error);
 }

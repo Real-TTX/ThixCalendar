@@ -1,7 +1,5 @@
-using MatCloud.Modules;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc.ViewFeatures;
-using Microsoft.Extensions.DependencyInjection;
+using MatCloud.Modules;
 using ThixCalendar.Web.Hosting;
 
 namespace ThixCalendar.CloudModule;
@@ -18,11 +16,4 @@ internal sealed class CloudCalendarHost(ICloudAccounts accounts, ICloudAppSwitch
         => (await shell.PublicUrlAsync(http, ct) ?? $"{http.Request.Scheme}://{http.Request.Host}").TrimEnd('/');
 
     public string Layout => shell.Layout;
-
-    /// <summary>MatCloud's layout shows TempData "Flash" / "FlashError" as a toast after the redirect.</summary>
-    public void Flash(HttpContext http, string message, bool error)
-    {
-        var data = http.RequestServices.GetRequiredService<ITempDataDictionaryFactory>().GetTempData(http);
-        data[error ? "FlashError" : "Flash"] = message;
-    }
 }

@@ -1,14 +1,14 @@
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 
-namespace ThixCalendar.Web.Items;
+namespace ThixCalendar.Domain.Cloud;
 
 /// <summary>
-/// ThixCalendar's data in the sync of its host (the general sync of MatCloud, app <c>calendar</c>): the collections, the keys and the records, as the
-/// desktop app writes and reads them. The JSON is camelCase, enums as text, nulls left out (<see cref="Json"/>); a test holds it equal to the copy of
-/// MatCloud's contract the desktop app speaks (ThixCalendar.Core/MatCloud/Calendar/CalendarContract.cs).
+/// ThixCalendar's data in the cloud (the general sync of MatCloud, app <c>calendar</c>): the collections, the keys and the records – ONE definition for
+/// the desktop app and the web side (ThixCalendar.Web). Plain records, no serializer here (the package stays trimmable): their JSON is camelCase, enums
+/// as text, nulls left out (ThixCalendar.Web CalendarJson, MatCloud.Contract CloudContract.Json). MatCloud's contract carries the same shapes for its
+/// device API (ThixCalendar.Core/MatCloud/Calendar/CalendarContract.cs, a copy of MatCloud.Contract); ThixCalendar.Module.Tests FormatTests holds
+/// both equal, field by field.
 ///
 /// Collections written by the apps (and by the pages):
 ///   settings  (key "calendar")        <see cref="CalendarSettingsItem"/> (plus the reminder settings of ThixCalendar; unknown fields are kept)
@@ -50,9 +50,6 @@ public static class CalendarCollections
     /// <summary>How often the server syncs an account at the least (minutes), whatever the settings say.</summary>
     public const int MinSyncMinutes = 5;
 
-    /// <summary>The JSON of the items: camelCase, enums as text, nulls left out.</summary>
-    public static readonly JsonSerializerOptions Json = CreateJsonOptions();
-
     /// <summary>The key of a calendar: the account's SyncId and a hash of the calendar's key at its provider.</summary>
     public static string CalendarKey(string account, string calendarRemoteId) => $"{account}/{ShortHash(calendarRemoteId)}";
 
@@ -61,17 +58,6 @@ public static class CalendarCollections
 
     /// <summary>The first 24 hex digits of the SHA-256 of the text (lower case).</summary>
     public static string ShortHash(string text) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)))[..24];
-
-    private static JsonSerializerOptions CreateJsonOptions()
-    {
-        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web)
-        {
-            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-        };
-        options.Converters.Add(new JsonStringEnumConverter());
-        options.MakeReadOnly(populateMissingResolver: true);
-        return options;
-    }
 }
 
 /// <summary>Who keeps an online account (Microsoft, Google, ICS) in step.</summary>

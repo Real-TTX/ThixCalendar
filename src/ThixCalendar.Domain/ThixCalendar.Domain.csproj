@@ -14,14 +14,14 @@
     <RootNamespace>ThixCalendar.Domain</RootNamespace>
     <AssemblyName>ThixCalendar.Domain</AssemblyName>
 
-    <Version>1.0.0</Version>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.0.0</FileVersion>
+    <Version>1.1.0</Version>
+    <AssemblyVersion>1.1.0.0</AssemblyVersion>
+    <FileVersion>1.1.0.0</FileVersion>
     <InformationalVersion>$(Version)</InformationalVersion>
 
     <IsPackable>true</IsPackable>
     <PackageId>ThixCalendar.Domain</PackageId>
-    <Description>The domain of ThixCalendar: models of accounts, calendars and events, and the calendar providers (Microsoft Graph, Google, ICS, OAuth).</Description>
+    <Description>The domain of ThixCalendar: models of accounts, calendars and events, the records of its items in MatCloud, and the calendar providers (Microsoft Graph, Google, ICS, OAuth).</Description>
     <RepositoryUrl>https://github.com/Real-TTX/ThixCalendar</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageProjectUrl>https://github.com/Real-TTX/ThixCalendar/tree/main/src/ThixCalendar.Domain</PackageProjectUrl>

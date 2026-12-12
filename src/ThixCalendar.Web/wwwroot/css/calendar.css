@@ -1,16 +1,9 @@
-/* ThixCalendar on the web (ThixCalendar.Web): the stylesheet of its pages. The pages wear MatUi (the host's toolkit) and only these classes of their
-   own (prefix tcal-); nothing here depends on the host's stylesheet. Served as /_content/ThixCalendar.Web/css/calendar.css; every page links
-   it first (Pages/Shared/_CalendarStyles). */
+/* ThixCalendar on the web (ThixCalendar.Web): the stylesheet of its pages. The pages wear MatUi (and the markup of its Razor helpers, MatUi.Razor) and
+   only these classes of their own (prefix tcal-); nothing here depends on the host's stylesheet. Served as /_content/ThixCalendar.Web/css/calendar.css;
+   the host puts it into the head of the pages (CalendarWeb.Stylesheet). */
 
 /* a region the live pages swap (calendar-live.js): no box of its own */
 .tcal-live-region { display: contents; }
-
-/* the buttons under a form (tcal-buttons): on a phone, Back and Delete show their icon only, so that the row stays one row */
-@media (max-width: 599px) {
-  .tcal-btn-row { flex-wrap: nowrap; }
-  .tcal-btn-row .tcal-btn-collapse > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .tcal-btn-row .tcal-btn-collapse { padding-inline: var(--mat-space-3); }
-}
 
 /* the code of the sign-in at Microsoft */
 .tcal-code { font-family: var(--mat-mono); font-size: var(--mat-fs-2xl); font-weight: 650; letter-spacing: 0.12em; text-align: center;

@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using ThixCalendar.Domain.Cloud;
 using ThixCalendar.Domain.Models;
 using ThixCalendar.Web.Data;
 using ThixCalendar.Web.Hosting;
@@ -24,7 +25,7 @@ public sealed record CalendarRow<T>(string Key, T Data, DateTime UpdatedDate, st
 
 /// <summary>
 /// The items of ThixCalendar in the host's sync: reading them for one person and writing them through <see cref="ICalendarItemStore.PushAsync"/>, so every
-/// device of ThixCalendar sees a change at once. The JSON is ThixCalendar's (<see cref="CalendarCollections.Json"/>).
+/// device of ThixCalendar sees a change at once. The JSON is ThixCalendar's (<see cref="CalendarJson.Options"/>).
 /// </summary>
 internal static class CalendarItems
 {
@@ -48,7 +49,7 @@ internal static class CalendarItems
     {
         try
         {
-            return row.Data is null || JsonSerializer.Deserialize<T>(row.Data, CalendarCollections.Json) is not { } data
+            return row.Data is null || JsonSerializer.Deserialize<T>(row.Data, CalendarJson.Options) is not { } data
                 ? null
                 : new CalendarRow<T>(row.Key, data, row.UpdatedAt, row.Source, row.ContentHash ?? Hash(row.Data));
         }
@@ -60,7 +61,7 @@ internal static class CalendarItems
 
     public static CalendarItemChange Item<T>(string collection, string key, T data)
     {
-        var json = JsonSerializer.Serialize(data, CalendarCollections.Json);
+        var json = JsonSerializer.Serialize(data, CalendarJson.Options);
         return new CalendarItemChange(collection, key, json, Hash(json), DateTimeOffset.UtcNow);
     }
 

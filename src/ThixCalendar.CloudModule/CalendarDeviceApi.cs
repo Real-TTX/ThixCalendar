@@ -1,10 +1,11 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using MatCloud.Modules;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
+using MatCloud.Modules;
+using ThixCalendar.Domain.Cloud;
 using ThixCalendar.Web.Business;
 using ThixCalendar.Web.Hosting;
 using ThixCalendar.Web.Items;
@@ -66,11 +67,11 @@ internal static class CalendarDeviceApi
             return Error(StatusCodes.Status404NotFound, "Nicht gefunden.");
         }
 
-        return outcome.Ok ? Results.Json(outcome.Value, CalendarCollections.Json) : Error(StatusCodes.Status400BadRequest, outcome.Error!, outcome.Field);
+        return outcome.Ok ? Results.Json(outcome.Value, CalendarJson.Options) : Error(StatusCodes.Status400BadRequest, outcome.Error!, outcome.Field);
     }
 
     internal static IResult Error(int status, string message, string? field = null) =>
-        Results.Json(new ApiError(message, field), CalendarCollections.Json, statusCode: status);
+        Results.Json(new ApiError(message, field), CalendarJson.Options, statusCode: status);
 
     /// <summary>The body in the contract's JSON (never the host's JSON options); null when there is none or it cannot be read.</summary>
     private static async Task<T?> BodyAsync<T>(HttpContext http) where T : class
@@ -82,7 +83,7 @@ internal static class CalendarDeviceApi
 
         try
         {
-            return await JsonSerializer.DeserializeAsync<T>(http.Request.Body, CalendarCollections.Json, http.RequestAborted);
+            return await JsonSerializer.DeserializeAsync<T>(http.Request.Body, CalendarJson.Options, http.RequestAborted);
         }
         catch (JsonException)
         {

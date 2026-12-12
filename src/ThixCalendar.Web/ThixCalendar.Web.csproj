@@ -37,6 +37,7 @@
 
   <ItemGroup>
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="$(ModuleNpgsqlVersion)" />
+    <PackageReference Include="MatUi" Version="$(MatUiVersion)" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="$(ModuleEfCoreVersion)" PrivateAssets="all" />
   </ItemGroup>
 

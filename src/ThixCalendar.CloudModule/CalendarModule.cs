@@ -1,6 +1,6 @@
-using MatCloud.Modules;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
+using MatCloud.Modules;
 using ThixCalendar.Web;
 using ThixCalendar.Web.Business;
 using ThixCalendar.Web.Data;
@@ -41,6 +41,9 @@ public sealed class CalendarModule : ICloudModule
     public IReadOnlyList<string> GuestApps { get; } = ["mail"];
 
     public IReadOnlyList<Type> DbContexts { get; } = [typeof(CalendarDb)];
+
+    /// <summary>ThixCalendar's own looks, in the head of every page under /Calendar (after MatUi and MatCloud's app.css).</summary>
+    public IReadOnlyList<string> Stylesheets { get; } = [CalendarWeb.Stylesheet];
 
     public void AddServices(IServiceCollection services)
     {

@@ -1,8 +1,9 @@
 using System.Globalization;
-using ThixCalendar.Web.Business;
-using ThixCalendar.Web.Items;
-using ThixCalendar.Web.Ui;
 using Microsoft.AspNetCore.Mvc;
+using MatUi.Razor;
+using ThixCalendar.Domain.Cloud;
+using ThixCalendar.Web.Business;
+using ThixCalendar.Web.Ui;
 
 namespace ThixCalendar.Web.Pages.Calendar;
 
@@ -24,7 +25,7 @@ public sealed class IndexModel : CalendarPageModel
 
     public long Latest { get; private set; }
 
-    public DateTime Today { get; } = CalendarDates.Local(DateTime.UtcNow).Date;
+    public DateTime Today { get; } = UiDates.Local(DateTime.UtcNow).Date;
 
     public string PeriodUrl(DateTime date, string? view = null) => $"/Calendar?view={view ?? View}&date={date:yyyy-MM-dd}";
 
