@@ -48,7 +48,7 @@
               <mat:MatSettingRow x:Name="AutostartRow" Title="Bei der Windows-Anmeldung starten" Description="Im Infobereich, ohne Fenster – damit Erinnerungen immer kommen">
                 <ToggleSwitch x:Name="AutostartToggle" IsChecked="True" OnContent="" OffContent="" AutomationProperties.Name="Bei der Windows-Anmeldung starten" />
               </mat:MatSettingRow>
-              <!-- "Anwendung ins Tray minimieren": title and description from TrayBehavior (the same words as Einstellungen and ThixLauncher) -->
+              <!-- "Anwendung ins Tray minimieren": title and description from TrayBehavior (the same words as Einstellungen and MatLauncher) -->
               <mat:MatSettingRow x:Name="TrayRow">
                 <ToggleSwitch x:Name="TrayToggle" IsChecked="True" OnContent="" OffContent="" />
               </mat:MatSettingRow>
