@@ -98,7 +98,7 @@ public partial class SetupWindow : MatWindow
 
     /// <summary>
     /// The options of a first install from installer.json (SETUP-08): only what it offers, each on as its default – the same
-    /// questions ThixLauncher asks before it installs quietly. A file type gets a row of its own.
+    /// questions MatLauncher asks before it installs quietly. A file type gets a row of its own.
     /// </summary>
     private void ShowOptions(InstallerConfig config)
     {

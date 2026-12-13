@@ -12,9 +12,9 @@ dafür, dass du keinen Termin mehr übersiehst.
 |---|---|
 | ![Woche](docs/images/desktop-week-light.png) | ![Woche dunkel](docs/images/desktop-week-dark.png) |
 
-## Auf allen Computern gleich – MatCloud und ThixLauncher
+## Auf allen Computern gleich – MatCloud und MatLauncher
 
-- **ThixLauncher** installiert ThixCalendar mit einem Klick, hält es aktuell und meldet es gleich bei deiner **MatCloud** an.
+- **MatLauncher** installiert ThixCalendar mit einem Klick, hält es aktuell und meldet es gleich bei deiner **MatCloud** an.
 - **MatCloud** (die Cloud der Thix-Apps) gleicht ab: deine Konten, die eigenen Kalender mit ihren Terminen, die Einstellungen der
   Erinnerungen und **deine Antworten auf Erinnerungen** – schließt du eine Erinnerung am Laptop, ist sie auch am Desktop erledigt.
 - **Abgleich über MatCloud – du entscheidest je Konto**: Unter Konten › *Abgleich* läuft ein Microsoft-, Google- oder ICS-Konto
@@ -97,7 +97,7 @@ Startmenü, „Installierte Apps“, Autostart, „Anwendung ins Tray minimieren
 automatischen Updates (vorausgewählt).
 Deinstallieren über „Installierte Apps“ (auf Wunsch samt Daten).
 
-**Ohne Fenster** (ThixLauncher, ThixInstall, Administratoren) – die Optionen des Setups als Argumente (MatDesign SETUP-05/08;
+**Ohne Fenster** (MatLauncher, ThixInstall, Administratoren) – die Optionen des Setups als Argumente (MatDesign SETUP-05/08;
 was angeboten wird, steht in `src/ThixCalendar.Core/installer.json` und im Update-Manifest unter `installer`):
 
 ```

@@ -8,7 +8,7 @@ using ThixCalendar.Core.Models;
 namespace ThixCalendar.Tests;
 
 /// <summary>
-/// MatCloud: signing in (browser, password, the hand-over of ThixLauncher), and two computers of one person that meet in the
+/// MatCloud: signing in (browser, password, the hand-over of MatLauncher), and two computers of one person that meet in the
 /// general sync – a cloud in memory (<see cref="FakeCloud"/>), each computer a data folder of its own.
 /// </summary>
 public sealed class CloudTests : IDisposable
@@ -66,7 +66,7 @@ public sealed class CloudTests : IDisposable
     }
 
     [Fact]
-    public async Task The_sign_in_ThixLauncher_left_connects_once_without_the_browser()
+    public async Task The_sign_in_MatLauncher_left_connects_once_without_the_browser()
     {
         var pollToken = _cloud.LeaveHandoff("LAPTOP");
         CloudHandoff.Write(CloudApps.Calendar, new DeviceHandoff(Server, pollToken, FakeCloud.UserName, DateTimeOffset.UtcNow.AddHours(1)));
