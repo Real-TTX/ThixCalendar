@@ -1,4 +1,4 @@
-// MatCloud.Contract 1.3.0 – a copy from MatCloud, do not edit here
+// MatCloud.Contract 1.32.0 – a copy from MatCloud, do not edit here
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
@@ -22,9 +22,10 @@ public sealed class CloudException(HttpStatusCode statusCode, string message, st
 /// <summary>
 /// The HTTP calls of the protocol (<see cref="CloudContract"/>, <see cref="SyncContract"/>): the sign-in (password or browser), the account and
 /// the general sync. One instance per server and token. An app with a module of its own (ThixClip) sends its own routes through
-/// <see cref="SendAsync{T}"/>, <see cref="PutBytesAsync"/> and <see cref="GetBytesAsync"/>.
+/// <see cref="SendAsync{T}"/>, <see cref="PutBytesAsync"/> and <see cref="GetBytesAsync"/>. The calls of the Drive (also for ThixWrite, ThixCalc and
+/// ThixShow) are in Drive/MatCloudClient.Drive.cs.
 /// </summary>
-public sealed class MatCloudClient : IDisposable
+public sealed partial class MatCloudClient : IDisposable
 {
     public static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(30);
     public static readonly TimeSpan TransferTimeout = TimeSpan.FromMinutes(5);
@@ -112,12 +113,12 @@ public sealed class MatCloudClient : IDisposable
         throw new CloudException(HttpStatusCode.RequestTimeout, "Der Code ist abgelaufen. Bitte noch einmal anmelden.");
     }
 
-    /// <summary>ThixLauncher: a sign-in for an app it installs (<see cref="CloudContract.DeviceHandoff"/>).</summary>
+    /// <summary>MatLauncher: a sign-in for an app it installs (<see cref="CloudContract.DeviceHandoff"/>).</summary>
     public Task<DeviceHandoffStart> HandOffAsync(DeviceHandoffRequest request, CancellationToken ct) =>
         SendAsync<DeviceHandoffStart>(HttpMethod.Post, CloudContract.DeviceHandoff, JsonContent.Create(request, options: CloudContract.Json), RequestTimeout, ct);
 
     /// <summary>
-    /// The app: fetches the sign-in ThixLauncher left for it (<see cref="CloudHandoff.Take"/>). Returns null when it expired or was used already;
+    /// The app: fetches the sign-in MatLauncher left for it (<see cref="CloudHandoff.Take"/>). Returns null when it expired or was used already;
     /// throws <see cref="CloudException"/> / <see cref="HttpRequestException"/> when the cloud cannot be asked (the app keeps the hand-over then).
     /// </summary>
     public async Task<DeviceLoginResponse?> RedeemHandoffAsync(DeviceHandoff handoff, CancellationToken ct)
