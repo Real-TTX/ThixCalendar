@@ -133,7 +133,7 @@ src/ThixCalendar        (Avalonia app)
                         opens the main window on About, "Einstellungen …" (⌘,) on the settings, "ThixCalendar beenden" (⌘Q)
                         ends it like the tray's "Beenden"
   TrayBehavior          "Anwendung ins Tray minimieren" (AppSettings.MinimizeToTray): Title / Description (the words of Einstellungen,
-                        the setup and ThixLauncher), ApplyTrayIcon (the tray icon shown or hidden – the TrayIcon object stays for
+                        the setup and MatLauncher), ApplyTrayIcon (the tray icon shown or hidden – the TrayIcon object stays for
                         the notifications), ApplyDock (macOS: NSApplication's activation policy – in the Dock only while the window
                         is shown, always with the option off)
   MatDesktop/           COPY of MatDesign's desktop toolkit (never edited here): MatTheme, MatWindow, MatTitleBar, MatNav,
