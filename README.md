@@ -120,6 +120,8 @@ es erinnert weiter aus dem Infobereich / der Menüleiste; auf dem Mac steht es n
 Beenden über das Tray-Menü. Aus: kein Symbol im Infobereich, Schließen beendet ThixCalendar (und damit die Erinnerungen),
 auf dem Mac eine gewöhnliche App im Dock.
 
+Tray-Standard (entschieden 13.12.2026): ins Tray minimieren an, Autostart an (die Erinnerungen kommen auch bei geschlossenem Fenster). Fehlt der Wert in einer bestehenden Installation, gilt der Standard „an“.
+
 ## Konten verbinden
 
 Unter **Konten › Konto hinzufügen**:
