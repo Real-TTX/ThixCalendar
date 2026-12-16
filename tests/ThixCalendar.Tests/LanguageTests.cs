@@ -186,7 +186,7 @@ public sealed partial class LanguageTests : IDisposable
             Assert.Equal("Wednesday, December 16, 2026", Ui.LongDate(day));
             Assert.Equal("Dec 16", Ui.DayMonth(day));
             Assert.Equal("Dec 16, 2026", Ui.DayMonthYear(day));
-            Assert.Equal("2:32 PM", Ui.Time(day));
+            Assert.Equal("2:32 PM", Ui.Time(day).Replace(' ', ' ')); // ICU (macOS) writes a narrow no-break space before PM
             Assert.Equal("7 AM", Ui.HourLabel(7));
             Assert.Equal("Week 51", Ui.WeekLabel(Ui.Week(day)));
 
