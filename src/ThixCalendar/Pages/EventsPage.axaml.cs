@@ -19,17 +19,17 @@ namespace ThixCalendar.Pages;
 /// </summary>
 public partial class EventsPage : UserControl, IRefreshable
 {
-    private static readonly (string Name, int FromDays, int ToDays)[] Periods =
+    private static (string Name, int FromDays, int ToDays)[] Periods =>
     [
-        ("Heute", 0, 1),
-        ("Nächste 7 Tage", 0, 7),
-        ("Nächste 30 Tage", 0, 30),
-        ("Nächste 90 Tage", 0, 90),
-        ("Letzte 30 Tage", -30, 0),
-        ("Alle geladenen", -SyncService.WindowDaysBack - 365, SyncService.WindowDaysAhead + 365),
+        (T("Heute", "Today"), 0, 1),
+        (T("Nächste 7 Tage", "Next 7 days"), 0, 7),
+        (T("Nächste 30 Tage", "Next 30 days"), 0, 30),
+        (T("Nächste 90 Tage", "Next 90 days"), 0, 90),
+        (T("Letzte 30 Tage", "Last 30 days"), -30, 0),
+        (T("Alle geladenen", "All loaded"), -SyncService.WindowDaysBack - 365, SyncService.WindowDaysAhead + 365),
     ];
 
-    private static readonly string[] Sorts = ["Beginn ↑", "Beginn ↓", "Titel", "Kalender"];
+    private static string[] Sorts => [T("Beginn ↑", "Start ↑"), T("Beginn ↓", "Start ↓"), T("Titel", "Title"), T("Kalender", "Calendar")];
 
     private List<CalendarInfo> _calendars = [];
     private List<EventItem> _items = [];
@@ -95,7 +95,7 @@ public partial class EventsPage : UserControl, IRefreshable
             var selected = CalendarFilter.SelectedIndex > 0 && CalendarFilter.SelectedIndex - 1 < _calendars.Count ? _calendars[CalendarFilter.SelectedIndex - 1].Id : (long?)null;
             var accounts = CalendarService.Accounts().ToDictionary(account => account.Id);
             _calendars = CalendarService.Calendars().ToList();
-            CalendarFilter.ItemsSource = new[] { "Alle sichtbaren Kalender" }
+            CalendarFilter.ItemsSource = new[] { T("Alle sichtbaren Kalender", "All visible calendars") }
                 .Concat(_calendars.Select(calendar => accounts.TryGetValue(calendar.AccountId, out var account) ? $"{calendar.Name} · {account.Name}" : calendar.Name))
                 .ToList();
             var index = selected is { } id ? _calendars.FindIndex(calendar => calendar.Id == id) : -1;
@@ -121,14 +121,14 @@ public partial class EventsPage : UserControl, IRefreshable
         var start = period.FromDays == 0 ? DateTime.Now : DateTime.Today.AddDays(period.FromDays);
         _items = CalendarService.Query(new EventQuery
         {
-            From = period.Name == "Heute" ? DateTime.Today : start,
+            From = PeriodFilter.SelectedIndex == 0 ? DateTime.Today : start, // the first period: Heute
             To = DateTime.Today.AddDays(period.ToDays),
             Search = _search,
             CalendarId = calendarId,
             Sort = (EventSort)SortChoice.SelectedIndex,
         }).ToList();
         Pager.SetTotal(_items.Count, resetPage);
-        CountText.Text = _items.Count == 1 ? "1 Termin" : $"{_items.Count} Termine";
+        CountText.Text = _items.Count == 1 ? T("1 Termin", "1 event") : F("{0} Termine", "{0} events", _items.Count);
         ShowPage();
     }
 
@@ -138,7 +138,7 @@ public partial class EventsPage : UserControl, IRefreshable
         var rows = _items.Skip(Pager.Page * Pager.PageSize).Take(Pager.PageSize).Select(Row).ToList();
         EventList.ItemsSource = rows;
         EmptyText.IsVisible = rows.Count == 0;
-        EmptyText.Text = string.IsNullOrWhiteSpace(_search) ? "Keine Termine in diesem Zeitraum." : $"Nichts gefunden für „{_search}“.";
+        EmptyText.Text = string.IsNullOrWhiteSpace(_search) ? T("Keine Termine in diesem Zeitraum.", "No events in this period.") : F("Nichts gefunden für „{0}“.", "Nothing found for “{0}”.", _search);
         EventList.SelectedItem = rows.FirstOrDefault(row => (row.Tag as EventItem)?.Event.Id == keep) ?? rows.FirstOrDefault();
         RefreshActions();
     }
@@ -212,7 +212,7 @@ public partial class EventsPage : UserControl, IRefreshable
         ShowInCalendarButton.IsEnabled = item is not null;
         JoinButton.IsVisible = item?.Event.MeetingUrl.Length > 0;
         DeleteButton.IsEnabled = item is { IsReadOnly: false };
-        ToolTip.SetTip(DeleteButton, item is { IsReadOnly: true } ? "Dieser Kalender kann nur gelesen werden" : "Termin löschen (Entf)");
+        ToolTip.SetTip(DeleteButton, item is { IsReadOnly: true } ? T("Dieser Kalender kann nur gelesen werden", "This calendar is read only") : T("Termin löschen (Entf)", "Delete event (Del)"));
     }
 
     private void OpenSelected()
@@ -231,9 +231,9 @@ public partial class EventsPage : UserControl, IRefreshable
         }
 
         var text = item.Account.IsOnline
-            ? $"„{item.Event.Title}“ wird auch in {item.Account.KindName} gelöscht{(item.Event.IsRecurring ? " (nur dieser Termin der Serie)" : "")}."
-            : $"„{item.Event.Title}“ wird gelöscht.";
-        if (!await ConfirmDialog.AskAsync(window, "Termin löschen?", text, "Löschen", isDestructive: true))
+            ? F("„{0}“ wird auch in {1} gelöscht{2}.", "“{0}” will also be deleted in {1}{2}.", item.Event.Title, item.Account.KindName, item.Event.IsRecurring ? T(" (nur dieser Termin der Serie)", " (only this event of the series)") : "")
+            : F("„{0}“ wird gelöscht.", "“{0}” will be deleted.", item.Event.Title);
+        if (!await ConfirmDialog.AskAsync(window, T("Termin löschen?", "Delete event?"), text, T("Löschen", "Delete"), isDestructive: true))
         {
             return;
         }
@@ -241,7 +241,7 @@ public partial class EventsPage : UserControl, IRefreshable
         try
         {
             await CalendarService.DeleteEventAsync(item.Event.Id);
-            Message.Show("Der Termin wurde gelöscht.", InfoSeverity.Success);
+            Message.Show(T("Der Termin wurde gelöscht.", "The event was deleted."), InfoSeverity.Success);
         }
         catch (BusinessException exception)
         {

@@ -87,26 +87,30 @@ public static class OAuthClient
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
-            throw new ProviderException("Die Anmeldung wurde nicht innerhalb von 5 Minuten abgeschlossen.");
+            throw new ProviderException(T("Die Anmeldung wurde nicht innerhalb von 5 Minuten abgeschlossen.", "The sign-in was not completed within 5 minutes."));
         }
 
         if (answer.TryGetValue("error", out var error))
         {
             if (profile.ProviderName == "Microsoft" && NeedsAdminConsent(answer.GetValueOrDefault("error_description", "")))
             {
-                throw new ProviderException("Deine Firma lässt ThixCalendar noch nicht zu. Ein Administrator von Microsoft 365 gibt ThixCalendar " +
-                                            $"einmal für die ganze Firma frei: {AdminConsentUrl(profile.ClientId)} öffnen und zustimmen. " +
-                                            "Danach klappt die Anmeldung für alle in der Firma.");
+                throw new ProviderException(F("Deine Firma lässt ThixCalendar noch nicht zu. Ein Administrator von Microsoft 365 gibt ThixCalendar " +
+                                              "einmal für die ganze Firma frei: {0} öffnen und zustimmen. " +
+                                              "Danach klappt die Anmeldung für alle in der Firma.",
+                                              "Your company does not allow ThixCalendar yet. A Microsoft 365 administrator approves ThixCalendar " +
+                                              "once for the whole company: open {0} and consent. " +
+                                              "After that, sign-in works for everyone in the company.",
+                                              AdminConsentUrl(profile.ClientId)));
             }
 
             throw new ProviderException(error == "access_denied"
-                ? "Die Anmeldung wurde abgebrochen oder der Zugriff nicht erlaubt."
-                : $"{profile.ProviderName} hat die Anmeldung abgelehnt ({answer.GetValueOrDefault("error_description", error)}).");
+                ? T("Die Anmeldung wurde abgebrochen oder der Zugriff nicht erlaubt.", "The sign-in was canceled or access was not allowed.")
+                : F("{0} hat die Anmeldung abgelehnt ({1}).", "{0} declined the sign-in ({1}).", profile.ProviderName, answer.GetValueOrDefault("error_description", error)));
         }
 
         if (answer.GetValueOrDefault("state") != state || !answer.TryGetValue("code", out var code))
         {
-            throw new ProviderException("Die Antwort der Anmeldung passt nicht zu dieser Anfrage.");
+            throw new ProviderException(T("Die Antwort der Anmeldung passt nicht zu dieser Anfrage.", "The answer of the sign-in does not match this request."));
         }
 
         var form = new Dictionary<string, string>
@@ -185,11 +189,11 @@ public static class OAuthClient
         if (error is "invalid_grant" or "interaction_required" or "invalid_client" or "unauthorized_client")
         {
             throw new ProviderException(error == "invalid_client" || error == "unauthorized_client"
-                ? $"{profile.ProviderName} kennt die App-Registrierung nicht (Einstellungen › Erweitert › Eigene App-Registrierung prüfen)."
-                : "Die Anmeldung ist abgelaufen oder wurde widerrufen – bitte neu anmelden.", isSignInExpired: true);
+                ? F("{0} kennt die App-Registrierung nicht (Einstellungen › Erweitert › Eigene App-Registrierung prüfen).", "{0} does not know the app registration (check Settings › Advanced › Own app registration).", profile.ProviderName)
+                : T("Die Anmeldung ist abgelaufen oder wurde widerrufen – bitte neu anmelden.", "The sign-in has expired or was revoked – please sign in again."), isSignInExpired: true);
         }
 
-        throw new ProviderException($"{profile.ProviderName} hat die Anmeldung abgelehnt ({error}{(description.Length > 0 ? ": " + FirstLine(description) : "")}).");
+        throw new ProviderException(F("{0} hat die Anmeldung abgelehnt ({1}).", "{0} declined the sign-in ({1}).", profile.ProviderName, error + (description.Length > 0 ? ": " + FirstLine(description) : "")));
     }
 
     private static int ReadSeconds(JsonNode node) =>
@@ -315,10 +319,10 @@ public static class OAuthClient
 
         private static async Task RespondAsync(TcpClient client, bool failed, CancellationToken cancellationToken)
         {
-            var title = failed ? "Anmeldung nicht abgeschlossen" : "Anmeldung abgeschlossen";
-            var text = failed ? "ThixCalendar zeigt dir, was nicht geklappt hat." : "Du kannst dieses Fenster schließen und zu ThixCalendar zurückkehren.";
+            var title = failed ? T("Anmeldung nicht abgeschlossen", "Sign-in not completed") : T("Anmeldung abgeschlossen", "Sign-in completed");
+            var text = failed ? T("ThixCalendar zeigt dir, was nicht geklappt hat.", "ThixCalendar shows you what went wrong.") : T("Du kannst dieses Fenster schließen und zu ThixCalendar zurückkehren.", "You can close this window and go back to ThixCalendar.");
             var html = $$"""
-                <!doctype html><html lang="de"><head><meta charset="utf-8"><title>ThixCalendar – {{title}}</title>
+                <!doctype html><html lang="{{(Languages.IsGerman ? "de" : "en")}}"><head><meta charset="utf-8"><title>ThixCalendar – {{title}}</title>
                 <style>body{font-family:-apple-system,'Segoe UI',sans-serif;background:#F5F6F8;color:#111827;display:flex;align-items:center;justify-content:center;height:100vh;margin:0}
                 div{background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:32px 40px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.06)}
                 h1{font-size:20px;margin:0 0 8px}p{color:#6B7280;margin:0}</style></head>

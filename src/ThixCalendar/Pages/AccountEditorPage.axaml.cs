@@ -37,8 +37,8 @@ public partial class AccountEditorPage : UserControl, IRefreshable
         Mark.Kind = _kind;
         if (accountId is null)
         {
-            NameBox.Text = _kind == AccountKind.Local ? "Privat" : "";
-            NameBox.Watermark = _kind == AccountKind.Ics ? "leer = Name aus dem Kalender" : "";
+            NameBox.Text = _kind == AccountKind.Local ? T("Privat", "Personal") : "";
+            NameBox.Watermark = _kind == AccountKind.Ics ? T("leer = Name aus dem Kalender", "empty = name from the calendar") : "";
         }
 
         Refresh();
@@ -51,14 +51,14 @@ public partial class AccountEditorPage : UserControl, IRefreshable
     {
         var account = _accountId is { } id ? AccountService.Get(id) : null;
         var isNew = account is null;
-        PageTitle.Text = isNew ? _kind == AccountKind.Ics ? "ICS-Abo hinzufügen" : "Kalender auf diesem Computer" : account!.Name;
+        PageTitle.Text = isNew ? _kind == AccountKind.Ics ? T("ICS-Abo hinzufügen", "Add ICS subscription") : T("Kalender auf diesem Computer", "Calendar on this computer") : account!.Name;
         PageSubtitle.Text = CalendarAccount.KindDisplayName(_kind);
         KindText.Text = _kind switch
         {
             AccountKind.Microsoft => "Microsoft 365 / Outlook.com (Microsoft Graph)",
-            AccountKind.Google => "Google Kalender",
-            AccountKind.Ics => "ICS-Abo – nur lesen",
-            _ => "Nur auf diesem Computer (keine Synchronisierung)",
+            AccountKind.Google => T("Google Kalender", "Google Calendar"),
+            AccountKind.Ics => T("ICS-Abo – nur lesen", "ICS subscription – read only"),
+            _ => T("Nur auf diesem Computer (keine Synchronisierung)", "Only on this computer (no sync)"),
         };
         if (account is not null && !NameBox.IsFocused)
         {
@@ -78,23 +78,23 @@ public partial class AccountEditorPage : UserControl, IRefreshable
         UserLabel.IsVisible = UserText.IsVisible = account?.IsOnline == true;
         UserText.Text = account?.UserName ?? "";
         Facts.IsVisible = !isNew;
-        SyncText.Text = account?.Kind == AccountKind.Local ? "–" : account?.LastSync is { } last ? Ui.FormatDateTime(last) : "noch nie";
+        SyncText.Text = account?.Kind == AccountKind.Local ? "–" : account?.LastSync is { } last ? Ui.FormatDateTime(last) : T("noch nie", "never");
         if (account?.IsKeptByCloud == true)
         {
-            SyncText.Text += " · durch MatCloud";
+            SyncText.Text += T(" · durch MatCloud", " · through MatCloud");
         }
 
         StateNote.Hide();
         if (account?.State == AccountState.SignedOut)
         {
-            StateNote.Show($"Die Anmeldung ist abgelaufen ({account.LastError}). Ohne neue Anmeldung kommen von hier keine Termine und keine Erinnerungen.", InfoSeverity.Warning);
+            StateNote.Show(F("Die Anmeldung ist abgelaufen ({0}). Ohne neue Anmeldung kommen von hier keine Termine und keine Erinnerungen.", "The sign-in has expired ({0}). Without signing in again, no events and no reminders come from here.", account.LastError), InfoSeverity.Warning);
         }
         else if (account?.State == AccountState.Error)
         {
-            StateNote.Show($"Der letzte Abgleich ist fehlgeschlagen: {account.LastError}", InfoSeverity.Warning);
+            StateNote.Show(F("Der letzte Abgleich ist fehlgeschlagen: {0}", "The last sync failed: {0}", account.LastError), InfoSeverity.Warning);
         }
 
-        SaveLabel.Text = isNew ? _kind == AccountKind.Ics ? "Abonnieren" : "Anlegen" : "Speichern";
+        SaveLabel.Text = isNew ? _kind == AccountKind.Ics ? T("Abonnieren", "Subscribe") : T("Anlegen", "Create") : T("Speichern", "Save");
         SaveLabel.Icon = (isNew ? "plus" : "check");
         ReconnectButton.IsVisible = account?.IsOnline == true;
         ReconnectButton.Theme = account?.State == AccountState.SignedOut ? Ui.Theme("MatButton.Warning") : null;
@@ -103,8 +103,8 @@ public partial class AccountEditorPage : UserControl, IRefreshable
         CalendarsTab.IsVisible = !isNew;
         AddCalendarCard.IsVisible = account?.Kind == AccountKind.Local;
         CalendarsIntro.Text = _kind == AccountKind.Local
-            ? "Farbe, Anzeige und Erinnerungen je Kalender. Die Termine bleiben auf diesem Computer."
-            : "Farbe, Anzeige und Erinnerungen je Kalender. Neue Kalender und Namen kommen vom Anbieter – beim nächsten Abgleich.";
+            ? T("Farbe, Anzeige und Erinnerungen je Kalender. Die Termine bleiben auf diesem Computer.", "Color, display and reminders for each calendar. The events stay on this computer.")
+            : T("Farbe, Anzeige und Erinnerungen je Kalender. Neue Kalender und Namen kommen vom Anbieter – beim nächsten Abgleich.", "Color, display and reminders for each calendar. New calendars and names come from the provider – with the next sync.");
         if (account is not null)
         {
             BuildCalendarCards(account);
@@ -127,25 +127,25 @@ public partial class AccountEditorPage : UserControl, IRefreshable
         var calendarId = calendar.Id;
         var current = calendar;
         var nameBox = new TextBox { Text = calendar.Name, Width = 260, IsVisible = account.Kind == AccountKind.Local };
-        AutomationProperties.SetName(nameBox, "Name des Kalenders");
+        AutomationProperties.SetName(nameBox, T("Name des Kalenders", "Calendar name"));
         var nameText = new TextBlock { Text = calendar.Name, FontSize = 15, FontWeight = FontWeight.SemiBold, IsVisible = account.Kind != AccountKind.Local, VerticalAlignment = VerticalAlignment.Center };
         var dot = new Border { Width = 14, Height = 14, CornerRadius = new CornerRadius(5), Background = Ui.SolidBrush(calendar.Color), VerticalAlignment = VerticalAlignment.Center };
         var header = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = { dot, nameText, nameBox } };
         if (calendar.IsReadOnly)
         {
-            header.Children.Add(new Border { Theme = Ui.Theme("MatBadge"), Child = new TextBlock { Text = "Nur lesen" } });
+            header.Children.Add(new Border { Theme = Ui.Theme("MatBadge"), Child = new TextBlock { Text = T("Nur lesen", "Read only") } });
         }
 
         if (calendar.IsPrimary && account.Kind != AccountKind.Ics)
         {
-            header.Children.Add(new Border { Theme = Ui.Theme("MatBadge"), Child = new TextBlock { Text = "Hauptkalender" } });
+            header.Children.Add(new Border { Theme = Ui.Theme("MatBadge"), Child = new TextBlock { Text = T("Hauptkalender", "Main calendar") } });
         }
 
         var swatches = new ColorSwatches { SelectedColor = calendar.Color };
         var visible = new ToggleSwitch { IsChecked = calendar.IsVisible, OnContent = "", OffContent = "" };
         var reminders = new ToggleSwitch { IsChecked = calendar.RemindersEnabled, OnContent = "", OffContent = "" };
-        AutomationProperties.SetName(visible, $"{calendar.Name} anzeigen");
-        AutomationProperties.SetName(reminders, $"Erinnerungen für {calendar.Name}");
+        AutomationProperties.SetName(visible, F("{0} anzeigen", "Show {0}", calendar.Name));
+        AutomationProperties.SetName(reminders, F("Erinnerungen für {0}", "Reminders for {0}", calendar.Name));
 
         void Save()
         {
@@ -181,12 +181,12 @@ public partial class AccountEditorPage : UserControl, IRefreshable
             Children =
             {
                 header,
-                new MatSettingRow { Title = "Farbe", Content = swatches, Padding = new Thickness(0, 8), BorderThickness = new Thickness(0) },
-                new MatSettingRow { Title = "Im Kalender anzeigen", Content = visible, Padding = new Thickness(0, 6) },
+                new MatSettingRow { Title = T("Farbe", "Color"), Content = swatches, Padding = new Thickness(0, 8), BorderThickness = new Thickness(0) },
+                new MatSettingRow { Title = T("Im Kalender anzeigen", "Show in calendar"), Content = visible, Padding = new Thickness(0, 6) },
                 new MatSettingRow
                 {
-                    Title = "Erinnerungen",
-                    Description = calendar.DefaultReminderMinutes is { } minutes ? $"Standard dieses Kalenders: {Ui.ReminderText(minutes)}" : "Für Feiertage oder Geburtstage meist aus.",
+                    Title = T("Erinnerungen", "Reminders"),
+                    Description = calendar.DefaultReminderMinutes is { } minutes ? F("Standard dieses Kalenders: {0}", "Default of this calendar: {0}", Ui.ReminderText(minutes)) : T("Für Feiertage oder Geburtstage meist aus.", "Usually off for holidays or birthdays."),
                     Content = reminders,
                     Padding = new Thickness(0, 6),
                     BorderThickness = new Thickness(0),
@@ -195,10 +195,10 @@ public partial class AccountEditorPage : UserControl, IRefreshable
         };
         if (canDelete)
         {
-            var delete = new Button { Theme = Ui.Theme("MatButton.Danger"), Content = new IconLabel { Icon = "trash", Text = "Kalender löschen" }, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0) };
+            var delete = new Button { Theme = Ui.Theme("MatButton.Danger"), Content = new IconLabel { Icon = "trash", Text = T("Kalender löschen", "Delete calendar") }, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0) };
             delete.Click += async (_, _) =>
             {
-                if (Window is { } window && await ConfirmDialog.AskAsync(window, "Kalender löschen?", $"„{current.Name}“ und alle seine Termine werden gelöscht.", "Löschen", isDestructive: true))
+                if (Window is { } window && await ConfirmDialog.AskAsync(window, T("Kalender löschen?", "Delete calendar?"), F("„{0}“ und alle seine Termine werden gelöscht.", "“{0}” and all its events will be deleted.", current.Name), T("Löschen", "Delete"), isDestructive: true))
                 {
                     try
                     {
@@ -237,16 +237,16 @@ public partial class AccountEditorPage : UserControl, IRefreshable
             {
                 if (_kind == AccountKind.Ics)
                 {
-                    Message.Show("Lade den Kalender …", InfoSeverity.Info);
+                    Message.Show(T("Lade den Kalender …", "Loading the calendar …"), InfoSeverity.Info);
                     var account = await AccountService.AddIcsAsync(NameBox.Text ?? "", UrlBox.Text ?? "");
                     _accountId = account.Id;
-                    Message.Show($"„{account.Name}“ ist abonniert.", InfoSeverity.Success);
+                    Message.Show(F("„{0}“ ist abonniert.", "Subscribed to “{0}”.", account.Name), InfoSeverity.Success);
                 }
                 else
                 {
                     var account = AccountService.AddLocal(NameBox.Text ?? "");
                     _accountId = account.Id;
-                    Message.Show($"„{account.Name}“ ist angelegt.", InfoSeverity.Success);
+                    Message.Show(F("„{0}“ ist angelegt.", "“{0}” was created.", account.Name), InfoSeverity.Success);
                 }
 
                 Refresh();
@@ -260,7 +260,7 @@ public partial class AccountEditorPage : UserControl, IRefreshable
                 await AccountService.ChangeIcsUrlAsync(_accountId.Value, UrlBox.Text ?? "");
             }
 
-            Message.Show("Gespeichert.", InfoSeverity.Success);
+            Message.Show(T("Gespeichert.", "Saved."), InfoSeverity.Success);
             Refresh();
         }
         catch (BusinessException exception)
@@ -304,7 +304,7 @@ public partial class AccountEditorPage : UserControl, IRefreshable
     {
         if (_accountId is { } id && Window is { } window && await SignInDialog.RunAsync(window, _kind, id) is not null)
         {
-            Message.Show("Wieder angemeldet und synchronisiert.", InfoSeverity.Success);
+            Message.Show(T("Wieder angemeldet und synchronisiert.", "Signed in again and synced."), InfoSeverity.Success);
             Refresh();
         }
     }
@@ -325,11 +325,11 @@ public partial class AccountEditorPage : UserControl, IRefreshable
             var account = await AccountService.SetSyncModeAsync(id, mode);
             Message.Show(mode == AccountSyncMode.Cloud
                 ? account.IsOnline && account.State == AccountState.Ok && !AccountService.List().Any(a => a.Id == id && a.State == AccountState.SignedOut)
-                    ? "MatCloud gleicht das Konto jetzt ab – auch wenn dieser Computer aus ist."
-                    : "Das Konto läuft über MatCloud."
+                    ? T("MatCloud gleicht das Konto jetzt ab – auch wenn dieser Computer aus ist.", "MatCloud now syncs the account – even when this computer is off.")
+                    : T("Das Konto läuft über MatCloud.", "The account runs through MatCloud.")
                 : account.State == AccountState.SignedOut
-                    ? "Das Konto läuft wieder über die Computer. Melde es hier neu an („Neu anmelden“)."
-                    : "Das Konto läuft wieder über die Computer.", InfoSeverity.Success);
+                    ? T("Das Konto läuft wieder über die Computer. Melde es hier neu an („Neu anmelden“).", "The account runs on the computers again. Sign in to it again here (“Sign in again”).")
+                    : T("Das Konto läuft wieder über die Computer.", "The account runs on the computers again."), InfoSeverity.Success);
         }
         catch (BusinessException exception)
         {
@@ -357,7 +357,7 @@ public partial class AccountEditorPage : UserControl, IRefreshable
             var account = AccountService.Get(id);
             if (account?.State == AccountState.Ok)
             {
-                Message.Show("Synchronisiert.", InfoSeverity.Success);
+                Message.Show(T("Synchronisiert.", "Synced."), InfoSeverity.Success);
             }
         }
         finally
@@ -375,9 +375,9 @@ public partial class AccountEditorPage : UserControl, IRefreshable
         }
 
         var text = account.Kind == AccountKind.Local
-            ? $"„{account.Name}“ und alle seine Termine werden gelöscht. Das lässt sich nicht rückgängig machen."
-            : $"„{account.Name}“ wird von diesem Computer entfernt (Kalender, Termine, Anmeldung). Bei {account.KindName} selbst bleibt alles, wie es ist.";
-        if (!await ConfirmDialog.AskAsync(window, "Konto entfernen?", text, "Entfernen", isDestructive: true))
+            ? F("„{0}“ und alle seine Termine werden gelöscht. Das lässt sich nicht rückgängig machen.", "“{0}” and all its events will be deleted. This cannot be undone.", account.Name)
+            : F("„{0}“ wird von diesem Computer entfernt (Kalender, Termine, Anmeldung). Bei {1} selbst bleibt alles, wie es ist.", "“{0}” will be removed from this computer (calendars, events, sign-in). At {1} itself everything stays as it is.", account.Name, account.KindName);
+        if (!await ConfirmDialog.AskAsync(window, T("Konto entfernen?", "Remove account?"), text, T("Entfernen", "Remove"), isDestructive: true))
         {
             return;
         }

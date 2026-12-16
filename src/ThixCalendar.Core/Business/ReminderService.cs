@@ -132,7 +132,7 @@ public static class ReminderService
     {
         if (until <= now)
         {
-            throw new BusinessException("Die Erinnerung kann nur auf später verschoben werden.");
+            throw new BusinessException(T("Die Erinnerung kann nur auf später verschoben werden.", "The reminder can only be snoozed to a later time."));
         }
 
         var states = CalendarStore.LoadReminderStates();
@@ -147,23 +147,23 @@ public static class ReminderService
     {
         var choices = new List<(string, DateTimeOffset)>
         {
-            ("1 Minute", now.AddMinutes(1)),
-            ("5 Minuten", now.AddMinutes(5)),
-            ("10 Minuten", now.AddMinutes(10)),
-            ("15 Minuten", now.AddMinutes(15)),
-            ("30 Minuten", now.AddMinutes(30)),
-            ("1 Stunde", now.AddHours(1)),
+            (T("1 Minute", "1 minute"), now.AddMinutes(1)),
+            (T("5 Minuten", "5 minutes"), now.AddMinutes(5)),
+            (T("10 Minuten", "10 minutes"), now.AddMinutes(10)),
+            (T("15 Minuten", "15 minutes"), now.AddMinutes(15)),
+            (T("30 Minuten", "30 minutes"), now.AddMinutes(30)),
+            (T("1 Stunde", "1 hour"), now.AddHours(1)),
         };
         if (!reminder.Event.IsAllDay && reminder.Event.Start > now.AddMinutes(1))
         {
-            choices.Insert(0, ("Bis zum Beginn", reminder.Event.Start));
-            choices.Insert(1, ("5 Min. vor Beginn", reminder.Event.Start.AddMinutes(-5)));
+            choices.Insert(0, (T("Bis zum Beginn", "Until it starts"), reminder.Event.Start));
+            choices.Insert(1, (T("5 Min. vor Beginn", "5 min before it starts"), reminder.Event.Start.AddMinutes(-5)));
             choices.RemoveAll(choice => choice.Item2 <= now);
         }
 
         if (reminder.Event.IsAllDay)
         {
-            choices.Add(("Morgen früh", new DateTimeOffset(now.LocalDateTime.Date.AddDays(1).AddHours(8))));
+            choices.Add((T("Morgen früh", "Tomorrow morning"), new DateTimeOffset(now.LocalDateTime.Date.AddDays(1).AddHours(8))));
         }
 
         return choices;

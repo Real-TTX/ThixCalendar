@@ -52,7 +52,7 @@ public sealed class ColorSwatches : UserControl
                 Focusable = true,
                 Child = new Border { CornerRadius = new CornerRadius(13), Background = Ui.SolidBrush(color) },
             };
-            AutomationProperties.SetName(swatch, $"Farbe {color}");
+            AutomationProperties.SetName(swatch, F("Farbe {0}", "Color {0}", color));
             var chosen = color;
             swatch.PointerPressed += (_, _) => Choose(chosen);
             swatch.KeyDown += (_, e) =>

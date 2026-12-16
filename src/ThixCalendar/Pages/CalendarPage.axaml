@@ -11,11 +11,11 @@
   <DockPanel Margin="16,10,16,8">
     <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto,Auto,Auto" Margin="0,0,0,6">
       <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-        <Button x:Name="PreviousButton" Theme="{StaticResource RoundButton}" Width="32" Height="32" CornerRadius="16" Click="OnPreviousClick" AutomationProperties.Name="Zurück">
+        <Button x:Name="PreviousButton" Theme="{StaticResource RoundButton}" Width="32" Height="32" CornerRadius="16" Click="OnPreviousClick" AutomationProperties.Name="{mat:T Zurück, Back}">
           <mat:MatIcon Size="16" Icon="chevron-left" />
         </Button>
-        <Button x:Name="TodayButton" Click="OnTodayClick" CornerRadius="16" Padding="12,4" MinHeight="32" Content="Heute" />
-        <Button x:Name="NextButton" Theme="{StaticResource RoundButton}" Width="32" Height="32" CornerRadius="16" Click="OnNextClick" AutomationProperties.Name="Weiter">
+        <Button x:Name="TodayButton" Click="OnTodayClick" CornerRadius="16" Padding="12,4" MinHeight="32" Content="{mat:T Heute, Today}" />
+        <Button x:Name="NextButton" Theme="{StaticResource RoundButton}" Width="32" Height="32" CornerRadius="16" Click="OnNextClick" AutomationProperties.Name="{mat:T Weiter, Next}">
           <mat:MatIcon Size="16" Icon="chevron-right" />
         </Button>
       </StackPanel>
@@ -25,21 +25,21 @@
       </StackPanel>
       <Border Grid.Column="2" Background="{DynamicResource Mat.Surface2}" CornerRadius="9" Padding="3" VerticalAlignment="Center" Margin="0,0,8,0">
         <StackPanel Orientation="Horizontal" Spacing="2">
-          <ToggleButton x:Name="DayMode" Theme="{StaticResource Segment}" Content="Tag" Click="OnModeClick" Tag="Day" />
-          <ToggleButton x:Name="WorkWeekMode" Theme="{StaticResource Segment}" Content="Arbeitswoche" Click="OnModeClick" Tag="WorkWeek" />
-          <ToggleButton x:Name="WeekMode" Theme="{StaticResource Segment}" Content="Woche" Click="OnModeClick" Tag="Week" />
-          <ToggleButton x:Name="MonthMode" Theme="{StaticResource Segment}" Content="Monat" Click="OnModeClick" Tag="Month" />
+          <ToggleButton x:Name="DayMode" Theme="{StaticResource Segment}" Content="{mat:T Tag, Day}" Click="OnModeClick" Tag="Day" />
+          <ToggleButton x:Name="WorkWeekMode" Theme="{StaticResource Segment}" Content="{mat:T Arbeitswoche, Work week}" Click="OnModeClick" Tag="WorkWeek" />
+          <ToggleButton x:Name="WeekMode" Theme="{StaticResource Segment}" Content="{mat:T Woche, Week}" Click="OnModeClick" Tag="Week" />
+          <ToggleButton x:Name="MonthMode" Theme="{StaticResource Segment}" Content="{mat:T Monat, Month}" Click="OnModeClick" Tag="Month" />
         </StackPanel>
       </Border>
       <Button Grid.Column="3" x:Name="SyncButton" Theme="{StaticResource RoundButton}" Width="32" Height="32" CornerRadius="16" Margin="0,0,4,0"
-              Click="OnSyncClick" AutomationProperties.Name="Jetzt synchronisieren">
+              Click="OnSyncClick" AutomationProperties.Name="{mat:T Jetzt synchronisieren, Sync now}">
         <Panel>
           <mat:MatIcon Size="16" Icon="refresh" />
           <Ellipse x:Name="SyncDot" Width="7" Height="7" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-3,-4,0" />
         </Panel>
       </Button>
       <Button Grid.Column="4" x:Name="FilterButton" Theme="{StaticResource RoundButton}" Width="32" Height="32" CornerRadius="16"
-              ToolTip.Tip="Konten und Kalender ein- und ausblenden" AutomationProperties.Name="Kalender filtern">
+              ToolTip.Tip="{mat:T Konten und Kalender ein- und ausblenden, Show or hide accounts and calendars}" AutomationProperties.Name="{mat:T Kalender filtern, Filter calendars}">
         <mat:MatIcon Size="16" Icon="filter" />
         <Button.Flyout>
           <Flyout Placement="BottomEdgeAlignedRight">

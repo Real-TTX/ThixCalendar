@@ -23,43 +23,43 @@
   </UserControl.Styles>
   <DockPanel Margin="26,18,22,16">
     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="0,0,0,14">
-      <TextBlock Text="Konten" Theme="{StaticResource MatText.PageTitle}" VerticalAlignment="Center" />
+      <TextBlock Text="{mat:T Konten, Accounts}" Theme="{StaticResource MatText.PageTitle}" VerticalAlignment="Center" />
       <TextBlock x:Name="CountText" Theme="{StaticResource MatText.Muted}" FontSize="14" VerticalAlignment="Center" Margin="0,6,0,0" />
     </StackPanel>
 
     <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,12" ItemSpacing="10" LineSpacing="8">
       <Panel Width="300">
-        <TextBox x:Name="SearchBox" Theme="{StaticResource MatSearchBox}" Watermark="Name, E-Mail, Adresse …" AutomationProperties.Name="Konten durchsuchen" />
+        <TextBox x:Name="SearchBox" Theme="{StaticResource MatSearchBox}" Watermark="{mat:T 'Name, E-Mail, Adresse …', 'Name, email, address …'}" AutomationProperties.Name="{mat:T Konten durchsuchen, Search accounts}" />
         <mat:MatIcon Size="18" Icon="search" Margin="13,0,0,0" HorizontalAlignment="Left"
                            Foreground="{DynamicResource Mat.TextMuted}" IsHitTestVisible="False" />
       </Panel>
-      <ComboBox x:Name="KindFilter" MinWidth="190" MinHeight="40" VerticalContentAlignment="Center" AutomationProperties.Name="Art" />
-      <ComboBox x:Name="SortChoice" MinWidth="190" MinHeight="40" VerticalContentAlignment="Center" AutomationProperties.Name="Sortierung" />
+      <ComboBox x:Name="KindFilter" MinWidth="190" MinHeight="40" VerticalContentAlignment="Center" AutomationProperties.Name="{mat:T Art, Kind}" />
+      <ComboBox x:Name="SortChoice" MinWidth="190" MinHeight="40" VerticalContentAlignment="Center" AutomationProperties.Name="{mat:T Sortierung, Sort}" />
     </WrapPanel>
 
     <controls:ActionBar DockPanel.Dock="Bottom" Margin="0,12,0,0">
       <Button x:Name="AddButton" Theme="{StaticResource MatButton.Primary}">
-        <controls:IconLabel Icon="plus" Text="Konto hinzufügen" />
+        <controls:IconLabel Icon="plus" Text="{mat:T Konto hinzufügen, Add account}" />
         <Button.Flyout>
           <MenuFlyout Placement="TopEdgeAlignedLeft">
             <MenuItem Header="Microsoft 365 / Outlook.com …" Click="OnAddMicrosoftClick" />
-            <MenuItem Header="Google Kalender …" Click="OnAddGoogleClick" />
-            <MenuItem Header="ICS-Abo (Kalenderadresse) …" Click="OnAddIcsClick" />
-            <MenuItem Header="Kalender auf diesem Computer" Click="OnAddLocalClick" />
+            <MenuItem Header="{mat:T Google Kalender …, Google Calendar …}" Click="OnAddGoogleClick" />
+            <MenuItem Header="{mat:T 'ICS-Abo (Kalenderadresse) …', 'ICS subscription (calendar address) …'}" Click="OnAddIcsClick" />
+            <MenuItem Header="{mat:T Kalender auf diesem Computer, Calendar on this computer}" Click="OnAddLocalClick" />
           </MenuFlyout>
         </Button.Flyout>
       </Button>
       <Button x:Name="EditButton" Click="OnEditClick">
-        <controls:IconLabel Icon="edit" Text="Bearbeiten" />
+        <controls:IconLabel Icon="edit" Text="{mat:T Bearbeiten, Edit}" />
       </Button>
       <Button x:Name="ReconnectButton" Click="OnReconnectClick">
-        <controls:IconLabel Icon="login" Text="Neu anmelden" />
+        <controls:IconLabel Icon="login" Text="{mat:T Neu anmelden, Sign in again}" />
       </Button>
       <Button x:Name="SyncButton" Click="OnSyncClick">
-        <controls:IconLabel Icon="refresh" Text="Jetzt synchronisieren" />
+        <controls:IconLabel Icon="refresh" Text="{mat:T Jetzt synchronisieren, Sync now}" />
       </Button>
       <Button x:Name="RemoveButton" Theme="{StaticResource MatButton.Danger}" controls:ActionBar.Separated="True" Click="OnRemoveClick">
-        <controls:IconLabel Icon="trash" Text="Entfernen" />
+        <controls:IconLabel Icon="trash" Text="{mat:T Entfernen, Remove}" />
       </Button>
     </controls:ActionBar>
     <controls:InfoBar DockPanel.Dock="Bottom" x:Name="Message" Margin="0,10,0,0" />
@@ -71,10 +71,10 @@
         <StackPanel Spacing="14">
           <StackPanel Orientation="Horizontal" Spacing="12">
             <mat:MatIcon Size="30" Icon="calendar-plus" Foreground="{DynamicResource Mat.Accent}" />
-            <TextBlock Text="Private und geschäftliche Kalender an einem Ort" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
+            <TextBlock Text="{mat:T Private und geschäftliche Kalender an einem Ort, Personal and work calendars in one place}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
           </StackPanel>
           <TextBlock Theme="{StaticResource MatText.Muted}" FontSize="14" TextWrapping="Wrap"
-                     Text="Verbinde dein Microsoft-365-Konto (Arbeit) und deinen Google Kalender (privat). ThixCalendar zeigt alles zusammen und erinnert dich so, dass du keinen Termin mehr verpasst." />
+                     Text="{mat:T 'Verbinde dein Microsoft-365-Konto (Arbeit) und deinen Google Kalender (privat). ThixCalendar zeigt alles zusammen und erinnert dich so, dass du keinen Termin mehr verpasst.', 'Connect your Microsoft 365 account (work) and your Google Calendar (personal). ThixCalendar shows everything together and reminds you so you never miss an event again.'}" />
           <controls:ActionBar>
             <Button Theme="{StaticResource MatButton.Primary}" Click="OnAddMicrosoftClick">
               <StackPanel Orientation="Horizontal" Spacing="8">
@@ -89,10 +89,10 @@
               </StackPanel>
             </Button>
             <Button Click="OnAddIcsClick">
-              <controls:IconLabel Icon="rss" Text="ICS-Abo" />
+              <controls:IconLabel Icon="rss" Text="{mat:T ICS-Abo, ICS subscription}" />
             </Button>
             <Button Click="OnAddLocalClick">
-              <controls:IconLabel Icon="home" Text="Eigene Kalender" />
+              <controls:IconLabel Icon="home" Text="{mat:T Eigene Kalender, Own calendars}" />
             </Button>
           </controls:ActionBar>
         </StackPanel>

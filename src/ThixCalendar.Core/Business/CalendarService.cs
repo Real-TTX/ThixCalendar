@@ -93,7 +93,7 @@ public static class CalendarService
     public static CalendarEvent NewEvent(DateTime start, bool isAllDay = false, long? calendarId = null)
     {
         var calendar = calendarId ?? WritableCalendars().Select(pair => (long?)pair.Calendar.Id).FirstOrDefault() ??
-            throw new BusinessException("Es gibt keinen Kalender, in den ein Termin eingetragen werden kann. Lege unter „Konten“ einen an.");
+            throw new BusinessException(T("Es gibt keinen Kalender, in den ein Termin eingetragen werden kann. Lege unter „Konten“ einen an.", "There is no calendar an event can be added to. Create one under “Accounts”."));
         return isAllDay
             ? new CalendarEvent { CalendarId = calendar, IsAllDay = true, Start = CalendarEvent.AllDayDate(start.Date), End = CalendarEvent.AllDayDate(start.Date.AddDays(1)) }
             : new CalendarEvent { CalendarId = calendar, Start = CalendarEvent.FromLocal(start), End = CalendarEvent.FromLocal(start.AddHours(1)) };
@@ -120,7 +120,7 @@ public static class CalendarService
         var calendarEvent = Normalize(draft);
         Validate(calendarEvent);
         var (calendar, account) = WritableCalendar(calendarEvent.CalendarId);
-        var previous = calendarEvent.Id == 0 ? null : CalendarStore.LoadEvent(calendarEvent.Id) ?? throw new BusinessException("Diesen Termin gibt es nicht mehr.");
+        var previous = calendarEvent.Id == 0 ? null : CalendarStore.LoadEvent(calendarEvent.Id) ?? throw new BusinessException(T("Diesen Termin gibt es nicht mehr.", "This event no longer exists."));
         if (previous is not null)
         {
             EnsureWritable(previous.CalendarId);
@@ -154,7 +154,7 @@ public static class CalendarService
 
     public static async Task DeleteEventAsync(long id, CancellationToken cancellationToken = default)
     {
-        var calendarEvent = CalendarStore.LoadEvent(id) ?? throw new BusinessException("Diesen Termin gibt es nicht mehr.");
+        var calendarEvent = CalendarStore.LoadEvent(id) ?? throw new BusinessException(T("Diesen Termin gibt es nicht mehr.", "This event no longer exists."));
         EnsureWritable(calendarEvent.CalendarId);
         try
         {
@@ -173,7 +173,7 @@ public static class CalendarService
     /// <summary>Shows or hides one calendar (an everyday switch: no configuration lock).</summary>
     public static void SetCalendarVisible(long calendarId, bool isVisible)
     {
-        var calendar = Calendars().FirstOrDefault(item => item.Id == calendarId) ?? throw new BusinessException("Diesen Kalender gibt es nicht mehr.");
+        var calendar = Calendars().FirstOrDefault(item => item.Id == calendarId) ?? throw new BusinessException(T("Diesen Kalender gibt es nicht mehr.", "This calendar no longer exists."));
         CalendarStore.UpdateCalendar(calendar with { IsVisible = isVisible });
         RaiseChanged();
     }
@@ -181,7 +181,7 @@ public static class CalendarService
     /// <summary>Shows or hides every calendar of an account (the chips above the calendar).</summary>
     public static void SetAccountVisible(long accountId, bool isVisible)
     {
-        var account = Accounts().FirstOrDefault(item => item.Id == accountId) ?? throw new BusinessException("Dieses Konto gibt es nicht mehr.");
+        var account = Accounts().FirstOrDefault(item => item.Id == accountId) ?? throw new BusinessException(T("Dieses Konto gibt es nicht mehr.", "This account no longer exists."));
         CalendarStore.UpdateAccount(account with { IsVisible = isVisible });
         RaiseChanged();
     }
@@ -190,13 +190,13 @@ public static class CalendarService
     public static CalendarInfo UpdateCalendar(long calendarId, string name, string color, bool remindersEnabled)
     {
         AccessPolicy.EnsureConfigurationEditable();
-        var calendar = Calendars().FirstOrDefault(item => item.Id == calendarId) ?? throw new BusinessException("Diesen Kalender gibt es nicht mehr.");
+        var calendar = Calendars().FirstOrDefault(item => item.Id == calendarId) ?? throw new BusinessException(T("Diesen Kalender gibt es nicht mehr.", "This calendar no longer exists."));
         var account = Accounts().First(item => item.Id == calendar.AccountId);
-        var normalizedColor = CalendarColors.Normalize(color) ?? throw new BusinessException("Diese Farbe gibt es nicht.", nameof(CalendarInfo.Color));
+        var normalizedColor = CalendarColors.Normalize(color) ?? throw new BusinessException(T("Diese Farbe gibt es nicht.", "This color does not exist."), nameof(CalendarInfo.Color));
         var newName = name.Trim();
         if (account.Kind == AccountKind.Local && newName.Length == 0)
         {
-            throw new BusinessException("Bitte gib dem Kalender einen Namen.", nameof(CalendarInfo.Name));
+            throw new BusinessException(T("Bitte gib dem Kalender einen Namen.", "Please give the calendar a name."), nameof(CalendarInfo.Name));
         }
 
         var updated = calendar with
@@ -245,32 +245,32 @@ public static class CalendarService
     {
         if (calendarEvent.Title.Length == 0)
         {
-            throw new BusinessException("Bitte gib einen Titel ein.", nameof(CalendarEvent.Title));
+            throw new BusinessException(T("Bitte gib einen Titel ein.", "Please enter a title."), nameof(CalendarEvent.Title));
         }
 
         if (calendarEvent.Title.Length > 255)
         {
-            throw new BusinessException("Der Titel ist zu lang (höchstens 255 Zeichen).", nameof(CalendarEvent.Title));
+            throw new BusinessException(T("Der Titel ist zu lang (höchstens 255 Zeichen).", "The title is too long (255 characters at most)."), nameof(CalendarEvent.Title));
         }
 
         if (calendarEvent.IsAllDay ? calendarEvent.End <= calendarEvent.Start : calendarEvent.End < calendarEvent.Start)
         {
-            throw new BusinessException(calendarEvent.IsAllDay ? "Der letzte Tag liegt vor dem ersten." : "Das Ende liegt vor dem Beginn.", nameof(CalendarEvent.End));
+            throw new BusinessException(calendarEvent.IsAllDay ? T("Der letzte Tag liegt vor dem ersten.", "The last day is before the first.") : T("Das Ende liegt vor dem Beginn.", "The end is before the start."), nameof(CalendarEvent.End));
         }
 
         if (calendarEvent.End - calendarEvent.Start > TimeSpan.FromDays(366))
         {
-            throw new BusinessException("Ein Termin dauert höchstens ein Jahr.", nameof(CalendarEvent.End));
+            throw new BusinessException(T("Ein Termin dauert höchstens ein Jahr.", "An event lasts one year at most."), nameof(CalendarEvent.End));
         }
 
         if (calendarEvent.ReminderMinutes is < 0 or > 40320)
         {
-            throw new BusinessException("Die Erinnerung muss zwischen 0 Minuten und 4 Wochen vorher liegen.", nameof(CalendarEvent.ReminderMinutes));
+            throw new BusinessException(T("Die Erinnerung muss zwischen 0 Minuten und 4 Wochen vorher liegen.", "The reminder must be between 0 minutes and 4 weeks before."), nameof(CalendarEvent.ReminderMinutes));
         }
 
         if (calendarEvent.MeetingUrl.Length > 0 && !(Uri.TryCreate(calendarEvent.MeetingUrl, UriKind.Absolute, out var uri) && uri.Scheme is "https" or "http"))
         {
-            throw new BusinessException("Der Besprechungslink muss eine Webadresse sein (https://…).", nameof(CalendarEvent.MeetingUrl));
+            throw new BusinessException(T("Der Besprechungslink muss eine Webadresse sein (https://…).", "The meeting link must be a web address (https://…)."), nameof(CalendarEvent.MeetingUrl));
         }
     }
 
@@ -278,17 +278,17 @@ public static class CalendarService
     private static (CalendarInfo Calendar, CalendarAccount Account) WritableCalendar(long calendarId)
     {
         var calendar = Calendars().FirstOrDefault(item => item.Id == calendarId) ??
-                       throw new BusinessException("Bitte wähle einen Kalender.", nameof(CalendarEvent.CalendarId));
+                       throw new BusinessException(T("Bitte wähle einen Kalender.", "Please choose a calendar."), nameof(CalendarEvent.CalendarId));
         var account = Accounts().FirstOrDefault(item => item.Id == calendar.AccountId) ??
-                      throw new BusinessException("Bitte wähle einen Kalender.", nameof(CalendarEvent.CalendarId));
+                      throw new BusinessException(T("Bitte wähle einen Kalender.", "Please choose a calendar."), nameof(CalendarEvent.CalendarId));
         if (calendar.IsReadOnly || !account.IsWritable)
         {
-            throw new BusinessException($"„{calendar.Name}“ kann nur gelesen werden.", nameof(CalendarEvent.CalendarId));
+            throw new BusinessException(F("„{0}“ kann nur gelesen werden.", "“{0}” is read only.", calendar.Name), nameof(CalendarEvent.CalendarId));
         }
 
         if (account.State == AccountState.SignedOut)
         {
-            throw new BusinessException($"Das Konto „{account.Name}“ ist abgemeldet – bitte unter „Konten“ neu anmelden.", nameof(CalendarEvent.CalendarId));
+            throw new BusinessException(F("Das Konto „{0}“ ist abgemeldet – bitte unter „Konten“ neu anmelden.", "The account “{0}” is signed out – please sign in again under “Accounts”.", account.Name), nameof(CalendarEvent.CalendarId));
         }
 
         if (account.IsOnline)

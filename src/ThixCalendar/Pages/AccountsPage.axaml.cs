@@ -19,8 +19,8 @@ namespace ThixCalendar.Pages;
 /// </summary>
 public partial class AccountsPage : UserControl, IRefreshable
 {
-    private static readonly string[] Kinds = ["Alle Arten", "Microsoft 365", "Google Kalender", "ICS-Abo", "Eigene Kalender"];
-    private static readonly string[] Sorts = ["Name", "Art", "Letzte Synchronisierung"];
+    private static string[] Kinds => [T("Alle Arten", "All kinds"), "Microsoft 365", T("Google Kalender", "Google Calendar"), T("ICS-Abo", "ICS subscription"), T("Eigene Kalender", "Own calendars")];
+    private static string[] Sorts => [T("Name", "Name"), T("Art", "Kind"), T("Letzte Synchronisierung", "Last sync")];
 
     public AccountsPage()
     {
@@ -91,7 +91,7 @@ public partial class AccountsPage : UserControl, IRefreshable
         AccountList.SelectedItem = rows.FirstOrDefault(row => (row.Tag as CalendarAccount)?.Id == keep) ?? rows.FirstOrDefault();
         EmptyCard.IsVisible = all.Count == 0;
         AccountList.IsVisible = all.Count > 0;
-        CountText.Text = all.Count == 1 ? "1 Konto" : $"{all.Count} Konten";
+        CountText.Text = all.Count == 1 ? T("1 Konto", "1 account") : F("{0} Konten", "{0} accounts", all.Count);
         RefreshActions();
     }
 
@@ -101,7 +101,7 @@ public partial class AccountsPage : UserControl, IRefreshable
         var subtitle = account.Kind switch
         {
             AccountKind.Ics => account.Url,
-            AccountKind.Local => "Nur auf diesem Computer",
+            AccountKind.Local => T("Nur auf diesem Computer", "Only on this computer"),
             _ => account.UserName,
         };
         var names = new StackPanel
@@ -115,10 +115,10 @@ public partial class AccountsPage : UserControl, IRefreshable
         };
         var (stateText, stateBrush, stateIcon) = account.State switch
         {
-            AccountState.SignedOut => ("Abgemeldet – neu anmelden", "Mat.Danger", "alert"),
-            AccountState.Error => ("Nicht erreichbar", "Mat.Warning", "alert"),
-            AccountState.New => ("Wird eingerichtet …", "Mat.Accent", "refresh"),
-            _ => (account.Kind == AccountKind.Local ? "Bereit" : account.LastSync is { } last ? $"Synchronisiert {Ui.FormatDateTime(last)}" : "Bereit", "Mat.Success", "check-circle"),
+            AccountState.SignedOut => (T("Abgemeldet – neu anmelden", "Signed out – sign in again"), "Mat.Danger", "alert"),
+            AccountState.Error => (T("Nicht erreichbar", "Not reachable"), "Mat.Warning", "alert"),
+            AccountState.New => (T("Wird eingerichtet …", "Setting up …"), "Mat.Accent", "refresh"),
+            _ => (account.Kind == AccountKind.Local ? T("Bereit", "Ready") : account.LastSync is { } last ? F("Synchronisiert {0}", "Synced {0}", Ui.FormatDateTime(last)) : T("Bereit", "Ready"), "Mat.Success", "check-circle"),
         };
         var state = new StackPanel
         {
@@ -139,7 +139,7 @@ public partial class AccountsPage : UserControl, IRefreshable
 
         var count = new TextBlock
         {
-            Text = calendarCount == 1 ? "1 Kalender" : $"{calendarCount} Kalender",
+            Text = calendarCount == 1 ? T("1 Kalender", "1 calendar") : F("{0} Kalender", "{0} calendars", calendarCount),
             FontSize = 13,
             Foreground = Ui.Brush("Mat.TextMuted"),
             VerticalAlignment = VerticalAlignment.Center,
@@ -190,7 +190,10 @@ public partial class AccountsPage : UserControl, IRefreshable
         var account = await SignInDialog.RunAsync(window, kind, null);
         if (account is not null)
         {
-            Message.Show($"„{account.Name}“ ist verbunden ({CalendarService.Calendars().Count(calendar => calendar.AccountId == account.Id)} Kalender).", InfoSeverity.Success);
+            var calendarCount = CalendarService.Calendars().Count(calendar => calendar.AccountId == account.Id);
+            Message.Show(calendarCount == 1
+                ? F("„{0}“ ist verbunden (1 Kalender).", "“{0}” is connected (1 calendar).", account.Name)
+                : F("„{0}“ ist verbunden ({1} Kalender).", "“{0}” is connected ({1} calendars).", account.Name, calendarCount), InfoSeverity.Success);
             Refresh();
         }
     }
@@ -209,7 +212,7 @@ public partial class AccountsPage : UserControl, IRefreshable
     {
         if (Selected is { IsOnline: true } account && Window is { } window && await SignInDialog.RunAsync(window, account.Kind, account.Id) is { } done)
         {
-            Message.Show($"„{done.Name}“ ist wieder angemeldet.", InfoSeverity.Success);
+            Message.Show(F("„{0}“ ist wieder angemeldet.", "“{0}” is signed in again.", done.Name), InfoSeverity.Success);
             Refresh();
         }
     }
@@ -226,7 +229,7 @@ public partial class AccountsPage : UserControl, IRefreshable
         {
             await SyncService.SyncAccountAsync(account.Id);
             var after = AccountService.Get(account.Id);
-            Message.Show(after?.State == AccountState.Ok ? $"„{account.Name}“ ist synchronisiert." : after?.LastError ?? "", after?.State == AccountState.Ok ? InfoSeverity.Success : InfoSeverity.Warning);
+            Message.Show(after?.State == AccountState.Ok ? F("„{0}“ ist synchronisiert.", "“{0}” is synced.", account.Name) : after?.LastError ?? "", after?.State == AccountState.Ok ? InfoSeverity.Success : InfoSeverity.Warning);
         }
         finally
         {
@@ -243,9 +246,9 @@ public partial class AccountsPage : UserControl, IRefreshable
         }
 
         var text = account.Kind == AccountKind.Local
-            ? $"„{account.Name}“ und alle seine Termine werden gelöscht. Das lässt sich nicht rückgängig machen."
-            : $"„{account.Name}“ wird von diesem Computer entfernt (Kalender, Termine, Anmeldung). Bei {account.KindName} selbst bleibt alles, wie es ist.";
-        if (!await ConfirmDialog.AskAsync(window, "Konto entfernen?", text, "Entfernen", isDestructive: true))
+            ? F("„{0}“ und alle seine Termine werden gelöscht. Das lässt sich nicht rückgängig machen.", "“{0}” and all its events will be deleted. This cannot be undone.", account.Name)
+            : F("„{0}“ wird von diesem Computer entfernt (Kalender, Termine, Anmeldung). Bei {1} selbst bleibt alles, wie es ist.", "“{0}” will be removed from this computer (calendars, events, sign-in). At {1} itself everything stays as it is.", account.Name, account.KindName);
+        if (!await ConfirmDialog.AskAsync(window, T("Konto entfernen?", "Remove account?"), text, T("Entfernen", "Remove"), isDestructive: true))
         {
             return;
         }
@@ -253,7 +256,7 @@ public partial class AccountsPage : UserControl, IRefreshable
         try
         {
             AccountService.Remove(account.Id);
-            Message.Show($"„{account.Name}“ wurde entfernt.", InfoSeverity.Success);
+            Message.Show(F("„{0}“ wurde entfernt.", "“{0}” was removed.", account.Name), InfoSeverity.Success);
         }
         catch (BusinessException exception)
         {

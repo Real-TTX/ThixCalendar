@@ -8,7 +8,8 @@ A calendar for **Windows and macOS** (desktop app, tray / menu bar) that brings 
 **Google Calendar**, subscribed **ICS** addresses and calendars **on this computer** together – private and business in
 one window. **The focus is the reminders** (owner's requirement: "Aktuell bekomme ich oft Termine nicht mit"): they stay
 until answered, come again at the start (large, centred), play a sound (repeated), catch up after sleep, and join online
-meetings with one click. UI language German; code, comments and identifiers English. The mockup of the main window is
+meetings with one click. UI in **German and English** (MatDesign docs/LANGUAGES.md): the system decides, the setting Sprache/Language
+(Einstellungen › Allgemein) overrides it at the next start; code, comments and identifiers English. The mockup of the main window is
 `docs/mockups/hauptfenster.png`; the sister project ThixClip (`../ThixClip`) is the reference for structure and look.
 **MatCloud** (the cloud of all Thix apps, `../MatCloud`, app id `calendar`, the general sync) keeps the accounts, the own
 calendars with their events, the reminder settings and the answers to reminders the same on every computer, and – per account,
@@ -18,7 +19,7 @@ the user's choice (**sync mode** "Auf den Computern" | "Über MatCloud", default
 no sign-in, get the events from MatCloud and change them through it; **MatLauncher**
 (`../ThixLauncher`, its catalog `AppCatalog`) installs ThixCalendar and hands over its MatCloud sign-in.
 
-Stack: **.NET 10**, C#. **Avalonia 11.3** with **MatDesktop 0.5.1** (the desktop toolkit of MatDesign: Fluent in the colours of
+Stack: **.NET 10**, C#. **Avalonia 11.3** with **MatDesktop 0.6.1** (the desktop toolkit of MatDesign: Fluent in the colours of
 the tokens, title bar, menu, tray, setup window), SQLite (Microsoft.Data.Sqlite), Ical.Net (ICS + recurrences), SkiaSharp
 (tray badge). The desktop app follows MatDesign's rules DESK, TRAY and SETUP (MatDesign docs/DESKTOP.md).
 
@@ -51,10 +52,23 @@ the tokens, title bar, menu, tray, setup window), SQLite (Microsoft.Data.Sqlite)
   against fake providers (`FakeHttp` replaces the network via `ProviderHttp.HandlerForTests`, `AccountService.SignInForTests`
   replaces the browser), the real OAuth loopback, event layout, time input, and the **UI rendered headless** (`UiTests`;
   with `THIXCALENDAR_SCREENSHOTS=<folder>` screenshots of every page and the reminder window in light and dark – look at
-  them). `InstallTests`: install / update / uninstall with the install options, the window after an update, and the command line (program, registry
+  them; `LanguageTests` adds the English ones). `InstallTests`: install / update / uninstall with the install options, the window after an update, and the command line (program, registry
   and autostart redirected). `CloudTests`: sign-in (browser, password, MatLauncher's hand-over) and two computers (two data
   folders) meeting in `FakeCloud` (MatCloud's general sync in memory). `CopyTests` hold the copies of MatDesktop and of the MatCloud contract.
   Tests never touch real data, Keychain, registry values or LaunchAgents (`TestData`), and never play a sound.
+- **Texts: German and English.** Every text a person reads is a pair, German first: `T("Speichern", "Save")` / `F("{0} Termine", "{0} events", n)` in
+  `src/ThixCalendar` (global static using of `MatDesktop.MatLanguage`; `MatLanguage.T` in a generic class with a type parameter `T`), the same in
+  `src/ThixCalendar.Core` (`CoreLanguage`) and in the domain package (`ThixCalendar.Domain.Languages`, internal `T`/`F`: German unless the program sets
+  `Languages.Current` – MatCloud's module does not, so it keeps its German messages), `{mat:T Speichern, Save}` in AXAML. `App.ApplyLanguage` (in
+  `App.Initialize`, from `AppSettings.Language`, which stays on this computer and never travels; `App.LanguageForTests` first) sets the cultures of the process and
+  `Languages.Current`; `Program.Main` starts with `MatRestart.WaitForPrevious`. **Dates follow the culture** through `Ui`: `Ui.Time`, `Weekday`, `DayHeader`,
+  `DayMonth`, `DayMonthYear`, `MonthYear`, `LongDate`, `DateRange`, `HourLabel` ("7 AM" with a 12-hour clock), `WeekLabel` ("KW 51" / "Week 51"); `Ui.Week` is
+  ISO 8601 where the week starts on Monday with four days (Germany) and the culture's rule elsewhere, `Ui.StartOfWeek` / `FirstDayOfWeek` start the week and the month
+  grid on the culture's day (Sunday in the US), `StartOfWorkWeek` is always a Monday; German output stays exactly as it was. The time field reads and writes 24-hour
+  times in both languages. Data stays as it is: event titles, locations, notes, calendar and account names, ICS content, the sample data, the MatCloud items, logs and
+  problem reports. Never change the German text of a pair without the tests (they read German: `GermanTexts` pins texts and de-DE formats;
+  `THIXCALENDAR_TEST_SYSTEM_CULTURE=en-US` plays an English CI runner – run the tests once with it before a push); `LanguageTests` opens every view, tab, editor
+  and the reminder window in English and fails for a German word (with `THIXCALENDAR_SCREENSHOTS` it keeps the English pictures `en-*.png`); the self test runs in German.
 - Run with sample data: `THIXCALENDAR_DATA_DIR=<folder> THIXCALENDAR_SAMPLE_DATA=1 dotnet run --project src/ThixCalendar`
   (own instance, never meets the installed one; `SampleData` only fills an empty database in an override folder).
 - The Windows publish (win-x64) is a **trimmed** single file (`TrimMode=partial`, Ical.Net rooted whole; about 40 MB).

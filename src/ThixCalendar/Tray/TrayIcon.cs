@@ -96,16 +96,16 @@ internal sealed class TrayIcon : IDisposable
         string tip;
         if (waiting > 0)
         {
-            tip = waiting == 1 ? "ThixCalendar – 1 offene Erinnerung" : $"ThixCalendar – {waiting} offene Erinnerungen";
+            tip = waiting == 1 ? T("ThixCalendar – 1 offene Erinnerung", "ThixCalendar – 1 open reminder") : F("ThixCalendar – {0} offene Erinnerungen", "ThixCalendar – {0} open reminders", waiting);
         }
         else if (paused is { } end)
         {
-            tip = $"ThixCalendar – Erinnerungen pausiert bis {end.ToLocalTime():HH:mm}";
+            tip = F("ThixCalendar – Erinnerungen pausiert bis {0}", "ThixCalendar – reminders paused until {0}", Ui.Time(end));
         }
         else
         {
             var next = ReminderService.Upcoming(now, 1).FirstOrDefault(item => !item.Event.IsAllDay);
-            tip = next is null ? "ThixCalendar – keine Termine in Sicht" : $"ThixCalendar – {next.Event.StartLocal:HH:mm} {Shorten(next.Event.Title, 40)} ({Ui.Relative(next.Event, now)})";
+            tip = next is null ? T("ThixCalendar – keine Termine in Sicht", "ThixCalendar – no upcoming events") : $"ThixCalendar – {Ui.Time(next.Event.StartLocal)} {Shorten(next.Event.Title, 40)} ({Ui.Relative(next.Event, now)})";
         }
 
         _trayIcon.ToolTipText = tip;
@@ -115,53 +115,53 @@ internal sealed class TrayIcon : IDisposable
     {
         _menu.Items.Clear();
         var now = DateTimeOffset.Now;
-        _menu.Items.Add(Item("ThixCalendar öffnen", () => _app.ShowMainWindow()));
+        _menu.Items.Add(Item(T("ThixCalendar öffnen", "Open ThixCalendar"), () => _app.ShowMainWindow()));
         var waiting = ReminderCoordinator.Waiting.Count;
         if (waiting > 0)
         {
-            _menu.Items.Add(Item(waiting == 1 ? "1 offene Erinnerung anzeigen" : $"{waiting} offene Erinnerungen anzeigen", _app.ShowReminders));
+            _menu.Items.Add(Item(waiting == 1 ? T("1 offene Erinnerung anzeigen", "Show 1 open reminder") : F("{0} offene Erinnerungen anzeigen", "Show {0} open reminders", waiting), _app.ShowReminders));
         }
 
         _menu.Items.Add(new NativeMenuItemSeparator());
         var upcoming = ReminderService.Upcoming(now, UpcomingCount);
-        _menu.Items.Add(new NativeMenuItem("Als Nächstes") { IsEnabled = false });
+        _menu.Items.Add(new NativeMenuItem(T("Als Nächstes", "Next")) { IsEnabled = false });
         if (upcoming.Count == 0)
         {
-            _menu.Items.Add(new NativeMenuItem("Keine Termine in den nächsten 7 Tagen") { IsEnabled = false });
+            _menu.Items.Add(new NativeMenuItem(T("Keine Termine in den nächsten 7 Tagen", "No events in the next 7 days")) { IsEnabled = false });
         }
 
         foreach (var item in upcoming)
         {
             var calendarEvent = item.Event;
-            var day = calendarEvent.StartLocal.Date == DateTime.Today ? "" : calendarEvent.StartLocal.ToString("ddd ", Ui.German);
-            var time = calendarEvent.IsAllDay ? "ganztägig" : calendarEvent.StartLocal.ToString("HH:mm");
+            var day = calendarEvent.StartLocal.Date == DateTime.Today ? "" : Ui.Weekday(calendarEvent.StartLocal) + " ";
+            var time = calendarEvent.IsAllDay ? T("ganztägig", "all day") : Ui.Time(calendarEvent.StartLocal);
             var id = calendarEvent.Id;
             _menu.Items.Add(Item($"{day}{time}\t{Shorten(calendarEvent.Title, 44)}", () => _app.ShowMainWindow(window => window.OpenEvent(id))));
             if (calendarEvent.MeetingUrl.Length > 0 && !calendarEvent.IsAllDay && calendarEvent.Start - now < TimeSpan.FromMinutes(30) && calendarEvent.End > now)
             {
                 var url = calendarEvent.MeetingUrl;
-                _menu.Items.Add(Item($"      ↳ {ThixCalendar.Domain.Providers.MeetingLinks.ServiceName(url)} beitreten", () => Ui.OpenExternal(url)));
+                _menu.Items.Add(Item(F("      ↳ {0} beitreten", "      ↳ Join {0}", ThixCalendar.Domain.Providers.MeetingLinks.ServiceName(url)), () => Ui.OpenExternal(url)));
             }
         }
 
         _menu.Items.Add(new NativeMenuItemSeparator());
-        _menu.Items.Add(Item("Neuer Termin …", () => _app.ShowMainWindow(window => window.NewEvent())));
+        _menu.Items.Add(Item(T("Neuer Termin …", "New event …"), () => _app.ShowMainWindow(window => window.NewEvent())));
         _menu.Items.Add(ReminderService.IsPaused(now)
-            ? Item($"Erinnerungen fortsetzen (pausiert bis {SettingsService.Get().RemindersPausedUntil!.Value.ToLocalTime():HH:mm})", () => _ = _app.ToggleReminderPauseAsync())
-            : Item("Erinnerungen pausieren …", () => _ = _app.ToggleReminderPauseAsync()));
+            ? Item(F("Erinnerungen fortsetzen (pausiert bis {0})", "Resume reminders (paused until {0})", Ui.Time(SettingsService.Get().RemindersPausedUntil!.Value)), () => _ = _app.ToggleReminderPauseAsync())
+            : Item(T("Erinnerungen pausieren …", "Pause reminders …"), () => _ = _app.ToggleReminderPauseAsync()));
         if (CalendarService.Accounts().Any(account => account.Kind != AccountKind.Local))
         {
-            _menu.Items.Add(Item("Jetzt synchronisieren", SyncService.Kick));
+            _menu.Items.Add(Item(T("Jetzt synchronisieren", "Sync now"), SyncService.Kick));
         }
 
-        _menu.Items.Add(Item("Einstellungen …", () => _app.ShowMainWindow(window => window.ShowSettings())));
+        _menu.Items.Add(Item(T("Einstellungen …", "Settings …"), () => _app.ShowMainWindow(window => window.ShowSettings())));
         if (_updateAvailable)
         {
-            _menu.Items.Add(Item("Update installieren …", () => _app.ShowMainWindow(window => window.ShowSettings(Pages.SettingsPage.UpdatesTab))));
+            _menu.Items.Add(Item(T("Update installieren …", "Install update …"), () => _app.ShowMainWindow(window => window.ShowSettings(Pages.SettingsPage.UpdatesTab))));
         }
 
         _menu.Items.Add(new NativeMenuItemSeparator());
-        _menu.Items.Add(Item("Beenden", () => _app.ExitApplication()));
+        _menu.Items.Add(Item(T("Beenden", "Quit"), () => _app.ExitApplication()));
     }
 
     private static string Shorten(string text, int length) => text.Length <= length ? text : text[..(length - 1)] + "…";

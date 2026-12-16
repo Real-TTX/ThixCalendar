@@ -30,7 +30,7 @@ public sealed class IcsProvider(string url) : ICalendarProvider
         var calendar = Parse(text);
         var name = calendar.Properties.FirstOrDefault(property => property.Name == "X-WR-CALNAME")?.Value?.ToString();
         var color = calendar.Properties.FirstOrDefault(property => property.Name == "X-APPLE-CALENDAR-COLOR")?.Value?.ToString();
-        return [new RemoteCalendar("", string.IsNullOrWhiteSpace(name) ? "Abonnierter Kalender" : name.Trim(), CalendarColors.Normalize(color), true, true, null)];
+        return [new RemoteCalendar("", string.IsNullOrWhiteSpace(name) ? T("Abonnierter Kalender", "Subscribed calendar") : name.Trim(), CalendarColors.Normalize(color), true, true, null)];
     }
 
     public async Task<IReadOnlyList<CalendarEvent>> ListEventsAsync(CalendarInfo calendar, DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken)
@@ -40,23 +40,23 @@ public sealed class IcsProvider(string url) : ICalendarProvider
     }
 
     public Task<CalendarEvent> CreateEventAsync(CalendarInfo calendar, CalendarEvent calendarEvent, CancellationToken cancellationToken) =>
-        throw new ProviderException("Ein abonnierter Kalender (ICS) kann nur gelesen werden.");
+        throw new ProviderException(T("Ein abonnierter Kalender (ICS) kann nur gelesen werden.", "A subscribed calendar (ICS) is read only."));
 
     public Task<CalendarEvent> UpdateEventAsync(CalendarInfo calendar, CalendarEvent previous, CalendarEvent calendarEvent, CancellationToken cancellationToken) =>
-        throw new ProviderException("Ein abonnierter Kalender (ICS) kann nur gelesen werden.");
+        throw new ProviderException(T("Ein abonnierter Kalender (ICS) kann nur gelesen werden.", "A subscribed calendar (ICS) is read only."));
 
     public Task DeleteEventAsync(CalendarInfo calendar, CalendarEvent calendarEvent, CancellationToken cancellationToken) =>
-        throw new ProviderException("Ein abonnierter Kalender (ICS) kann nur gelesen werden.");
+        throw new ProviderException(T("Ein abonnierter Kalender (ICS) kann nur gelesen werden.", "A subscribed calendar (ICS) is read only."));
 
     public static IcalCalendar Parse(string text)
     {
         try
         {
-            return IcalCalendar.Load(text) ?? throw new ProviderException("Die Adresse liefert keinen Kalender (iCalendar).");
+            return IcalCalendar.Load(text) ?? throw new ProviderException(T("Die Adresse liefert keinen Kalender (iCalendar).", "The address does not return a calendar (iCalendar)."));
         }
         catch (Exception exception) when (exception is not ProviderException and not OutOfMemoryException)
         {
-            throw new ProviderException("Die Adresse liefert keinen lesbaren Kalender (iCalendar).", inner: exception);
+            throw new ProviderException(T("Die Adresse liefert keinen lesbaren Kalender (iCalendar).", "The address does not return a readable calendar (iCalendar)."), inner: exception);
         }
     }
 

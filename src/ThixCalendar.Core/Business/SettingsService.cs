@@ -40,7 +40,7 @@ public static class SettingsService
     {
         if (until is { } end && end <= DateTimeOffset.Now)
         {
-            throw new BusinessException("Das Ende der Pause liegt in der Vergangenheit.");
+            throw new BusinessException(T("Das Ende der Pause liegt in der Vergangenheit.", "The end of the pause is in the past."));
         }
 
         return Save(settings => settings with { RemindersPausedUntil = until });
@@ -116,47 +116,47 @@ public static class SettingsService
     {
         if (settings.DefaultReminderMinutes is < 0 or > 7 * 24 * 60)
         {
-            throw new BusinessException("Die Vorlaufzeit muss zwischen 0 Minuten und 7 Tagen liegen.", nameof(AppSettings.DefaultReminderMinutes));
+            throw new BusinessException(T("Die Vorlaufzeit muss zwischen 0 Minuten und 7 Tagen liegen.", "The lead time must be between 0 minutes and 7 days."), nameof(AppSettings.DefaultReminderMinutes));
         }
 
         if (settings.RepeatSoundMinutes is < 0 or > 60)
         {
-            throw new BusinessException("Der Ton kann höchstens stündlich wiederholt werden.", nameof(AppSettings.RepeatSoundMinutes));
+            throw new BusinessException(T("Der Ton kann höchstens stündlich wiederholt werden.", "The sound can be repeated at most every hour."), nameof(AppSettings.RepeatSoundMinutes));
         }
 
         if (settings.AllDayReminderMinuteOfDay is < 0 or >= 24 * 60)
         {
-            throw new BusinessException("Diese Uhrzeit gibt es nicht.", nameof(AppSettings.AllDayReminderMinuteOfDay));
+            throw new BusinessException(T("Diese Uhrzeit gibt es nicht.", "This time does not exist."), nameof(AppSettings.AllDayReminderMinuteOfDay));
         }
 
         if (settings.SyncIntervalMinutes is < 1 or > 24 * 60)
         {
-            throw new BusinessException("Der Abgleich läuft zwischen jede Minute und einmal am Tag.", nameof(AppSettings.SyncIntervalMinutes));
+            throw new BusinessException(T("Der Abgleich läuft zwischen jede Minute und einmal am Tag.", "Sync runs between every minute and once a day."), nameof(AppSettings.SyncIntervalMinutes));
         }
 
         if (settings.MissedReminderMinutes is < 0 or > 24 * 60)
         {
-            throw new BusinessException("Verpasste Erinnerungen können bis zu einem Tag nachgeholt werden.", nameof(AppSettings.MissedReminderMinutes));
+            throw new BusinessException(T("Verpasste Erinnerungen können bis zu einem Tag nachgeholt werden.", "Missed reminders can be caught up for up to one day."), nameof(AppSettings.MissedReminderMinutes));
         }
 
         if (settings.DayStartHour is < 0 or > 20)
         {
-            throw new BusinessException("Der Tag beginnt zwischen 0 und 20 Uhr.", nameof(AppSettings.DayStartHour));
+            throw new BusinessException(T("Der Tag beginnt zwischen 0 und 20 Uhr.", "The day starts between midnight and 8 PM."), nameof(AppSettings.DayStartHour));
         }
 
         if (settings.MicrosoftClientId.Length > 0 && !Guid.TryParse(settings.MicrosoftClientId, out _))
         {
-            throw new BusinessException("Eine Microsoft-Client-ID ist eine GUID (xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx).", nameof(AppSettings.MicrosoftClientId));
+            throw new BusinessException(T("Eine Microsoft-Client-ID ist eine GUID (xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx).", "A Microsoft client ID is a GUID (xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx)."), nameof(AppSettings.MicrosoftClientId));
         }
 
         if (settings.GoogleClientId.Length > 0 && !settings.GoogleClientId.EndsWith(".apps.googleusercontent.com", StringComparison.Ordinal))
         {
-            throw new BusinessException("Eine Google-Client-ID endet auf „.apps.googleusercontent.com“.", nameof(AppSettings.GoogleClientId));
+            throw new BusinessException(T("Eine Google-Client-ID endet auf „.apps.googleusercontent.com“.", "A Google client ID ends with “.apps.googleusercontent.com”."), nameof(AppSettings.GoogleClientId));
         }
 
         if (settings.GoogleClientId.Length > 0 && settings.GoogleClientSecret.Length == 0)
         {
-            throw new BusinessException("Zur eigenen Google-Client-ID gehört ihr Client-Secret.", nameof(AppSettings.GoogleClientSecret));
+            throw new BusinessException(T("Zur eigenen Google-Client-ID gehört ihr Client-Secret.", "Your own Google client ID needs its client secret."), nameof(AppSettings.GoogleClientSecret));
         }
     }
 }

@@ -27,6 +27,12 @@ public partial class EventEditorPage : UserControl, IRefreshable
     public EventEditorPage(CalendarEvent calendarEvent)
     {
         InitializeComponent();
+        if (!IsGerman)
+        {
+            // the German pattern of the AXAML ("ddd, dd.MM.yyyy"); English: the weekday and the culture's short date ("Mon, 12/14/2026")
+            StartDate.CustomDateFormatString = EndDate.CustomDateFormatString = "ddd, " + Ui.Culture.DateTimeFormat.ShortDatePattern;
+        }
+
         _original = calendarEvent;
         var isNew = calendarEvent.Id == 0;
 
@@ -52,11 +58,11 @@ public partial class EventEditorPage : UserControl, IRefreshable
         ReminderChoice.ItemsSource = _reminderValues.Select(value => value is { } minutes ? Ui.ReminderText(minutes) : DefaultReminderLabel()).ToList();
         ReminderChoice.SelectedIndex = Math.Max(0, _reminderValues.IndexOf(calendarEvent.ReminderMinutes));
         ReminderExplanation.Text =
-            $"Zur gewählten Zeit erscheint eine Erinnerung, die bleibt, bis du sie schließt oder auf später verschiebst" +
-            (settings.RemindAtStart ? ", und zum Beginn noch einmal" : "") +
-            (settings.StartAlertCentered ? " – dann groß in der Bildschirmmitte" : "") +
-            (settings.PlaySound ? $". Dazu ein Ton{(settings.RepeatSoundMinutes > 0 ? $", alle {settings.RepeatSoundMinutes} Min. wiederholt, solange niemand reagiert" : "")}." : ".") +
-            " Ändern unter Einstellungen › Erinnerungen.";
+            T("Zur gewählten Zeit erscheint eine Erinnerung, die bleibt, bis du sie schließt oder auf später verschiebst", "At the chosen time a reminder appears and stays until you close it or snooze it") +
+            (settings.RemindAtStart ? T(", und zum Beginn noch einmal", ", and once more at the start") : "") +
+            (settings.StartAlertCentered ? T(" – dann groß in der Bildschirmmitte", " – then large in the middle of the screen") : "") +
+            (settings.PlaySound ? T(". Dazu ein Ton", ". With a sound") + (settings.RepeatSoundMinutes > 0 ? F(", alle {0} Min. wiederholt, solange niemand reagiert", ", repeated every {0} min until someone reacts", settings.RepeatSoundMinutes) : "") + "." : ".") +
+            T(" Ändern unter Einstellungen › Erinnerungen.", " Change this under Settings › Reminders.");
 
         TitleBox.Text = calendarEvent.Title;
         AllDaySwitch.IsChecked = calendarEvent.IsAllDay;
@@ -85,7 +91,7 @@ public partial class EventEditorPage : UserControl, IRefreshable
         var readOnly = item?.IsReadOnly == true;
         if (readOnly)
         {
-            ReadOnlyNote.Show($"„{item!.Calendar.Name}“ ({item.Account.KindName}) kann nur gelesen werden – ThixCalendar zeigt den Termin und erinnert daran.", InfoSeverity.Info);
+            ReadOnlyNote.Show(F("„{0}“ ({1}) kann nur gelesen werden – ThixCalendar zeigt den Termin und erinnert daran.", "“{0}” ({1}) is read only – ThixCalendar shows the event and reminds you of it.", item!.Calendar.Name, item.Account.KindName), InfoSeverity.Info);
             foreach (var control in new Control[] { TitleBox, CalendarChoice, AllDaySwitch, StartDate, StartTime, EndDate, EndTime, LocationBox, MeetingBox, DescriptionBox, ReminderChoice })
             {
                 control.IsEnabled = false;
@@ -100,20 +106,20 @@ public partial class EventEditorPage : UserControl, IRefreshable
             var details = new List<string>();
             if (item.Event.Organizer.Length > 0)
             {
-                details.Add($"Organisiert von {item.Event.Organizer}");
+                details.Add(F("Organisiert von {0}", "Organized by {0}", item.Event.Organizer));
             }
 
             details.Add(item.Event.Response switch
             {
-                ResponseStatus.Accepted => "Zugesagt",
-                ResponseStatus.Tentative => "Mit Vorbehalt zugesagt",
-                ResponseStatus.Declined => "Abgelehnt – es kommt keine Erinnerung",
-                ResponseStatus.NotResponded => "Noch nicht beantwortet",
+                ResponseStatus.Accepted => T("Zugesagt", "Accepted"),
+                ResponseStatus.Tentative => T("Mit Vorbehalt zugesagt", "Tentatively accepted"),
+                ResponseStatus.Declined => T("Abgelehnt – es kommt keine Erinnerung", "Declined – no reminder will come"),
+                ResponseStatus.NotResponded => T("Noch nicht beantwortet", "Not answered yet"),
                 _ => "",
             });
             if (item.Event.IsRecurring)
             {
-                details.Add("Teil einer Serie – Änderungen gelten nur für diesen Termin");
+                details.Add(T("Teil einer Serie – Änderungen gelten nur für diesen Termin", "Part of a series – changes apply to this event only"));
             }
 
             DetailsText.Text = string.Join(" · ", details.Where(text => text.Length > 0));
@@ -135,16 +141,16 @@ public partial class EventEditorPage : UserControl, IRefreshable
     {
         var calendar = _calendars.ElementAtOrDefault(Math.Max(0, CalendarChoice.SelectedIndex)).Calendar;
         var minutes = calendar?.DefaultReminderMinutes ?? SettingsService.Get().DefaultReminderMinutes;
-        return $"Standard ({Ui.ReminderText(minutes)})";
+        return F("Standard ({0})", "Default ({0})", Ui.ReminderText(minutes));
     }
 
     private void RefreshHeader()
     {
         var calendar = _calendars.ElementAtOrDefault(Math.Max(0, CalendarChoice.SelectedIndex));
         ColorDot.Background = Ui.SolidBrush(calendar.Calendar?.Color ?? CalendarColors.Default);
-        PageTitle.Text = _original.Id == 0 ? "Neuer Termin" : _original.Title;
+        PageTitle.Text = _original.Id == 0 ? T("Neuer Termin", "New event") : _original.Title;
         PageSubtitle.Text = _original.Id == 0
-            ? calendar.Calendar is null ? "" : $"in {calendar.Calendar.Name} ({calendar.Account.KindName})"
+            ? calendar.Calendar is null ? "" : F("in {0} ({1})", "in {0} ({1})", calendar.Calendar.Name, calendar.Account.KindName)
             : $"{Ui.LongDate(_original.StartLocal)} · {Ui.TimeRange(_original)}";
     }
 
@@ -152,7 +158,7 @@ public partial class EventEditorPage : UserControl, IRefreshable
     {
         var url = (MeetingBox.Text ?? "").Trim();
         JoinButton.IsVisible = url.StartsWith("http", StringComparison.OrdinalIgnoreCase);
-        JoinLabel.Text = JoinButton.IsVisible ? $"{MeetingLinks.ServiceName(url)} beitreten" : "Beitreten";
+        JoinLabel.Text = JoinButton.IsVisible ? F("{0} beitreten", "Join {0}", MeetingLinks.ServiceName(url)) : T("Beitreten", "Join");
     }
 
     private void ApplyAllDay()
@@ -210,7 +216,7 @@ public partial class EventEditorPage : UserControl, IRefreshable
 
         _isBusy = true;
         SaveButton.IsEnabled = false;
-        Message.Show("Speichere …", InfoSeverity.Info);
+        Message.Show(T("Speichere …", "Saving …"), InfoSeverity.Info);
         try
         {
             await CalendarService.SaveEventAsync(Collect());
@@ -245,9 +251,9 @@ public partial class EventEditorPage : UserControl, IRefreshable
 
         var item = CalendarService.GetEvent(_original.Id);
         var text = item?.Account.IsOnline == true
-            ? $"„{_original.Title}“ wird auch in {item.Account.KindName} gelöscht{(item.Event.IsRecurring ? " (nur dieser Termin der Serie)" : "")}."
-            : $"„{_original.Title}“ wird gelöscht.";
-        if (!await ConfirmDialog.AskAsync(window, "Termin löschen?", text, "Löschen", isDestructive: true))
+            ? F("„{0}“ wird auch in {1} gelöscht{2}.", "“{0}” will also be deleted in {1}{2}.", _original.Title, item.Account.KindName, item.Event.IsRecurring ? T(" (nur dieser Termin der Serie)", " (only this event of the series)") : "")
+            : F("„{0}“ wird gelöscht.", "“{0}” will be deleted.", _original.Title);
+        if (!await ConfirmDialog.AskAsync(window, T("Termin löschen?", "Delete event?"), text, T("Löschen", "Delete"), isDestructive: true))
         {
             return;
         }

@@ -22,8 +22,8 @@ public sealed class MiniMonth : UserControl
 
     public MiniMonth()
     {
-        var previous = Arrow("chevron-left", "Vorheriger Monat", -1);
-        var next = Arrow("chevron-right", "Nächster Monat", 1);
+        var previous = Arrow("chevron-left", T("Vorheriger Monat", "Previous month"), -1);
+        var next = Arrow("chevron-right", T("Nächster Monat", "Next month"), 1);
         var header = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Margin = new Thickness(0, 0, 0, 8) };
         Grid.SetColumn(_title, 1);
         Grid.SetColumn(next, 2);
@@ -70,7 +70,7 @@ public sealed class MiniMonth : UserControl
 
     private void Refresh()
     {
-        _title.Text = _month.ToString("MMMM yyyy", Ui.German);
+        _title.Text = Ui.MonthYear(_month);
         _days.Children.Clear();
         _days.RowDefinitions = new RowDefinitions("Auto,Auto,Auto,Auto,Auto,Auto,Auto");
         var first = Ui.StartOfWeek(_month);
@@ -78,7 +78,7 @@ public sealed class MiniMonth : UserControl
         {
             var name = new TextBlock
             {
-                Text = first.AddDays(column).ToString("ddd", Ui.German).TrimEnd('.'),
+                Text = Ui.Weekday(first.AddDays(column)).TrimEnd('.'),
                 FontSize = 12,
                 Foreground = Ui.Brush("Mat.TextMuted"),
                 HorizontalAlignment = HorizontalAlignment.Center,
@@ -115,8 +115,8 @@ public sealed class MiniMonth : UserControl
             {
                 Background = selected ? Ui.Brush("Mat.AccentSoftStrong") : Brushes.Transparent,
                 Margin = new Thickness(0, 2),
-                CornerRadius = new CornerRadius(day == _selectedFrom || day.DayOfWeek == DayOfWeek.Monday ? 14 : 0, day == _selectedTo || day.DayOfWeek == DayOfWeek.Sunday ? 14 : 0,
-                    day == _selectedTo || day.DayOfWeek == DayOfWeek.Sunday ? 14 : 0, day == _selectedFrom || day.DayOfWeek == DayOfWeek.Monday ? 14 : 0),
+                CornerRadius = new CornerRadius(day == _selectedFrom || day.DayOfWeek == Ui.FirstDayOfWeek ? 14 : 0, day == _selectedTo || day.DayOfWeek == Ui.LastDayOfWeek ? 14 : 0,
+                    day == _selectedTo || day.DayOfWeek == Ui.LastDayOfWeek ? 14 : 0, day == _selectedFrom || day.DayOfWeek == Ui.FirstDayOfWeek ? 14 : 0),
                 Child = number,
                 Cursor = new Cursor(StandardCursorType.Hand),
             };

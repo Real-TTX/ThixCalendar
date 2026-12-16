@@ -60,6 +60,6 @@ public static partial class MeetingLinks
         _ when url.Contains("meet.google.", StringComparison.OrdinalIgnoreCase) => "Google Meet",
         _ when url.Contains("zoom.us", StringComparison.OrdinalIgnoreCase) => "Zoom",
         _ when url.Contains("webex.com", StringComparison.OrdinalIgnoreCase) => "Webex",
-        _ => "Besprechung",
+        _ => T("Besprechung", "Meeting"),
     };
 }

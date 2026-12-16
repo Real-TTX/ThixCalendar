@@ -33,13 +33,13 @@ public partial class CalendarPage : UserControl, IRefreshable
         Month.DayChosen += (_, day) => GoTo(day, CalendarViewMode.Day);
         SyncService.StatusChanged += (_, _) => Ui.Post(RefreshSyncState);
         ((Avalonia.Controls.Primitives.PopupFlyoutBase)FilterButton.Flyout!).Opening += (_, _) => BuildFilter();
-        ToolTip.SetTip(PreviousButton, "Zurück (←)");
-        ToolTip.SetTip(NextButton, "Weiter (→)");
-        ToolTip.SetTip(TodayButton, "Heute (T)");
-        ToolTip.SetTip(DayMode, "Tag (D)");
-        ToolTip.SetTip(WorkWeekMode, "Arbeitswoche Mo–Fr (A)");
-        ToolTip.SetTip(WeekMode, "Woche (W)");
-        ToolTip.SetTip(MonthMode, "Monat (M)");
+        ToolTip.SetTip(PreviousButton, T("Zurück (←)", "Back (←)"));
+        ToolTip.SetTip(NextButton, T("Weiter (→)", "Next (→)"));
+        ToolTip.SetTip(TodayButton, T("Heute (T)", "Today (T)"));
+        ToolTip.SetTip(DayMode, T("Tag (D)", "Day (D)"));
+        ToolTip.SetTip(WorkWeekMode, T("Arbeitswoche Mo–Fr (A)", "Work week Mon–Fri (A)"));
+        ToolTip.SetTip(WeekMode, T("Woche (W)", "Week (W)"));
+        ToolTip.SetTip(MonthMode, T("Monat (M)", "Month (M)"));
         Refresh();
     }
 
@@ -55,7 +55,7 @@ public partial class CalendarPage : UserControl, IRefreshable
     public (DateTime From, DateTime To) Range => _mode switch
     {
         CalendarViewMode.Day => (Anchor, Anchor),
-        CalendarViewMode.WorkWeek => (Ui.StartOfWeek(Anchor), Ui.StartOfWeek(Anchor).AddDays(4)),
+        CalendarViewMode.WorkWeek => (Ui.StartOfWorkWeek(Anchor), Ui.StartOfWorkWeek(Anchor).AddDays(4)),
         CalendarViewMode.Month => (MonthView.FirstShownDay(Anchor), MonthView.FirstShownDay(Anchor).AddDays(41)),
         _ => (Ui.StartOfWeek(Anchor), Ui.StartOfWeek(Anchor).AddDays(6)),
     };
@@ -163,20 +163,16 @@ public partial class CalendarPage : UserControl, IRefreshable
         switch (_mode)
         {
             case CalendarViewMode.Day:
-                RangeTitle.Text = Anchor.ToString("dddd, d. MMMM yyyy", Ui.German);
-                RangeSubtitle.Text = $"KW {Ui.Week(Anchor)}{(Anchor == DateTime.Today ? " · Heute" : "")}";
+                RangeTitle.Text = Ui.LongDate(Anchor);
+                RangeSubtitle.Text = $"{Ui.WeekLabel(Ui.Week(Anchor))}{(Anchor == DateTime.Today ? T(" · Heute", " · Today") : "")}";
                 break;
             case CalendarViewMode.Month:
-                RangeTitle.Text = Anchor.ToString("MMMM yyyy", Ui.German);
-                RangeSubtitle.Text = $"KW {Ui.Week(from)} – {Ui.Week(to)}";
+                RangeTitle.Text = Ui.MonthYear(Anchor);
+                RangeSubtitle.Text = F("KW {0} – {1}", "Weeks {0} – {1}", Ui.Week(from), Ui.Week(to));
                 break;
             default:
-                RangeTitle.Text = from.Month == to.Month
-                    ? $"{from:%d}. – {to.ToString("d. MMM yyyy", Ui.German)}"
-                    : from.Year == to.Year
-                        ? $"{from.ToString("d. MMM", Ui.German)} – {to.ToString("d. MMM yyyy", Ui.German)}"
-                        : $"{from.ToString("d. MMM yyyy", Ui.German)} – {to.ToString("d. MMM yyyy", Ui.German)}";
-                RangeSubtitle.Text = $"KW {Ui.Week(from)}";
+                RangeTitle.Text = Ui.DateRange(from, to);
+                RangeSubtitle.Text = Ui.WeekLabel(Ui.Week(from));
                 break;
         }
     }
@@ -191,21 +187,21 @@ public partial class CalendarPage : UserControl, IRefreshable
             SyncDot.Fill = Ui.Brush(brush);
         }
 
-        ToolTip.SetTip(SyncButton, $"Jetzt synchronisieren – {status.Message}");
+        ToolTip.SetTip(SyncButton, F("Jetzt synchronisieren – {0}", "Sync now – {0}", status.Message));
     }
 
     private void RefreshHint()
     {
         if (CalendarService.Accounts().Count == 0)
         {
-            Hint.Show("Noch kein Kalender verbunden. Unter „Konten“ verbindest du Microsoft 365, Google oder ein ICS-Abo – oder legst einen Kalender auf diesem Computer an.", InfoSeverity.Info);
+            Hint.Show(T("Noch kein Kalender verbunden. Unter „Konten“ verbindest du Microsoft 365, Google oder ein ICS-Abo – oder legst einen Kalender auf diesem Computer an.", "No calendar connected yet. Under “Accounts” you connect Microsoft 365, Google or an ICS subscription – or create a calendar on this computer."), InfoSeverity.Info);
             return;
         }
 
         var signedOut = CalendarService.Accounts().Where(account => account.State == AccountState.SignedOut).ToList();
         if (signedOut.Count > 0)
         {
-            Hint.Show($"{string.Join(", ", signedOut.Select(account => account.Name))}: die Anmeldung ist abgelaufen – ohne neue Anmeldung kommen von dort keine Termine und Erinnerungen. Unter „Konten“ › „Neu anmelden“.", InfoSeverity.Warning);
+            Hint.Show(F("{0}: die Anmeldung ist abgelaufen – ohne neue Anmeldung kommen von dort keine Termine und Erinnerungen. Unter „Konten“ › „Neu anmelden“.", "{0}: the sign-in has expired – without signing in again, no events or reminders come from there. Under “Accounts” › “Sign in again”.", string.Join(", ", signedOut.Select(account => account.Name))), InfoSeverity.Warning);
             return;
         }
 
@@ -217,7 +213,7 @@ public partial class CalendarPage : UserControl, IRefreshable
     {
         FilterList.Children.Clear();
         var accounts = CalendarService.Accounts();
-        FilterList.Children.Add(new TextBlock { Text = "Konten", FontWeight = FontWeight.SemiBold, Margin = new Thickness(4, 0, 0, 4) });
+        FilterList.Children.Add(new TextBlock { Text = T("Konten", "Accounts"), FontWeight = FontWeight.SemiBold, Margin = new Thickness(4, 0, 0, 4) });
         foreach (var account in accounts)
         {
             var box = new CheckBox
@@ -239,7 +235,7 @@ public partial class CalendarPage : UserControl, IRefreshable
             FilterList.Children.Add(box);
         }
 
-        FilterList.Children.Add(new TextBlock { Text = "Kalender", FontWeight = FontWeight.SemiBold, Margin = new Thickness(4, 10, 0, 4) });
+        FilterList.Children.Add(new TextBlock { Text = T("Kalender", "Calendars"), FontWeight = FontWeight.SemiBold, Margin = new Thickness(4, 10, 0, 4) });
         var names = accounts.ToDictionary(account => account.Id, account => account.Name);
         foreach (var calendar in CalendarService.Calendars())
         {

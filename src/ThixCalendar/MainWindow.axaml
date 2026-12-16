@@ -23,10 +23,10 @@
         <Grid ColumnDefinitions="*,Auto">
           <!-- Search over all events: typing shows the list "Termine" with the result -->
           <TextBox x:Name="SearchBox" Theme="{StaticResource MatSearchBox}" MaxWidth="620" HorizontalAlignment="Stretch"
-                   Watermark="Termine, Personen, Orte suchen" AutomationProperties.Name="Termine suchen" />
+                   Watermark="{mat:T 'Termine, Personen, Orte suchen', 'Search events, people, places'}" AutomationProperties.Name="{mat:T 'Termine suchen', 'Search events'}" />
           <Button Grid.Column="1" x:Name="NewEventButton" Theme="{StaticResource MatButton.Primary}" Click="OnNewEventClick" Margin="12,0,10,0"
                   VerticalAlignment="Center">
-            <controls:IconLabel Icon="plus" Text="Neuer Termin" />
+            <controls:IconLabel Icon="plus" Text="{mat:T 'Neuer Termin', 'New event'}" />
           </Button>
         </Grid>
       </mat:MatTitleBar.Center>

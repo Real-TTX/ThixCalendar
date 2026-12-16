@@ -31,7 +31,7 @@ internal sealed class ReminderWindow : MatWindow
 
     public ReminderWindow()
     {
-        Title = "ThixCalendar – Erinnerung";
+        Title = T("ThixCalendar – Erinnerung", "ThixCalendar – Reminder");
         SystemDecorations = SystemDecorations.None;
         Topmost = true;
         ShowActivated = false;
@@ -42,7 +42,7 @@ internal sealed class ReminderWindow : MatWindow
         TransparencyLevelHint = [WindowTransparencyLevel.Transparent];
         Background = Brushes.Transparent;
 
-        _dismissAll = new Button { Theme = Ui.Theme("MatButton.Link"), Content = "Alle schließen", VerticalAlignment = VerticalAlignment.Center };
+        _dismissAll = new Button { Theme = Ui.Theme("MatButton.Link"), Content = T("Alle schließen", "Dismiss all"), VerticalAlignment = VerticalAlignment.Center };
         _dismissAll.Click += (_, _) => ReminderCoordinator.DismissAll();
         var bell = new MatIcon { Icon = "bell-ring", Size = 18, Foreground = Ui.Brush("Mat.Accent"), Margin = new Thickness(0, 0, 9, 0) };
         var header = new DockPanel { Margin = new Thickness(2, 0, 2, 10) };
@@ -95,7 +95,7 @@ internal sealed class ReminderWindow : MatWindow
         var centered = settings.StartAlertCentered && reminders.Any(reminder => reminder.Stage == ReminderStage.Start && reminder.HasStarted(now));
         _isCentered = centered;
         Width = centered ? 620 : 520;
-        _heading.Text = reminders.Count == 1 ? "Erinnerung" : $"{reminders.Count} Erinnerungen";
+        _heading.Text = reminders.Count == 1 ? T("Erinnerung", "Reminder") : F("{0} Erinnerungen", "{0} reminders", reminders.Count);
         _dismissAll.IsVisible = reminders.Count > 1;
         _cards.Children.Clear();
         foreach (var reminder in reminders.Take(MaxVisibleCards * 3))
@@ -136,7 +136,7 @@ internal sealed class ReminderWindow : MatWindow
                 CornerRadius = new CornerRadius(6),
                 Padding = new Thickness(7, 1),
                 Margin = new Thickness(4, 0, 0, 0),
-                Child = new TextBlock { Text = calendarEvent.Start > now.AddMinutes(-1) ? "Beginnt jetzt" : "Läuft", FontSize = 11.5, FontWeight = FontWeight.SemiBold, Foreground = Brushes.White },
+                Child = new TextBlock { Text = calendarEvent.Start > now.AddMinutes(-1) ? T("Beginnt jetzt", "Starts now") : T("Läuft", "In progress"), FontSize = 11.5, FontWeight = FontWeight.SemiBold, Foreground = Brushes.White },
             });
         }
 
@@ -176,18 +176,18 @@ internal sealed class ReminderWindow : MatWindow
         var actions = new ActionBar { Margin = new Thickness(0, 12, 0, 0), Spacing = 6, Separation = 14 };
         if (calendarEvent.MeetingUrl.Length > 0)
         {
-            var join = new Button { Theme = Ui.Theme("MatButton.Primary"), Content = new IconLabel { Icon = "video", Text = $"{MeetingLinks.ServiceName(calendarEvent.MeetingUrl)} beitreten" } };
+            var join = new Button { Theme = Ui.Theme("MatButton.Primary"), Content = new IconLabel { Icon = "video", Text = F("{0} beitreten", "Join {0}", MeetingLinks.ServiceName(calendarEvent.MeetingUrl)) } };
             join.Click += (_, _) => ReminderCoordinator.Join(reminder);
             actions.Children.Add(join);
         }
 
         var open = new Button { Content = new MatIcon { Icon = "calendar", Size = 16 }, Padding = new Thickness(10, 7) };
-        ToolTip.SetTip(open, "Im Kalender öffnen");
-        AutomationProperties.SetName(open, "Im Kalender öffnen");
+        ToolTip.SetTip(open, T("Im Kalender öffnen", "Open in the calendar"));
+        AutomationProperties.SetName(open, T("Im Kalender öffnen", "Open in the calendar"));
         open.Click += (_, _) => ReminderCoordinator.Open(reminder);
         actions.Children.Add(open);
 
-        var snooze = new Button { Content = new IconLabel { Icon = "snooze", Text = "Später" } };
+        var snooze = new Button { Content = new IconLabel { Icon = "snooze", Text = T("Später", "Snooze") } };
         var menu = new MenuFlyout { Placement = PlacementMode.TopEdgeAlignedLeft };
         foreach (var (label, until) in ReminderService.SnoozeChoices(reminder, now))
         {
@@ -197,10 +197,10 @@ internal sealed class ReminderWindow : MatWindow
         }
 
         snooze.Flyout = menu;
-        ToolTip.SetTip(snooze, "Später noch einmal erinnern");
+        ToolTip.SetTip(snooze, T("Später noch einmal erinnern", "Remind me again later"));
         actions.Children.Add(snooze);
 
-        var dismiss = new Button { Content = new IconLabel { Icon = "check", Text = "Schließen" } };
+        var dismiss = new Button { Content = new IconLabel { Icon = "check", Text = T("Schließen", "Dismiss") } };
         ActionBar.SetSeparated(dismiss, true);
         dismiss.Click += (_, _) => ReminderCoordinator.Dismiss(reminder);
         actions.Children.Add(dismiss);
@@ -221,7 +221,7 @@ internal sealed class ReminderWindow : MatWindow
                 },
             },
         };
-        AutomationProperties.SetName(card, $"Erinnerung: {calendarEvent.Title}, {Ui.Relative(calendarEvent, now)}");
+        AutomationProperties.SetName(card, F("Erinnerung: {0}, {1}", "Reminder: {0}, {1}", calendarEvent.Title, Ui.Relative(calendarEvent, now)));
         return card;
     }
 

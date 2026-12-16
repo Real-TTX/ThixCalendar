@@ -29,7 +29,7 @@ public sealed class MonthView : UserControl
 
     public event EventHandler<DateTime>? DayChosen;
 
-    /// <summary>The first day shown: the Monday on or before the first of the month.</summary>
+    /// <summary>The first day shown: the first day of the week (Monday, Sunday in the US) on or before the first of the month.</summary>
     public static DateTime FirstShownDay(DateTime month) => Ui.StartOfWeek(new DateTime(month.Year, month.Month, 1));
 
     public void Show(DateTime month, IReadOnlyList<EventItem> items)
@@ -43,7 +43,7 @@ public sealed class MonthView : UserControl
         {
             var name = new TextBlock
             {
-                Text = first.AddDays(column).ToString("ddd", Ui.German).TrimEnd('.'),
+                Text = Ui.Weekday(first.AddDays(column)).TrimEnd('.'),
                 FontSize = 13,
                 FontWeight = FontWeight.Medium,
                 Foreground = Ui.Brush("Mat.TextMuted"),
@@ -78,7 +78,7 @@ public sealed class MonthView : UserControl
             Cursor = new Cursor(StandardCursorType.Hand),
             Child = new TextBlock
             {
-                Text = day.Day == 1 ? day.ToString("d. MMM", Ui.German) : day.Day.ToString(),
+                Text = day.Day == 1 ? Ui.DayMonth(day) : day.Day.ToString(),
                 FontSize = 13,
                 FontWeight = isToday ? FontWeight.SemiBold : FontWeight.Medium,
                 Foreground = isToday ? Ui.Brush("Mat.OnAccent") : inMonth ? Ui.Brush("Mat.Text") : Ui.Brush("Mat.TextFaint"),
@@ -112,7 +112,7 @@ public sealed class MonthView : UserControl
 
         if (ordered.Count > ChipsPerDay)
         {
-            var more = new Button { Theme = Ui.Theme("MatButton.Link"), Content = $"+{ordered.Count - ChipsPerDay} weitere", FontSize = 11.5, Margin = new Thickness(6, 1, 0, 0) };
+            var more = new Button { Theme = Ui.Theme("MatButton.Link"), Content = F("+{0} weitere", "+{0} more", ordered.Count - ChipsPerDay), FontSize = 11.5, Margin = new Thickness(6, 1, 0, 0) };
             more.Click += (_, _) => DayChosen?.Invoke(this, day);
             stack.Children.Add(more);
         }
@@ -121,7 +121,7 @@ public sealed class MonthView : UserControl
         {
             Background = day.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday || !inMonth ? Ui.Brush("Mat.Bg2") : Brushes.Transparent,
             BorderBrush = Ui.Brush("Mat.Border"),
-            BorderThickness = new Thickness(day.DayOfWeek == DayOfWeek.Monday ? 0 : 1, 1, 0, 0),
+            BorderThickness = new Thickness(day.DayOfWeek == Ui.FirstDayOfWeek ? 0 : 1, 1, 0, 0),
             Padding = new Thickness(4),
             ClipToBounds = true,
             Child = stack,

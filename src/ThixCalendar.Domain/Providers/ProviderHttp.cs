@@ -76,11 +76,11 @@ public static class ProviderHttp
         }
         catch (HttpRequestException exception)
         {
-            throw new ProviderException("Keine Verbindung zum Kalenderdienst.", inner: exception);
+            throw new ProviderException(T("Keine Verbindung zum Kalenderdienst.", "No connection to the calendar service."), inner: exception);
         }
         catch (TaskCanceledException exception) when (!cancellationToken.IsCancellationRequested)
         {
-            throw new ProviderException("Der Kalenderdienst antwortet nicht (Zeitüberschreitung).", inner: exception);
+            throw new ProviderException(T("Der Kalenderdienst antwortet nicht (Zeitüberschreitung).", "The calendar service is not answering (timeout)."), inner: exception);
         }
 
         using (response)
@@ -109,19 +109,19 @@ public static class ProviderHttp
             if (!response.IsSuccessStatusCode)
             {
                 throw new ProviderException(response.StatusCode == HttpStatusCode.NotFound
-                    ? "Die Kalenderadresse gibt es nicht (mehr)."
-                    : $"Die Kalenderadresse antwortet mit {(int)response.StatusCode} {response.ReasonPhrase}.");
+                    ? T("Die Kalenderadresse gibt es nicht (mehr).", "The calendar address does not exist (anymore).")
+                    : F("Die Kalenderadresse antwortet mit {0} {1}.", "The calendar address answers with {0} {1}.", (int)response.StatusCode, response.ReasonPhrase));
             }
 
             return await response.Content.ReadAsStringAsync(cancellationToken);
         }
         catch (HttpRequestException exception)
         {
-            throw new ProviderException("Die Kalenderadresse ist nicht erreichbar.", inner: exception);
+            throw new ProviderException(T("Die Kalenderadresse ist nicht erreichbar.", "The calendar address is not reachable."), inner: exception);
         }
         catch (TaskCanceledException exception) when (!cancellationToken.IsCancellationRequested)
         {
-            throw new ProviderException("Die Kalenderadresse antwortet nicht (Zeitüberschreitung).", inner: exception);
+            throw new ProviderException(T("Die Kalenderadresse antwortet nicht (Zeitüberschreitung).", "The calendar address is not answering (timeout)."), inner: exception);
         }
     }
 
@@ -146,11 +146,11 @@ public static class ProviderHttp
         }
         catch (HttpRequestException exception)
         {
-            throw new ProviderException("Der Anmeldedienst ist nicht erreichbar.", inner: exception);
+            throw new ProviderException(T("Der Anmeldedienst ist nicht erreichbar.", "The sign-in service is not reachable."), inner: exception);
         }
         catch (TaskCanceledException exception) when (!cancellationToken.IsCancellationRequested)
         {
-            throw new ProviderException("Der Anmeldedienst antwortet nicht (Zeitüberschreitung).", inner: exception);
+            throw new ProviderException(T("Der Anmeldedienst antwortet nicht (Zeitüberschreitung).", "The sign-in service is not answering (timeout)."), inner: exception);
         }
     }
 
@@ -159,12 +159,12 @@ public static class ProviderHttp
         var detail = ErrorDetail(body);
         return status switch
         {
-            HttpStatusCode.Unauthorized => new ProviderException("Die Anmeldung ist abgelaufen – bitte neu anmelden.", isSignInExpired: true),
-            HttpStatusCode.Forbidden => new ProviderException($"Keine Berechtigung für diesen Kalender.{detail}"),
-            HttpStatusCode.NotFound => new ProviderException($"Der Termin oder Kalender wurde nicht gefunden (inzwischen gelöscht?).{detail}"),
-            HttpStatusCode.TooManyRequests => new ProviderException("Der Kalenderdienst bittet um eine Pause – der nächste Abgleich versucht es wieder."),
-            >= HttpStatusCode.InternalServerError => new ProviderException($"Der Kalenderdienst hat einen Fehler ({(int)status}).{detail}"),
-            _ => new ProviderException($"Der Kalenderdienst lehnt die Anfrage ab ({(int)status}).{detail}"),
+            HttpStatusCode.Unauthorized => new ProviderException(T("Die Anmeldung ist abgelaufen – bitte neu anmelden.", "The sign-in has expired – please sign in again."), isSignInExpired: true),
+            HttpStatusCode.Forbidden => new ProviderException(T("Keine Berechtigung für diesen Kalender.", "No permission for this calendar.") + detail),
+            HttpStatusCode.NotFound => new ProviderException(T("Der Termin oder Kalender wurde nicht gefunden (inzwischen gelöscht?).", "The event or calendar was not found (deleted in the meantime?).") + detail),
+            HttpStatusCode.TooManyRequests => new ProviderException(T("Der Kalenderdienst bittet um eine Pause – der nächste Abgleich versucht es wieder.", "The calendar service asks for a pause – the next sync tries again.")),
+            >= HttpStatusCode.InternalServerError => new ProviderException(F("Der Kalenderdienst hat einen Fehler ({0}).", "The calendar service has an error ({0}).", (int)status) + detail),
+            _ => new ProviderException(F("Der Kalenderdienst lehnt die Anfrage ab ({0}).", "The calendar service rejects the request ({0}).", (int)status) + detail),
         };
     }
 

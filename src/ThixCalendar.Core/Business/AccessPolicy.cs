@@ -44,7 +44,7 @@ public static class AccessPolicy
     {
         if (IsConfigurationLocked)
         {
-            throw new BusinessException("Die Einstellungen wurden von einem Administrator gesperrt (Richtlinie LockConfiguration).");
+            throw new BusinessException(T("Die Einstellungen wurden von einem Administrator gesperrt (Richtlinie LockConfiguration).", "An administrator has locked the settings (policy LockConfiguration)."));
         }
     }
 
@@ -52,7 +52,7 @@ public static class AccessPolicy
     {
         if (AreOnlineAccountsDisabled)
         {
-            throw new BusinessException("Online-Konten wurden von einem Administrator deaktiviert (Richtlinie DisableOnlineAccounts).");
+            throw new BusinessException(T("Online-Konten wurden von einem Administrator deaktiviert (Richtlinie DisableOnlineAccounts).", "An administrator has turned off online accounts (policy DisableOnlineAccounts)."));
         }
     }
 
@@ -60,7 +60,7 @@ public static class AccessPolicy
     {
         if (IsCloudDisabled)
         {
-            throw new BusinessException("Die Verbindung zur MatCloud wurde von einem Administrator deaktiviert (Richtlinie DisableCloud).");
+            throw new BusinessException(T("Die Verbindung zur MatCloud wurde von einem Administrator deaktiviert (Richtlinie DisableCloud).", "An administrator has turned off the connection to MatCloud (policy DisableCloud)."));
         }
     }
 
@@ -68,7 +68,7 @@ public static class AccessPolicy
     {
         if (AreUpdatesDisabled)
         {
-            throw new BusinessException("Updates wurden von einem Administrator deaktiviert (Richtlinie DisableUpdates).");
+            throw new BusinessException(T("Updates wurden von einem Administrator deaktiviert (Richtlinie DisableUpdates).", "An administrator has turned off updates (policy DisableUpdates)."));
         }
     }
 

@@ -20,8 +20,8 @@ public sealed class Pager : UserControl
 
     public Pager()
     {
-        _previous = Arrow("chevron-left", "Vorherige Seite", -1);
-        _next = Arrow("chevron-right", "Nächste Seite", 1);
+        _previous = Arrow("chevron-left", T("Vorherige Seite", "Previous page"), -1);
+        _next = Arrow("chevron-right", T("Nächste Seite", "Next page"), 1);
         _range.Foreground = Ui.Brush("Mat.TextMuted");
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Children = { _previous, _page, _next } };
         var row = new DockPanel { Children = { buttons, _range } };
@@ -66,8 +66,8 @@ public sealed class Pager : UserControl
         IsVisible = _total > PageSize;
         var first = _total == 0 ? 0 : Page * PageSize + 1;
         var last = Math.Min(_total, (Page + 1) * PageSize);
-        _range.Text = $"{first}–{last} von {_total}";
-        _page.Text = $"Seite {Page + 1} von {PageCount}";
+        _range.Text = F("{0}–{1} von {2}", "{0}–{1} of {2}", first, last, _total);
+        _page.Text = F("Seite {0} von {1}", "Page {0} of {1}", Page + 1, PageCount);
         _previous.IsEnabled = Page > 0;
         _next.IsEnabled = Page < PageCount - 1;
     }

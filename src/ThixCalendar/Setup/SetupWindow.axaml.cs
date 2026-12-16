@@ -76,24 +76,25 @@ public partial class SetupWindow : MatWindow
 
     private void ShowWelcomePage()
     {
-        Title = _isUpdate ? "ThixCalendar aktualisieren" : $"ThixCalendar {AppInfo.Version} Setup";
+        Title = _isUpdate ? T("ThixCalendar aktualisieren", "Update ThixCalendar") : $"ThixCalendar {AppInfo.Version} Setup";
         ModeText.Text = _isUpdate ? "Update" : "Setup";
         if (_isUpdate)
         {
             // An update keeps autostart and shortcuts as they are: no options to ask for.
             WelcomeTitle.Text = "Update";
-            WelcomeText.Text = $"Installiert ist {InstallService.InstalledVersion ?? "eine ältere Version"}, dieses Setup bringt {AppInfo.Version}. " +
-                               "Ein laufendes ThixCalendar wird beendet und danach wieder gestartet. Konten und Termine bleiben erhalten.";
+            WelcomeText.Text = F("Installiert ist {0}, dieses Setup bringt {1}. Ein laufendes ThixCalendar wird beendet und danach wieder gestartet. Konten und Termine bleiben erhalten.",
+                "{0} is installed, this setup brings {1}. A running ThixCalendar is closed and started again afterwards. Accounts and events are kept.",
+                InstallService.InstalledVersion ?? T("eine ältere Version", "an older version"), AppInfo.Version);
             OptionsCard.IsVisible = false;
-            PrimaryLabel.Text = "Aktualisieren";
+            PrimaryLabel.Text = T("Aktualisieren", "Update");
         }
         else
         {
             ShowOptions(InstallerOptions.Config);
-            PrimaryLabel.Text = "Installieren";
+            PrimaryLabel.Text = T("Installieren", "Install");
         }
 
-        PlaceInfo.Show($"Wird für dein Benutzerkonto installiert – ohne Administratorrechte – nach {InstallService.ProgramFolder}.", InfoSeverity.Info);
+        PlaceInfo.Show(F("Wird für dein Benutzerkonto installiert – ohne Administratorrechte – nach {0}.", "Installed for your user account – without administrator rights – to {0}.", InstallService.ProgramFolder), InfoSeverity.Info);
     }
 
     /// <summary>
@@ -116,7 +117,7 @@ public partial class SetupWindow : MatWindow
 
         foreach (var type in config.FileTypes)
         {
-            var title = $"{type.Extension}-Dateien mit ThixCalendar öffnen";
+            var title = F("{0}-Dateien mit ThixCalendar öffnen", "Open {0} files with ThixCalendar", type.Extension);
             var toggle = new ToggleSwitch { IsChecked = type.Default, OnContent = "", OffContent = "" };
             AutomationProperties.SetName(toggle, title);
             _fileTypeToggles[type.Extension] = toggle;
@@ -145,14 +146,14 @@ public partial class SetupWindow : MatWindow
 
     private void ShowConfirmPage()
     {
-        Title = "ThixCalendar deinstallieren";
-        ModeText.Text = "Deinstallation";
+        Title = T("ThixCalendar deinstallieren", "Uninstall ThixCalendar");
+        ModeText.Text = T("Deinstallation", "Uninstall");
         WelcomePage.IsVisible = false;
         ConfirmPage.IsVisible = true;
         PrimaryButton.Theme = Ui.Theme("MatButton.Danger");
         PrimaryButton.IsDefault = false;
         PrimaryLabel.Icon = "trash";
-        PrimaryLabel.Text = "Deinstallieren";
+        PrimaryLabel.Text = T("Deinstallieren", "Uninstall");
     }
 
     private async void OnPrimaryClick(object? sender, RoutedEventArgs e)
@@ -178,7 +179,7 @@ public partial class SetupWindow : MatWindow
         _isWorking = true;
         WelcomePage.IsVisible = ConfirmPage.IsVisible = false;
         ProgressPage.IsVisible = true;
-        ProgressTitle.Text = _isUninstall ? "Entferne …" : _isUpdate ? "Aktualisiere …" : "Installiere …";
+        ProgressTitle.Text = _isUninstall ? T("Entferne …", "Removing …") : _isUpdate ? T("Aktualisiere …", "Updating …") : T("Installiere …", "Installing …");
         PrimaryButton.IsEnabled = CancelButton.IsEnabled = false;
 
         var source = App.ExecutablePath;
@@ -223,20 +224,20 @@ public partial class SetupWindow : MatWindow
         PrimaryButton.IsDefault = true;
         PrimaryButton.Theme = Ui.Theme("MatButton.Primary");
         PrimaryLabel.Icon = "check";
-        PrimaryLabel.Text = "Fertig";
+        PrimaryLabel.Text = T("Fertig", "Done");
         StartCard.IsVisible = _succeeded && !_isUninstall;
 
         if (error is not null)
         {
-            FinishTitle.Text = _isUninstall ? "Deinstallation fehlgeschlagen" : "Installation fehlgeschlagen";
-            ResultBar.Show($"{error}\n\nDetails stehen im Protokoll ({AppPaths.LogDirectory}).", InfoSeverity.Error);
+            FinishTitle.Text = _isUninstall ? T("Deinstallation fehlgeschlagen", "Uninstall failed") : T("Installation fehlgeschlagen", "Installation failed");
+            ResultBar.Show(F("{0}\n\nDetails stehen im Protokoll ({1}).", "{0}\n\nDetails are in the log ({1}).", error, AppPaths.LogDirectory), InfoSeverity.Error);
             return;
         }
 
-        FinishTitle.Text = _isUninstall ? "ThixCalendar wurde entfernt" : "ThixCalendar ist bereit";
+        FinishTitle.Text = _isUninstall ? T("ThixCalendar wurde entfernt", "ThixCalendar was removed") : T("ThixCalendar ist bereit", "ThixCalendar is ready");
         ResultBar.Show(_isUninstall
-            ? DeleteDataToggle.IsChecked == true ? "Programm und Daten wurden entfernt." : "Das Programm wurde entfernt. Deine Daten bleiben erhalten."
-            : $"ThixCalendar {AppInfo.Version} ist installiert. Es erinnert dich ab jetzt aus dem Infobereich an deine Termine.",
+            ? DeleteDataToggle.IsChecked == true ? T("Programm und Daten wurden entfernt.", "Program and data were removed.") : T("Das Programm wurde entfernt. Deine Daten bleiben erhalten.", "The program was removed. Your data is kept.")
+            : F("ThixCalendar {0} ist installiert. Es erinnert dich ab jetzt aus dem Infobereich an deine Termine.", "ThixCalendar {0} is installed. From now on it reminds you of your events from the notification area.", AppInfo.Version),
             InfoSeverity.Success);
     }
 }

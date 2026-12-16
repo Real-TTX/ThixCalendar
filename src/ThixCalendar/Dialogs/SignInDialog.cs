@@ -31,7 +31,7 @@ public sealed class SignInDialog : MatWindow
         _kind = kind;
         _accountId = accountId;
         var name = CalendarAccount.KindDisplayName(kind);
-        Title = $"Bei {name} anmelden";
+        Title = F("Bei {0} anmelden", "Sign in to {0}", name);
         Width = 480;
         SizeToContent = SizeToContent.Height;
         CanResize = false;
@@ -52,13 +52,15 @@ public sealed class SignInDialog : MatWindow
         };
         _text = new TextBlock
         {
-            Text = $"Dein Browser öffnet die Anmeldung von {(kind == AccountKind.Microsoft ? "Microsoft" : "Google")}. Melde dich dort an und erlaube ThixCalendar den Zugriff auf deine Kalender – danach geht es hier von selbst weiter. Dein Passwort sieht ThixCalendar nie.",
+            Text = F("Dein Browser öffnet die Anmeldung von {0}. Melde dich dort an und erlaube ThixCalendar den Zugriff auf deine Kalender – danach geht es hier von selbst weiter. Dein Passwort sieht ThixCalendar nie.",
+                "Your browser opens the {0} sign-in. Sign in there and allow ThixCalendar to access your calendars – then it continues here on its own. ThixCalendar never sees your password.",
+                kind == AccountKind.Microsoft ? "Microsoft" : "Google"),
             TextWrapping = TextWrapping.Wrap,
             Foreground = Ui.Brush("Mat.TextMuted"),
             Margin = new Thickness(0, 0, 0, 14),
         };
 
-        _reopen = new Button { Content = new IconLabel { Icon = "external", Text = "Browser erneut öffnen" }, IsEnabled = false };
+        _reopen = new Button { Content = new IconLabel { Icon = "external", Text = T("Browser erneut öffnen", "Open the browser again") }, IsEnabled = false };
         _reopen.Click += (_, _) =>
         {
             if (_url is not null)
@@ -66,13 +68,13 @@ public sealed class SignInDialog : MatWindow
                 Ui.OpenExternal(_url);
             }
         };
-        _settings = new Button { Content = new IconLabel { Icon = "settings", Text = "Eigene Registrierung eintragen" }, IsVisible = false };
+        _settings = new Button { Content = new IconLabel { Icon = "settings", Text = T("Eigene Registrierung eintragen", "Enter own registration") }, IsVisible = false };
         _settings.Click += (_, _) =>
         {
             Close();
             App.Instance.ShowMainWindow(window => window.ShowSettings(Pages.SettingsPage.AccessTab));
         };
-        var cancel = new Button { Content = new IconLabel { Icon = "x", Text = "Abbrechen" }, IsCancel = true };
+        var cancel = new Button { Content = new IconLabel { Icon = "x", Text = T("Abbrechen", "Cancel") }, IsCancel = true };
         cancel.Click += (_, _) => Close();
         Closed += (_, _) => _cancel.Cancel();
 
@@ -123,7 +125,7 @@ public sealed class SignInDialog : MatWindow
             _reopen.IsVisible = false;
             _error.Show(exception.Message, InfoSeverity.Error);
             _settings.IsVisible = !AccountService.IsConfigured(_kind);
-            _text.Text = AccountService.IsConfigured(_kind) ? "Die Anmeldung hat nicht geklappt." : "Diese Version kann sich bei diesem Anbieter noch nicht anmelden.";
+            _text.Text = AccountService.IsConfigured(_kind) ? T("Die Anmeldung hat nicht geklappt.", "The sign-in did not work.") : T("Diese Version kann sich bei diesem Anbieter noch nicht anmelden.", "This version cannot sign in with this provider yet.");
         }
     }
 }

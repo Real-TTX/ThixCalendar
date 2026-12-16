@@ -108,7 +108,7 @@ public sealed class TimeGridView : UserControl
             var isToday = day == DateTime.Today;
             var label = new TextBlock
             {
-                Text = day.ToString("ddd d.", Ui.German),
+                Text = Ui.DayHeader(day),
                 FontSize = 13.5,
                 FontWeight = isToday ? FontWeight.SemiBold : FontWeight.Medium,
                 Foreground = isToday ? Ui.Brush("Mat.OnAccent") : day.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday ? Ui.Brush("Mat.TextMuted") : Ui.Brush("Mat.Text"),
@@ -149,7 +149,7 @@ public sealed class TimeGridView : UserControl
     private void BuildAllDayRow(IReadOnlyList<EventItem> items)
     {
         var allDay = items.Where(item => item.Event.IsAllDay).ToList();
-        var label = new TextBlock { Text = "ganztägig", FontSize = 11, Foreground = Ui.Brush("Mat.TextFaint"), HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 6, 8, 0) };
+        var label = new TextBlock { Text = T("ganztägig", "all day"), FontSize = 11, Foreground = Ui.Brush("Mat.TextFaint"), HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 6, 8, 0) };
         var gutter = new Border { BorderBrush = Ui.Brush("Mat.Border"), BorderThickness = new Thickness(0, 0, 0, 1), Child = label, MinHeight = 30 };
         _allDay.Children.Add(gutter);
         _allDay.IsVisible = true;
@@ -165,7 +165,7 @@ public sealed class TimeGridView : UserControl
 
             if (ofDay.Count > MaxAllDayRows)
             {
-                var more = new Button { Theme = Ui.Theme("MatButton.Link"), Content = $"+{ofDay.Count - MaxAllDayRows} weitere", FontSize = 11.5, Margin = new Thickness(6, 0, 0, 0) };
+                var more = new Button { Theme = Ui.Theme("MatButton.Link"), Content = F("+{0} weitere", "+{0} more", ofDay.Count - MaxAllDayRows), FontSize = 11.5, Margin = new Thickness(6, 0, 0, 0) };
                 more.Click += (_, _) => DayChosen?.Invoke(this, day);
                 stack.Children.Add(more);
             }
@@ -195,7 +195,7 @@ public sealed class TimeGridView : UserControl
         var gutter = new Canvas { Height = HourHeight * 24 };
         for (var hour = 1; hour < 24; hour++)
         {
-            var text = new TextBlock { Text = $"{hour:00}:00", FontSize = 12, Foreground = Ui.Brush("Mat.TextMuted"), Width = GutterWidth - 12, TextAlignment = TextAlignment.Right };
+            var text = new TextBlock { Text = Ui.HourLabel(hour), FontSize = 12, Foreground = Ui.Brush("Mat.TextMuted"), Width = GutterWidth - 12, TextAlignment = TextAlignment.Right };
             Canvas.SetTop(text, hour * HourHeight - 8);
             gutter.Children.Add(text);
         }

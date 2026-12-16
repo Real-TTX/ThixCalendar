@@ -98,10 +98,10 @@ internal static class ReminderCoordinator
             Id = -1,
             CalendarId = -1,
             RemoteId = $"test-{Guid.NewGuid():N}",
-            Title = "Test-Erinnerung: So sieht eine Erinnerung aus",
+            Title = T("Test-Erinnerung: So sieht eine Erinnerung aus", "Test reminder: this is what a reminder looks like"),
             Start = start,
             End = start.AddMinutes(30),
-            Location = "Besprechungsraum 1",
+            Location = T("Besprechungsraum 1", "Meeting room 1"),
             MeetingUrl = "https://teams.microsoft.com/l/meetup-join/test",
         };
         Tests.Add(new DueReminder(new EventItem(calendarEvent, calendar, account), ReminderStage.Before, now));

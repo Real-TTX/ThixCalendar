@@ -35,7 +35,7 @@ public partial class SettingsPage
         CloudLogin.IsEnabled = !AccessPolicy.IsCloudDisabled;
         if (AccessPolicy.IsCloudDisabled)
         {
-            CloudMessage.Show("Von deiner Organisation festgelegt: die Verbindung zur MatCloud ist ausgeschaltet (Richtlinie DisableCloud).", InfoSeverity.Warning);
+            CloudMessage.Show(T("Von deiner Organisation festgelegt: die Verbindung zur MatCloud ist ausgeschaltet (Richtlinie DisableCloud).", "Set by your organization: the connection to MatCloud is turned off (policy DisableCloud)."), InfoSeverity.Warning);
         }
         else if (status.State == CloudState.SignedOut)
         {
@@ -86,8 +86,8 @@ public partial class SettingsPage
         {
             SettingsService.Update(settings => settings with { DefaultSyncMode = mode });
             CloudMessage.Show(mode == AccountSyncMode.Cloud
-                ? "Neue Konten gleicht ab jetzt MatCloud ab."
-                : "Neue Konten melden sich ab jetzt auf jedem Computer selbst an.", InfoSeverity.Success);
+                ? T("Neue Konten gleicht ab jetzt MatCloud ab.", "From now on, MatCloud syncs new accounts.")
+                : T("Neue Konten melden sich ab jetzt auf jedem Computer selbst an.", "From now on, new accounts sign in on each computer themselves."), InfoSeverity.Success);
         }
         catch (BusinessException exception)
         {
@@ -112,7 +112,7 @@ public partial class SettingsPage
             if (await CloudService.ConnectInBrowserAsync(ServerUrlBox.Text ?? "", DeviceNameBox.Text ?? "", start => Ui.Post(() => ShowBrowserCode(start)),
                     Ui.OpenExternal, _browserSignIn.Token))
             {
-                CloudMessage.Show("Verbunden. Deine Kalender werden jetzt mit der MatCloud abgeglichen.", InfoSeverity.Success);
+                CloudMessage.Show(T("Verbunden. Deine Kalender werden jetzt mit der MatCloud abgeglichen.", "Connected. Your calendars are now synced with MatCloud."), InfoSeverity.Success);
             }
         }
         catch (BusinessException exception)
@@ -186,7 +186,7 @@ public partial class SettingsPage
             FormErrors.ShowError(this, null, "");
             await CloudService.ConnectAsync(ServerUrlBox.Text ?? "", UserNameBox.Text ?? "", PasswordBox.Text ?? "", DeviceNameBox.Text ?? "");
             PasswordBox.Text = "";
-            CloudMessage.Show("Verbunden. Deine Kalender werden jetzt mit der MatCloud abgeglichen.", InfoSeverity.Success);
+            CloudMessage.Show(T("Verbunden. Deine Kalender werden jetzt mit der MatCloud abgeglichen.", "Connected. Your calendars are now synced with MatCloud."), InfoSeverity.Success);
         }
         catch (BusinessException exception)
         {
@@ -208,15 +208,16 @@ public partial class SettingsPage
 
     private async void OnDisconnectClick(object? sender, RoutedEventArgs e)
     {
-        if (!await ConfirmDialog.AskAsync(Ui.WindowOf(this), "Von der MatCloud abmelden?",
-                "Dieser Computer wird aus deinem MatCloud-Konto entfernt und gleicht nicht mehr ab. Konten, Kalender und Termine auf diesem Computer bleiben erhalten.",
-                "Abmelden", isDestructive: true))
+        if (!await ConfirmDialog.AskAsync(Ui.WindowOf(this), T("Von der MatCloud abmelden?", "Sign out of MatCloud?"),
+                T("Dieser Computer wird aus deinem MatCloud-Konto entfernt und gleicht nicht mehr ab. Konten, Kalender und Termine auf diesem Computer bleiben erhalten.",
+                    "This computer is removed from your MatCloud account and stops syncing. Accounts, calendars and events on this computer are kept."),
+                T("Abmelden", "Sign out"), isDestructive: true))
         {
             return;
         }
 
         await CloudService.DisconnectAsync();
-        CloudMessage.Show("Abgemeldet.", InfoSeverity.Info);
+        CloudMessage.Show(T("Abgemeldet.", "Signed out."), InfoSeverity.Info);
         LoadCloud();
     }
 }

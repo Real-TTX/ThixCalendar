@@ -32,14 +32,14 @@ public partial class SettingsPage : UserControl, IRefreshable
     public SettingsPage()
     {
         InitializeComponent();
-        ThemeChoice.ItemsSource = new[] { "Wie das System", "Hell", "Dunkel" };
-        DayStartChoice.ItemsSource = Enumerable.Range(0, 13).Select(hour => $"{hour:00}:00").ToList();
-        ViewChoice.ItemsSource = new[] { "Tag", "Arbeitswoche", "Woche", "Monat" };
+        ThemeChoice.ItemsSource = new[] { T("Wie das System", "Like the system"), T("Hell", "Light"), T("Dunkel", "Dark") };
+        DayStartChoice.ItemsSource = Enumerable.Range(0, 13).Select(Ui.HourLabel).ToList();
+        ViewChoice.ItemsSource = new[] { T("Tag", "Day"), T("Arbeitswoche", "Work week"), T("Woche", "Week"), T("Monat", "Month") };
         LeadChoice.ItemsSource = SettingsService.ReminderChoices.Select(Ui.ReminderText).ToList();
-        RepeatChoice.ItemsSource = SettingsService.RepeatChoices.Select(minutes => minutes == 0 ? "Nicht wiederholen" : minutes == 1 ? "Jede Minute" : $"Alle {minutes} Minuten").ToList();
-        AllDayChoice.ItemsSource = AllDayChoices.Select(minute => minute is { } value ? $"Am Tag um {value / 60:00}:{value % 60:00}" : "Keine Erinnerung").ToList();
-        MissedChoice.ItemsSource = MissedChoices.Select(minutes => minutes == 0 ? "Nicht nachholen" : minutes < 60 ? $"Bis {minutes} Min. nach Beginn" : $"Bis {minutes / 60} Std. nach Beginn").ToList();
-        IntervalChoice.ItemsSource = SettingsService.SyncIntervalChoices.Select(minutes => minutes < 60 ? $"{minutes} Minute{(minutes == 1 ? "" : "n")}" : "1 Stunde").ToList();
+        RepeatChoice.ItemsSource = SettingsService.RepeatChoices.Select(minutes => minutes == 0 ? T("Nicht wiederholen", "Do not repeat") : minutes == 1 ? T("Jede Minute", "Every minute") : F("Alle {0} Minuten", "Every {0} minutes", minutes)).ToList();
+        AllDayChoice.ItemsSource = AllDayChoices.Select(minute => minute is { } value ? F("Am Tag um {0}", "On the day at {0}", Ui.Time(DateTime.Today.AddMinutes(value))) : T("Keine Erinnerung", "No reminder")).ToList();
+        MissedChoice.ItemsSource = MissedChoices.Select(minutes => minutes == 0 ? T("Nicht nachholen", "Do not catch up") : minutes < 60 ? F("Bis {0} Min. nach Beginn", "Up to {0} min after the start", minutes) : minutes == 60 ? T("Bis 1 Std. nach Beginn", "Up to 1 hour after the start") : F("Bis {0} Std. nach Beginn", "Up to {0} hours after the start", minutes / 60)).ToList();
+        IntervalChoice.ItemsSource = SettingsService.SyncIntervalChoices.Select(minutes => minutes == 1 ? T("1 Minute", "1 minute") : minutes < 60 ? F("{0} Minuten", "{0} minutes", minutes) : T("1 Stunde", "1 hour")).ToList();
 
         AutostartSwitch.IsCheckedChanged += (_, _) => Apply(() =>
         {
@@ -53,6 +53,8 @@ public partial class SettingsPage : UserControl, IRefreshable
             }
         });
         TrayRow.Description = TrayBehavior.Description;
+        PoliciesRow.Description = T(@"Windows: HKLM\SOFTWARE\Policies\ThixCalendar, macOS: Profil für info.schmoldt.thixcalendar – LockConfiguration, DisableOnlineAccounts, DisableUpdates (1 = an).",
+            @"Windows: HKLM\SOFTWARE\Policies\ThixCalendar, macOS: profile for info.schmoldt.thixcalendar – LockConfiguration, DisableOnlineAccounts, DisableUpdates (1 = on).");
         TraySwitch.IsCheckedChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { MinimizeToTray = TraySwitch.IsChecked == true }));
         ThemeChoice.SelectionChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { Theme = (ThemeChoice)Math.Max(0, ThemeChoice.SelectedIndex) }));
         LanguageRow.LanguageChanged += (_, language) => Apply(() => SettingsService.Update(settings => settings with { Language = language }));
@@ -107,7 +109,7 @@ public partial class SettingsPage : UserControl, IRefreshable
             PolicyNote.IsVisible = false;
             if (locked || AccessPolicy.AreOnlineAccountsDisabled || AccessPolicy.AreUpdatesDisabled)
             {
-                PolicyNote.Show("Einige Einstellungen wurden von einem Administrator festgelegt (Richtlinie) und können hier nicht geändert werden.", InfoSeverity.Info);
+                PolicyNote.Show(T("Einige Einstellungen wurden von einem Administrator festgelegt (Richtlinie) und können hier nicht geändert werden.", "Some settings were set by an administrator (policy) and cannot be changed here."), InfoSeverity.Info);
             }
 
             AutostartSwitch.IsChecked = AutostartService.IsEnabled();
@@ -135,8 +137,8 @@ public partial class SettingsPage : UserControl, IRefreshable
             MicrosoftClientBox.Text = settings.MicrosoftClientId;
             GoogleClientBox.Text = settings.GoogleClientId;
             GoogleSecretBox.Text = settings.GoogleClientSecret;
-            MicrosoftState.Text = settings.MicrosoftClientId.Length > 0 ? "· eigene Registrierung" : AppInfo.BuiltInMicrosoftClientId.Length > 0 ? "· eingebaut" : "· noch nicht eingerichtet";
-            GoogleState.Text = settings.GoogleClientId.Length > 0 ? "· eigene Registrierung" : AppInfo.BuiltInGoogleClientId.Length > 0 && AppInfo.BuiltInGoogleClientSecret.Length > 0 ? "· eingebaut" : "· noch nicht eingerichtet";
+            MicrosoftState.Text = settings.MicrosoftClientId.Length > 0 ? T("· eigene Registrierung", "· own registration") : AppInfo.BuiltInMicrosoftClientId.Length > 0 ? T("· eingebaut", "· built in") : T("· noch nicht eingerichtet", "· not set up yet");
+            GoogleState.Text = settings.GoogleClientId.Length > 0 ? T("· eigene Registrierung", "· own registration") : AppInfo.BuiltInGoogleClientId.Length > 0 && AppInfo.BuiltInGoogleClientSecret.Length > 0 ? T("· eingebaut", "· built in") : T("· noch nicht eingerichtet", "· not set up yet");
 
             LoadCloud();
             CheckUpdatesSwitch.IsChecked = settings.CheckForUpdates;
@@ -145,9 +147,9 @@ public partial class SettingsPage : UserControl, IRefreshable
             InstalledText.Text = AppInfo.Version;
             ChannelText.Text = AppInfo.Channel switch
             {
-                "release" => "Release (Branch main)",
-                "nightly" => "Nightly (Branch dev)",
-                _ => "Lokaler Build – keine Updates",
+                "release" => T("Release (Branch main)", "Release (branch main)"),
+                "nightly" => T("Nightly (Branch dev)", "Nightly (branch dev)"),
+                _ => T("Lokaler Build – keine Updates", "Local build – no updates"),
             };
             LastCheckText.Text = UpdateService.LastCheck is { } last ? Ui.FormatDateTime(last) : "–";
             CheckUpdateButton.IsEnabled = UpdateService.CanUpdate;
@@ -172,8 +174,10 @@ public partial class SettingsPage : UserControl, IRefreshable
     {
         var until = SettingsService.Get().RemindersPausedUntil;
         var paused = until is { } end && end > DateTimeOffset.Now;
-        PauseRow.Description = paused ? $"Pausiert bis {until!.Value.ToLocalTime():HH:mm} – was in der Zeit fällig wird, kommt danach." : "Nicht stören, z. B. während einer Präsentation. Nichts geht verloren: Fälliges erscheint danach.";
-        PauseLabel.Text = paused ? "Fortsetzen" : "Pausieren …";
+        PauseRow.Description = paused
+            ? F("Pausiert bis {0} – was in der Zeit fällig wird, kommt danach.", "Paused until {0} – what falls due meanwhile comes afterwards.", Ui.Time(until!.Value))
+            : T("Nicht stören, z. B. während einer Präsentation. Nichts geht verloren: Fälliges erscheint danach.", "Do not disturb, e.g. during a presentation. Nothing is lost: what falls due appears afterwards.");
+        PauseLabel.Text = paused ? T("Fortsetzen", "Resume") : T("Pausieren …", "Pause …");
         PauseLabel.Icon = (paused ? "bell" : "bell-off");
         PauseButton.Theme = paused ? Ui.Theme("MatButton.Warning") : null;
     }
@@ -211,7 +215,7 @@ public partial class SettingsPage : UserControl, IRefreshable
             GoogleClientSecret = GoogleSecretBox.Text ?? "",
         });
         Refresh();
-        Message.Show("Gespeichert. Unter „Konten“ meldest du dich jetzt an.", InfoSeverity.Success);
+        Message.Show(T("Gespeichert. Unter „Konten“ meldest du dich jetzt an.", "Saved. Now sign in under “Accounts”."), InfoSeverity.Success);
     });
 
     private void OnTestReminderClick(object? sender, RoutedEventArgs e) => App.Instance.ShowTestReminder();
@@ -265,7 +269,7 @@ public partial class SettingsPage : UserControl, IRefreshable
         }
         catch (Exception exception) when (exception is BusinessException or HttpRequestException or IOException)
         {
-            UpdateMessage.Show($"Das Update ist fehlgeschlagen: {exception.Message}", InfoSeverity.Error);
+            UpdateMessage.Show(F("Das Update ist fehlgeschlagen: {0}", "The update failed: {0}", exception.Message), InfoSeverity.Error);
             InstallUpdateButton.IsEnabled = CheckUpdateButton.IsEnabled = true;
             UpdateProgress.IsVisible = false;
         }

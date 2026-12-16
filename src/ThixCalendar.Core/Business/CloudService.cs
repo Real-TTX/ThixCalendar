@@ -37,7 +37,7 @@ public static class CloudService
     public const string CloudAppId = CloudApps.Calendar;
 
     private const int LongPollSeconds = 25;
-    private const string NotConnected = "Nicht verbunden";
+    private static string NotConnected => T("Nicht verbunden", "Not connected");
 
     private static readonly TimeSpan KickSettle = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan SwitchedOffWait = TimeSpan.FromMinutes(5);
@@ -79,7 +79,7 @@ public static class CloudService
         AccessPolicy.EnsureCloudAllowed();
         var url = NormalizeServerUrl(serverUrl);
         var device = CheckDeviceName(deviceName);
-        SetStatus(new CloudStatus(CloudState.Connecting, "Warte auf die Bestätigung im Browser …"));
+        SetStatus(new CloudStatus(CloudState.Connecting, T("Warte auf die Bestätigung im Browser …", "Waiting for the confirmation in the browser …")));
         DeviceLoginResponse login;
         try
         {
@@ -113,15 +113,15 @@ public static class CloudService
         var device = CheckDeviceName(deviceName);
         if (string.IsNullOrWhiteSpace(userName))
         {
-            throw new BusinessException("Bitte den Benutzernamen angeben.", nameof(CloudSettings.UserName));
+            throw new BusinessException(T("Bitte den Benutzernamen angeben.", "Please enter the user name."), nameof(CloudSettings.UserName));
         }
 
         if (string.IsNullOrEmpty(password))
         {
-            throw new BusinessException("Bitte das Passwort angeben.", "Password");
+            throw new BusinessException(T("Bitte das Passwort angeben.", "Please enter the password."), "Password");
         }
 
-        SetStatus(new CloudStatus(CloudState.Connecting, "Verbinde …"));
+        SetStatus(new CloudStatus(CloudState.Connecting, T("Verbinde …", "Connecting …")));
         DeviceLoginResponse login;
         try
         {
@@ -132,7 +132,7 @@ public static class CloudService
         {
             SetStatus(new CloudStatus(CloudState.Off, NotConnected));
             throw exception is CloudException { IsUnauthorized: true }
-                ? new BusinessException("Benutzername oder Passwort stimmen nicht.", "Password")
+                ? new BusinessException(T("Benutzername oder Passwort stimmen nicht.", "The user name or password is wrong."), "Password")
                 : Explain(exception, url);
         }
         catch (OperationCanceledException)
@@ -222,7 +222,7 @@ public static class CloudService
     {
         if (string.IsNullOrWhiteSpace(serverUrl))
         {
-            throw new BusinessException("Bitte die Adresse der MatCloud angeben.", nameof(CloudSettings.ServerUrl));
+            throw new BusinessException(T("Bitte die Adresse der MatCloud angeben.", "Please enter the address of MatCloud."), nameof(CloudSettings.ServerUrl));
         }
 
         try
@@ -231,7 +231,7 @@ public static class CloudService
         }
         catch (UriFormatException)
         {
-            throw new BusinessException("Das ist keine gültige Adresse (z. B. https://cloud.example.com).", nameof(CloudSettings.ServerUrl));
+            throw new BusinessException(T("Das ist keine gültige Adresse (z. B. https://cloud.example.com).", "This is not a valid address (e.g. https://cloud.example.com)."), nameof(CloudSettings.ServerUrl));
         }
     }
 
@@ -244,7 +244,7 @@ public static class CloudService
         var cloud = SettingsService.Get().Cloud;
         if (!cloud.IsConnected || AccessPolicy.IsCloudDisabled)
         {
-            SetStatus(new CloudStatus(CloudState.Off, AccessPolicy.IsCloudDisabled ? "Durch Richtlinie deaktiviert" : NotConnected));
+            SetStatus(new CloudStatus(CloudState.Off, AccessPolicy.IsCloudDisabled ? T("Durch Richtlinie deaktiviert", "Turned off by policy") : NotConnected));
             return;
         }
 
@@ -356,7 +356,7 @@ public static class CloudService
         var cloud = SettingsService.Get().Cloud;
         return ReadToken(cloud) is { } token
             ? (cloud, token)
-            : throw new BusinessException("ThixCalendar ist nicht mit MatCloud verbunden (Einstellungen › Cloud).");
+            : throw new BusinessException(T("ThixCalendar ist nicht mit MatCloud verbunden (Einstellungen › Cloud).", "ThixCalendar is not connected to MatCloud (Settings › Cloud)."));
     }
 
     /// <summary>One round without the long poll (tests): what the loop does, with its handling of 401 and 403.</summary>
@@ -368,11 +368,11 @@ public static class CloudService
         {
             using var client = CreateClient(cloud.ServerUrl, token);
             await RoundAsync(client, AccountKey(cloud), cancellationToken);
-            SetStatus(new CloudStatus(CloudState.Online, "Synchronisiert", DateTimeOffset.Now));
+            SetStatus(new CloudStatus(CloudState.Online, T("Synchronisiert", "Synced"), DateTimeOffset.Now));
         }
         catch (CloudException exception) when (exception.IsUnauthorized)
         {
-            SignedOut(cloud, "Dieses Gerät wurde in der MatCloud entfernt – bitte neu anmelden.");
+            SignedOut(cloud, T("Dieses Gerät wurde in der MatCloud entfernt – bitte neu anmelden.", "This device was removed in MatCloud – please sign in again."));
         }
         catch (CloudException exception) when (exception.IsForbidden)
         {
@@ -415,7 +415,7 @@ public static class CloudService
             var token = ReadToken(cloud);
             if (!cloud.IsConnected || token is null)
             {
-                SignedOut(cloud, "Der Zugang zur MatCloud fehlt – bitte neu anmelden.");
+                SignedOut(cloud, T("Der Zugang zur MatCloud fehlt – bitte neu anmelden.", "The access to MatCloud is missing – please sign in again."));
                 return;
             }
 
@@ -424,10 +424,10 @@ public static class CloudService
             try
             {
                 using var client = CreateClient(cloud.ServerUrl, token);
-                SetStatus(_status with { State = CloudState.Syncing, Message = "Synchronisiere …" });
+                SetStatus(_status with { State = CloudState.Syncing, Message = T("Synchronisiere …", "Syncing …") });
                 var account = AccountKey(cloud);
                 await RoundAsync(client, account, stopToken);
-                SetStatus(new CloudStatus(CloudState.Online, "Synchronisiert", DateTimeOffset.Now));
+                SetStatus(new CloudStatus(CloudState.Online, T("Synchronisiert", "Synced"), DateTimeOffset.Now));
                 delay = TimeSpan.FromSeconds(2);
 
                 using var waitToken = CancellationTokenSource.CreateLinkedTokenSource(stopToken, kickToken);
@@ -444,7 +444,7 @@ public static class CloudService
             }
             catch (CloudException exception) when (exception.IsUnauthorized)
             {
-                SignedOut(cloud, "Dieses Gerät wurde in der MatCloud entfernt – bitte neu anmelden.");
+                SignedOut(cloud, T("Dieses Gerät wurde in der MatCloud entfernt – bitte neu anmelden.", "This device was removed in MatCloud – please sign in again."));
                 return;
             }
             catch (CloudException exception) when (exception.IsForbidden)
@@ -456,13 +456,13 @@ public static class CloudService
             catch (Exception exception) when (IsCloudFailure(exception, stopToken))
             {
                 Log.Warning($"Cloud: {exception.GetType().Name}");
-                SetStatus(new CloudStatus(CloudState.Offline, exception is CloudException ? exception.Message : "MatCloud nicht erreichbar – neuer Versuch folgt", _status.LastSync));
+                SetStatus(new CloudStatus(CloudState.Offline, exception is CloudException ? exception.Message : T("MatCloud nicht erreichbar – neuer Versuch folgt", "MatCloud not reachable – trying again soon"), _status.LastSync));
                 delay = TimeSpan.FromSeconds(Math.Min(60, delay.TotalSeconds * 2));
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException)
             {
                 Log.Warning($"Cloud: {exception.GetType().Name} {exception.StackTrace?.Split('\n').FirstOrDefault()?.Trim()}");
-                SetStatus(new CloudStatus(CloudState.Offline, "Die Daten ließen sich nicht abgleichen – neuer Versuch folgt", _status.LastSync));
+                SetStatus(new CloudStatus(CloudState.Offline, T("Die Daten ließen sich nicht abgleichen – neuer Versuch folgt", "The data could not be synced – trying again soon"), _status.LastSync));
                 delay = TimeSpan.FromSeconds(Math.Min(60, delay.TotalSeconds * 2));
             }
 
@@ -613,7 +613,7 @@ public static class CloudService
         }
 
         Log.Info($"Connected to MatCloud as device {login.DeviceId}");
-        SetStatus(new CloudStatus(CloudState.Connecting, "Verbunden – gleiche die Kalender ab …"));
+        SetStatus(new CloudStatus(CloudState.Connecting, T("Verbunden – gleiche die Kalender ab …", "Connected – syncing the calendars …")));
         if (!LoopDisabledForTests)
         {
             Start();
@@ -633,7 +633,7 @@ public static class CloudService
         var name = string.IsNullOrWhiteSpace(deviceName) ? AppInfo.MachineName : deviceName.Trim();
         if (name.Length > CloudContract.MaxDeviceNameLength)
         {
-            throw new BusinessException($"Der Gerätename ist zu lang (höchstens {CloudContract.MaxDeviceNameLength} Zeichen).", nameof(CloudSettings.DeviceName));
+            throw new BusinessException(F("Der Gerätename ist zu lang (höchstens {0} Zeichen).", "The device name is too long ({0} characters at most).", CloudContract.MaxDeviceNameLength), nameof(CloudSettings.DeviceName));
         }
 
         return name;
@@ -644,7 +644,7 @@ public static class CloudService
     {
         if (exception is not CloudException cloud)
         {
-            return new BusinessException($"Die MatCloud ist unter {url} nicht erreichbar.", nameof(CloudSettings.ServerUrl));
+            return new BusinessException(F("Die MatCloud ist unter {0} nicht erreichbar.", "MatCloud is not reachable at {0}.", url), nameof(CloudSettings.ServerUrl));
         }
 
         var field = cloud.Field?.ToLowerInvariant() switch

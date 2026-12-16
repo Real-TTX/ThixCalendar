@@ -26,7 +26,7 @@ public sealed class PauseDialog : MatWindow
 
     private PauseDialog()
     {
-        Title = "Erinnerungen pausieren";
+        Title = T("Erinnerungen pausieren", "Pause reminders");
         Width = 420;
         SizeToContent = SizeToContent.Height;
         CanResize = false;
@@ -34,7 +34,7 @@ public sealed class PauseDialog : MatWindow
         this[!BackgroundProperty] = this.GetResourceObservable("Mat.Surface").ToBinding();
 
         _lengths.Theme = Ui.Theme("MatList");
-        AutomationProperties.SetName(_lengths, "Dauer");
+        AutomationProperties.SetName(_lengths, T("Dauer", "Duration"));
         foreach (var (label, until) in Choices(DateTimeOffset.Now))
         {
             var item = new ListBoxItem { Theme = Ui.Theme("MatChoiceRow"), Tag = until, Content = new TextBlock { Text = label } };
@@ -44,9 +44,9 @@ public sealed class PauseDialog : MatWindow
         }
 
         _lengths.SelectedIndex = 1;
-        var pause = new Button { Content = new IconLabel { Icon = "bell-off", Text = "Pausieren" }, IsDefault = true, Theme = Ui.Theme("MatButton.Primary") };
+        var pause = new Button { Content = new IconLabel { Icon = "bell-off", Text = T("Pausieren", "Pause") }, IsDefault = true, Theme = Ui.Theme("MatButton.Primary") };
         pause.Click += (_, _) => Choose();
-        var cancel = new Button { Content = new IconLabel { Icon = "x", Text = "Abbrechen" }, IsCancel = true };
+        var cancel = new Button { Content = new IconLabel { Icon = "x", Text = T("Abbrechen", "Cancel") }, IsCancel = true };
         cancel.Click += (_, _) => Close();
 
         Content = new StackPanel
@@ -57,12 +57,13 @@ public sealed class PauseDialog : MatWindow
                 new TextBlock { Text = Title, FontSize = 17, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 0, 0, 6) },
                 new TextBlock
                 {
-                    Text = "Nicht stören, z. B. während einer Präsentation. Es geht nichts verloren: was in der Zeit fällig wird, erscheint, sobald die Pause endet.",
+                    Text = T("Nicht stören, z. B. während einer Präsentation. Es geht nichts verloren: was in der Zeit fällig wird, erscheint, sobald die Pause endet.",
+                        "Do not disturb, e.g. during a presentation. Nothing is lost: what falls due meanwhile appears as soon as the pause ends."),
                     TextWrapping = TextWrapping.Wrap,
                     Foreground = Ui.Brush("Mat.TextMuted"),
                     Margin = new Thickness(0, 0, 0, 14),
                 },
-                new TextBlock { Text = "Dauer", Theme = Ui.Theme("MatText.FieldLabel"), Margin = new Thickness(0, 0, 0, 6) },
+                new TextBlock { Text = T("Dauer", "Duration"), Theme = Ui.Theme("MatText.FieldLabel"), Margin = new Thickness(0, 0, 0, 6) },
                 _lengths,
                 new ActionBar { Margin = new Thickness(0, 20, 0, 0), Children = { pause, cancel } },
             },
@@ -77,10 +78,10 @@ public sealed class PauseDialog : MatWindow
         var tomorrow = new DateTimeOffset(now.LocalDateTime.Date.AddDays(1).AddHours(8));
         return
         [
-            ("30 Minuten", now.AddMinutes(30)),
-            ("1 Stunde", now.AddHours(1)),
-            ("2 Stunden", now.AddHours(2)),
-            ($"Bis morgen früh ({tomorrow.LocalDateTime.ToString("ddd", Ui.German)} 08:00)", tomorrow),
+            (T("30 Minuten", "30 minutes"), now.AddMinutes(30)),
+            (T("1 Stunde", "1 hour"), now.AddHours(1)),
+            (T("2 Stunden", "2 hours"), now.AddHours(2)),
+            (F("Bis morgen früh ({0} {1})", "Until tomorrow morning ({0} {1})", Ui.Weekday(tomorrow.LocalDateTime), Ui.Time(tomorrow.LocalDateTime)), tomorrow),
         ];
     }
 

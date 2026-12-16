@@ -65,10 +65,10 @@ public partial class MainWindow : MatWindow
 
         // The menu: the sections, Settings below the line, the version at the foot (= About), folded or open as last time.
         var command = Ui.CommandKey.Name;
-        _navCalendar = new MatNavItem("calendar", "Kalender", $"{command}+1") { IsCurrent = true };
-        _navEvents = new MatNavItem("search", "Termine", $"{command}+2");
-        _navAccounts = new MatNavItem("users", "Konten", $"{command}+3");
-        _navSettings = new MatNavItem("settings", "Einstellungen", $"{command}+,");
+        _navCalendar = new MatNavItem("calendar", T("Kalender", "Calendar"), $"{command}+1") { IsCurrent = true };
+        _navEvents = new MatNavItem("search", T("Termine", "Events"), $"{command}+2");
+        _navAccounts = new MatNavItem("users", T("Konten", "Accounts"), $"{command}+3");
+        _navSettings = new MatNavItem("settings", T("Einstellungen", "Settings"), $"{command}+,");
         Sidebar.Items.AddRange([_navCalendar, _navEvents, _navAccounts]);
         Sidebar.Settings = _navSettings;
         Sidebar.Version = AppInfo.Version;
@@ -105,7 +105,7 @@ public partial class MainWindow : MatWindow
                 _events.Value.SetSearch(text);
             }
         };
-        ToolTip.SetTip(NewEventButton, $"Neuer Termin ({command}+N)");
+        ToolTip.SetTip(NewEventButton, F("Neuer Termin ({0}+N)", "New event ({0}+N)", command));
 
         PlacementChanged += (_, placement) => SettingsService.Remember(current => current with
         {
@@ -245,7 +245,7 @@ public partial class MainWindow : MatWindow
         }
         catch (BusinessException exception)
         {
-            _ = Dialogs.ConfirmDialog.ShowMessageAsync(this, "Kein Kalender", exception.Message);
+            _ = Dialogs.ConfirmDialog.ShowMessageAsync(this, T("Kein Kalender", "No calendar"), exception.Message);
         }
     }
 
@@ -310,10 +310,10 @@ public partial class MainWindow : MatWindow
         if (!SettingsService.Get().TrayHintShown)
         {
             SettingsService.Remember(settings => settings with { TrayHintShown = true });
-            MatNotification.Show("ThixCalendar läuft weiter",
+            MatNotification.Show(T("ThixCalendar läuft weiter", "ThixCalendar keeps running"),
                 OperatingSystem.IsMacOS()
-                    ? "Erinnerungen kommen weiterhin. Das Fenster öffnest du über das Symbol in der Menüleiste."
-                    : "Erinnerungen kommen weiterhin. Das Fenster öffnest du über das Symbol im Infobereich der Taskleiste.",
+                    ? T("Erinnerungen kommen weiterhin. Das Fenster öffnest du über das Symbol in der Menüleiste.", "Reminders keep coming. Open the window with the icon in the menu bar.")
+                    : T("Erinnerungen kommen weiterhin. Das Fenster öffnest du über das Symbol im Infobereich der Taskleiste.", "Reminders keep coming. Open the window with the icon in the notification area of the taskbar."),
                 isWarning: false, onClick: ShowFromTray);
         }
     }
@@ -446,7 +446,7 @@ public partial class MainWindow : MatWindow
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
             Padding = new Thickness(8, 4),
-            Content = new DockPanel { Children = { CalendarsChevron, new TextBlock { Text = "Meine Kalender", FontWeight = FontWeight.SemiBold } } },
+            Content = new DockPanel { Children = { CalendarsChevron, new TextBlock { Text = T("Meine Kalender", "My calendars"), FontWeight = FontWeight.SemiBold } } },
         }.Themed("MatButton.Ghost");
         header.Click += (_, _) =>
         {
@@ -455,7 +455,7 @@ public partial class MainWindow : MatWindow
             CalendarsChevron.Icon = _calendarsCollapsed ? "chevron-right" : "chevron-down";
             FitMenuFoot();
         };
-        AutomationProperties.SetName(header, "Meine Kalender ein- und ausklappen");
+        AutomationProperties.SetName(header, T("Meine Kalender ein- und ausklappen", "Expand or collapse My calendars"));
         DockPanel.SetDock(header, Dock.Top);
         CalendarList = new StackPanel { Spacing = 6 };
         CalendarsScroller = new ScrollViewer { Content = CalendarList, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto, Margin = new Thickness(0, 6, 0, 0) };
@@ -531,7 +531,7 @@ public partial class MainWindow : MatWindow
         var calendars = CalendarService.Calendars();
         if (accounts.Count == 0)
         {
-            var add = new Button { Content = "Konto verbinden …", Margin = new Thickness(8, 4) }.Themed("MatButton.Link");
+            var add = new Button { Content = T("Konto verbinden …", "Connect account …"), Margin = new Thickness(8, 4) }.Themed("MatButton.Link");
             add.Click += (_, _) => ShowAccounts();
             CalendarList.Children.Add(add);
             FitMenuFoot();
@@ -550,7 +550,7 @@ public partial class MainWindow : MatWindow
                 {
                     var warning = new MatIcon { Icon = "alert", Size = 13 };
                     warning.Use(MatIcon.ForegroundProperty, "Mat.Danger");
-                    ToolTip.SetTip(warning, account.LastError.Length > 0 ? account.LastError : "Abgemeldet – unter Konten neu anmelden");
+                    ToolTip.SetTip(warning, account.LastError.Length > 0 ? account.LastError : T("Abgemeldet – unter Konten neu anmelden", "Signed out – sign in again under Accounts"));
                     title.Children.Add(warning);
                 }
 
@@ -580,7 +580,7 @@ public partial class MainWindow : MatWindow
         toggle.Resources["ToggleSwitchFillOn"] = Ui.SolidBrush(calendar.Color);
         toggle.Resources["ToggleSwitchFillOnPointerOver"] = Ui.SolidBrush(calendar.Color);
         toggle.Resources["ToggleSwitchFillOnPressed"] = Ui.SolidBrush(calendar.Color);
-        AutomationProperties.SetName(toggle, $"{calendar.Name} anzeigen");
+        AutomationProperties.SetName(toggle, F("{0} anzeigen", "Show {0}", calendar.Name));
         var calendarId = calendar.Id;
         toggle.IsCheckedChanged += (_, _) =>
         {
@@ -602,7 +602,7 @@ public partial class MainWindow : MatWindow
         {
             var off = new MatIcon { Icon = "bell-off", Size = 13, Margin = new Thickness(6, 0) };
             off.Use(MatIcon.ForegroundProperty, "Mat.TextFaint");
-            ToolTip.SetTip(off, "Erinnerungen für diesen Kalender sind aus");
+            ToolTip.SetTip(off, T("Erinnerungen für diesen Kalender sind aus", "Reminders for this calendar are off"));
             DockPanel.SetDock(off, Dock.Right);
             row.Children.Insert(2, off);
         }
@@ -627,20 +627,22 @@ public partial class MainWindow : MatWindow
         string? dot = null;
         if (pausedUntil is { } until && until > now)
         {
-            text = $"Erinnerungen pausiert bis {until.ToLocalTime():HH:mm}";
+            text = F("Erinnerungen pausiert bis {0}", "Reminders paused until {0}", Ui.Time(until));
             dot = "Mat.Warning";
             ReminderIcon.Icon = "bell-off";
         }
         else if (active > 0)
         {
-            text = active == 1 ? "1 Erinnerung offen" : $"{active} Erinnerungen offen";
+            text = active == 1 ? T("1 Erinnerung offen", "1 open reminder") : F("{0} Erinnerungen offen", "{0} open reminders", active);
             dot = "Mat.Danger";
             ReminderIcon.Icon = "bell-ring";
         }
         else
         {
             var next = ReminderService.Upcoming(now, 1).FirstOrDefault(item => !item.Event.IsAllDay);
-            text = next is null ? "Keine Termine in Sicht" : $"Als Nächstes: {next.Event.StartLocal.ToString(next.Event.StartLocal.Date == DateTime.Today ? "HH:mm" : "ddd HH:mm", Ui.German)} {next.Event.Title}";
+            text = next is null
+                ? T("Keine Termine in Sicht", "No upcoming events")
+                : F("Als Nächstes: {0} {1}", "Next: {0} {1}", next.Event.StartLocal.Date == DateTime.Today ? Ui.Time(next.Event.StartLocal) : $"{Ui.Weekday(next.Event.StartLocal)} {Ui.Time(next.Event.StartLocal)}", next.Event.Title);
             ReminderIcon.Icon = "bell";
         }
 
@@ -651,7 +653,7 @@ public partial class MainWindow : MatWindow
             ReminderDot.Use(Shape.FillProperty, dot);
         }
 
-        ToolTip.SetTip(ReminderStatus, IsSidebarCollapsed ? text : active > 0 ? "Offene Erinnerungen anzeigen" : "Erinnerungen pausieren / fortsetzen");
+        ToolTip.SetTip(ReminderStatus, IsSidebarCollapsed ? text : active > 0 ? T("Offene Erinnerungen anzeigen", "Show open reminders") : T("Erinnerungen pausieren / fortsetzen", "Pause / resume reminders"));
         AutomationProperties.SetName(ReminderStatus, text);
     }
 
@@ -663,11 +665,11 @@ public partial class MainWindow : MatWindow
         (CloudText.Text, var dot) = status.State switch
         {
             CloudState.Online => ($"MatCloud · {cloud.UserName}", "Mat.Success"),
-            CloudState.Syncing => ("Synchronisiere …", "Mat.Accent"),
-            CloudState.Connecting => ("Verbinde mit MatCloud …", "Mat.Accent"),
-            CloudState.Offline => ("MatCloud nicht erreichbar", "Mat.Warning"),
-            CloudState.SignedOut => ("MatCloud: neu anmelden", "Mat.Danger"),
-            _ => cloud.IsConnected ? ($"MatCloud · {cloud.UserName}", "Mat.Success") : ("Mit MatCloud verbinden", (string?)null),
+            CloudState.Syncing => (T("Synchronisiere …", "Syncing …"), "Mat.Accent"),
+            CloudState.Connecting => (T("Verbinde mit MatCloud …", "Connecting to MatCloud …"), "Mat.Accent"),
+            CloudState.Offline => (T("MatCloud nicht erreichbar", "MatCloud not reachable"), "Mat.Warning"),
+            CloudState.SignedOut => (T("MatCloud: neu anmelden", "MatCloud: sign in again"), "Mat.Danger"),
+            _ => cloud.IsConnected ? ($"MatCloud · {cloud.UserName}", "Mat.Success") : (T("Mit MatCloud verbinden", "Connect to MatCloud"), (string?)null),
         };
         CloudDot.IsVisible = dot is not null;
         if (dot is not null)
@@ -675,7 +677,7 @@ public partial class MainWindow : MatWindow
             CloudDot.Use(Shape.FillProperty, dot);
         }
 
-        var tip = status.LastSync is { } last ? $"{status.Message} (zuletzt {last.ToLocalTime():HH:mm:ss})" : status.Message;
+        var tip = status.LastSync is { } last ? F("{0} (zuletzt {1})", "{0} (last sync {1})", status.Message, last.ToLocalTime().ToString("T", Ui.Culture)) : status.Message;
         ToolTip.SetTip(CloudStatus, IsSidebarCollapsed ? $"{CloudText.Text}\n{tip}" : tip);
         AutomationProperties.SetName(CloudStatus, CloudText.Text);
     }

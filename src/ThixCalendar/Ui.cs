@@ -10,11 +10,20 @@ using MatDesktop;
 
 namespace ThixCalendar;
 
-/// <summary>Small helpers for code-built UI: theme resources by key, the UI thread, colours, German dates.</summary>
+/// <summary>Small helpers for code-built UI: theme resources by key, the UI thread, colours, dates in the language in force.</summary>
 internal static class Ui
 {
-    /// <summary>The app speaks German, whatever the system language is.</summary>
-    public static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
+    /// <summary>
+    /// The culture of the dates and numbers a person reads: the one <c>MatLanguage.Apply</c> chose at the start (German: the system's German formats or de-DE;
+    /// English: English with the region of the system, en-DE, or en-US). Weekday and month names, the first day of the week and the week numbers follow it.
+    /// </summary>
+    public static CultureInfo Culture => CultureInfo.CurrentCulture;
+
+    /// <summary>The first day of a week in the calendar (Monday in Germany, Sunday in the US).</summary>
+    public static DayOfWeek FirstDayOfWeek => Culture.DateTimeFormat.FirstDayOfWeek;
+
+    /// <summary>The last day of a week in the calendar.</summary>
+    public static DayOfWeek LastDayOfWeek => (DayOfWeek)(((int)FirstDayOfWeek + 6) % 7);
 
     private static WindowIcon? _appIcon;
 
@@ -46,7 +55,7 @@ internal static class Ui
     public static Window? WindowOf(Control control) => TopLevel.GetTopLevel(control) as Window;
 
     /// <summary>Ctrl on Windows, Cmd on macOS: the modifier of the app's own shortcuts.</summary>
-    public static KeyModifiersName CommandKey => OperatingSystem.IsMacOS() ? new("⌘", Avalonia.Input.KeyModifiers.Meta) : new("Strg", Avalonia.Input.KeyModifiers.Control);
+    public static KeyModifiersName CommandKey => OperatingSystem.IsMacOS() ? new("⌘", Avalonia.Input.KeyModifiers.Meta) : new(T("Strg", "Ctrl"), Avalonia.Input.KeyModifiers.Control);
 
     public static bool IsDark => Application.Current?.ActualThemeVariant == ThemeVariant.Dark;
 
@@ -77,16 +86,75 @@ internal static class Ui
         }
     }
 
+    /// <summary>A time of day a person reads: "13:47" (German, and English with a 24-hour region), "1:47 PM" (en-US).</summary>
+    public static string Time(DateTime value) => IsGerman ? value.ToString("HH:mm", Culture) : value.ToString("t", Culture);
+
+    /// <summary>A time of day a person reads, in local time.</summary>
+    public static string Time(DateTimeOffset value) => Time(value.LocalDateTime);
+
+    /// <summary>The label of an hour in the time grid: "07:00", or "7 AM" with a 12-hour clock.</summary>
+    public static string HourLabel(int hour)
+    {
+        if (IsGerman || !Culture.DateTimeFormat.ShortTimePattern.Contains('h'))
+        {
+            return $"{hour:00}:00";
+        }
+
+        return new DateTime(2000, 1, 1, hour % 24, 0, 0).ToString("h tt", Culture);
+    }
+
+    /// <summary>The short name of the weekday as the culture writes it: "Mo.", "Mon".</summary>
+    public static string Weekday(DateTime day) => day.ToString("ddd", Culture);
+
+    /// <summary>The head of a day column: "Mo. 14.", "Mon 14".</summary>
+    public static string DayHeader(DateTime day) => IsGerman ? day.ToString("ddd d.", Culture) : day.ToString("ddd d", Culture);
+
+    /// <summary>"14. Dez.", "Dec 14" (en-US), "14 Dec" (en-DE).</summary>
+    public static string DayMonth(DateTime day) => IsGerman ? day.ToString("d. MMM", Culture) : day.ToString(EnglishDayMonth, Culture);
+
+    /// <summary>"14. Dez. 2026", "Dec 14, 2026" (en-US), "14 Dec 2026" (en-DE).</summary>
+    public static string DayMonthYear(DateTime day) => IsGerman ? day.ToString("d. MMM yyyy", Culture) : day.ToString(EnglishDayMonthYear, Culture);
+
+    /// <summary>"Dezember 2026", "December 2026".</summary>
+    public static string MonthYear(DateTime day) => day.ToString("MMMM yyyy", Culture);
+
+    /// <summary>A period of days: "14. – 20. Dez. 2026", "Dec 14 – Dec 20, 2026".</summary>
+    public static string DateRange(DateTime from, DateTime to)
+    {
+        if (from.Year != to.Year)
+        {
+            return $"{DayMonthYear(from)} – {DayMonthYear(to)}";
+        }
+
+        if (IsGerman && from.Month == to.Month)
+        {
+            return $"{from.ToString("%d", Culture)}. – {DayMonthYear(to)}";
+        }
+
+        return $"{DayMonth(from)} – {DayMonthYear(to)}";
+    }
+
+    // the culture's month-day pattern with the short month name ("MMMM d" → "MMM d"; en-DE "d MMMM" → "d MMM")
+    private static string EnglishDayMonth => Culture.DateTimeFormat.MonthDayPattern.Replace("MMMM", "MMM");
+
+    // the culture's long date without the weekday and with the short month name ("dddd, MMMM d, yyyy" → "MMM d, yyyy")
+    private static string EnglishDayMonthYear => Culture.DateTimeFormat.LongDatePattern.Replace("dddd, ", "").Replace("dddd ", "").Replace("MMMM", "MMM");
+
     /// <summary>"Heute, 13:47" / "Gestern, 13:47" / "12.11.2026, 13:47".</summary>
     public static string FormatDateTime(DateTimeOffset value)
     {
         var local = value.ToLocalTime();
         if (local.Date == DateTime.Today)
         {
-            return $"Heute, {local:HH:mm}";
+            return F("Heute, {0}", "Today, {0}", Time(local.DateTime));
         }
 
-        return local.Date == DateTime.Today.AddDays(-1) ? $"Gestern, {local:HH:mm}" : local.ToString("dd.MM.yyyy, HH:mm", German);
+        if (local.Date == DateTime.Today.AddDays(-1))
+        {
+            return F("Gestern, {0}", "Yesterday, {0}", Time(local.DateTime));
+        }
+
+        return IsGerman ? local.ToString("dd.MM.yyyy, HH:mm", Culture) : $"{local.DateTime.ToString("d", Culture)}, {Time(local.DateTime)}";
     }
 
     /// <summary>"Heute", "Morgen", "Gestern" or "Mo., 20. Jan.".</summary>
@@ -95,24 +163,24 @@ internal static class Ui
         var today = DateTime.Today;
         if (day.Date == today)
         {
-            return "Heute";
+            return T("Heute", "Today");
         }
 
         if (day.Date == today.AddDays(1))
         {
-            return "Morgen";
+            return T("Morgen", "Tomorrow");
         }
 
         if (day.Date == today.AddDays(-1))
         {
-            return "Gestern";
+            return T("Gestern", "Yesterday");
         }
 
-        return day.Year == today.Year ? day.ToString("ddd, d. MMM", German) : day.ToString("ddd, d. MMM yyyy", German);
+        return day.Year == today.Year ? $"{Weekday(day)}, {DayMonth(day)}" : $"{Weekday(day)}, {DayMonthYear(day)}";
     }
 
-    /// <summary>"Montag, 20. Januar 2025".</summary>
-    public static string LongDate(DateTime day) => day.ToString("dddd, d. MMMM yyyy", German);
+    /// <summary>"Montag, 20. Januar 2025", "Monday, January 20, 2025".</summary>
+    public static string LongDate(DateTime day) => IsGerman ? day.ToString("dddd, d. MMMM yyyy", Culture) : day.ToString("D", Culture);
 
     /// <summary>The time of an event: "08:00 – 09:00", "Ganztägig", "20.–22. Jan. (ganztägig)", "Mo 22:00 – Di 01:00".</summary>
     public static string TimeRange(CalendarEvent calendarEvent)
@@ -122,17 +190,17 @@ internal static class Ui
         if (calendarEvent.IsAllDay)
         {
             var lastDay = end.AddDays(-1);
-            return lastDay <= start ? "Ganztägig" : $"{start.ToString("d. MMM", German)} – {lastDay.ToString("d. MMM", German)} (ganztägig)";
+            return lastDay <= start ? T("Ganztägig", "All day") : F("{0} – {1} (ganztägig)", "{0} – {1} (all day)", DayMonth(start), DayMonth(lastDay));
         }
 
         if (end <= start)
         {
-            return start.ToString("HH:mm", German);
+            return Time(start);
         }
 
         return start.Date == end.Date || (end.TimeOfDay == TimeSpan.Zero && end.Date == start.Date.AddDays(1))
-            ? $"{start:HH:mm} – {end:HH:mm}"
-            : $"{start.ToString("ddd HH:mm", German)} – {end.ToString("ddd HH:mm", German)}";
+            ? $"{Time(start)} – {Time(end)}"
+            : $"{Weekday(start)} {Time(start)} – {Weekday(end)} {Time(end)}";
     }
 
     /// <summary>When it happens, said for a reminder: "in 10 Min.", "jetzt", "läuft seit 5 Min.", "heute ganztägig".</summary>
@@ -140,60 +208,81 @@ internal static class Ui
     {
         if (calendarEvent.IsAllDay)
         {
-            return calendarEvent.StartLocal.Date == now.LocalDateTime.Date ? "Heute, ganztägig" : $"{DayName(calendarEvent.StartLocal)}, ganztägig";
+            return calendarEvent.StartLocal.Date == now.LocalDateTime.Date ? T("Heute, ganztägig", "Today, all day") : F("{0}, ganztägig", "{0}, all day", DayName(calendarEvent.StartLocal));
         }
 
         var until = calendarEvent.Start - now;
         if (until.TotalSeconds > 59)
         {
-            return $"in {Duration(until)}";
+            return F("in {0}", "in {0}", Duration(until));
         }
 
         if (until.TotalSeconds > -60)
         {
-            return "beginnt jetzt";
+            return T("beginnt jetzt", "starts now");
         }
 
-        return calendarEvent.End > now ? $"läuft seit {Duration(-until)}" : "vorbei";
+        return calendarEvent.End > now ? F("läuft seit {0}", "started {0} ago", Duration(-until)) : T("vorbei", "over");
     }
 
-    /// <summary>"5 Min.", "1 Std. 20 Min.", "2 Tagen".</summary>
+    /// <summary>"5 Min.", "1 Std. 20 Min.", "2 Tagen" ("5 min", "1 hr 20 min", "2 days").</summary>
     public static string Duration(TimeSpan span)
     {
         if (span.TotalDays >= 1.5)
         {
-            return $"{Math.Round(span.TotalDays)} Tagen";
+            return F("{0} Tagen", "{0} days", Math.Round(span.TotalDays));
         }
 
         var minutes = (int)Math.Round(span.TotalMinutes);
         if (minutes < 60)
         {
-            return $"{Math.Max(1, minutes)} Min.";
+            return F("{0} Min.", "{0} min", Math.Max(1, minutes));
         }
 
         var hours = minutes / 60;
         var rest = minutes % 60;
-        return rest == 0 ? $"{hours} Std." : $"{hours} Std. {rest} Min.";
+        return rest == 0 ? F("{0} Std.", "{0} hr", hours) : F("{0} Std. {1} Min.", "{0} hr {1} min", hours, rest);
     }
 
     /// <summary>"10 Minuten vorher", "Zum Beginn", "1 Tag vorher".</summary>
     public static string ReminderText(int minutes) => minutes switch
     {
-        0 => "Zum Beginn",
-        1 => "1 Minute vorher",
-        < 60 => $"{minutes} Minuten vorher",
-        60 => "1 Stunde vorher",
-        < 1440 when minutes % 60 == 0 => $"{minutes / 60} Stunden vorher",
-        1440 => "1 Tag vorher",
-        _ when minutes % 1440 == 0 => $"{minutes / 1440} Tage vorher",
-        _ => $"{minutes} Minuten vorher",
+        0 => T("Zum Beginn", "At start time"),
+        1 => T("1 Minute vorher", "1 minute before"),
+        < 60 => F("{0} Minuten vorher", "{0} minutes before", minutes),
+        60 => T("1 Stunde vorher", "1 hour before"),
+        < 1440 when minutes % 60 == 0 => F("{0} Stunden vorher", "{0} hours before", minutes / 60),
+        1440 => T("1 Tag vorher", "1 day before"),
+        _ when minutes % 1440 == 0 => F("{0} Tage vorher", "{0} days before", minutes / 1440),
+        _ => F("{0} Minuten vorher", "{0} minutes before", minutes),
     };
 
-    /// <summary>ISO week number (KW).</summary>
-    public static int Week(DateTime day) => ISOWeek.GetWeekOfYear(day);
+    /// <summary>"KW 51" / "Week 51": the week number of the culture (ISO 8601 where the week starts on Monday and the first week has four days, as in Germany).</summary>
+    public static string WeekLabel(int week) => F("KW {0}", "Week {0}", week);
 
-    /// <summary>The Monday of the week of the day.</summary>
-    public static DateTime StartOfWeek(DateTime day) => day.Date.AddDays(-(((int)day.DayOfWeek + 6) % 7));
+    /// <summary>The week number of the culture: ISO 8601 where the week starts on Monday and the first week has four days (Germany), else the culture's rule (US: the week of 1 January, from Sunday).</summary>
+    public static int Week(DateTime day)
+    {
+        var format = Culture.DateTimeFormat;
+        return format.FirstDayOfWeek == DayOfWeek.Monday && format.CalendarWeekRule == CalendarWeekRule.FirstFourDayWeek
+            ? ISOWeek.GetWeekOfYear(day)
+            : Culture.Calendar.GetWeekOfYear(day, format.CalendarWeekRule, format.FirstDayOfWeek);
+    }
+
+    /// <summary>The first day of the week of the day (<see cref="FirstDayOfWeek"/>: Monday in Germany, Sunday in the US).</summary>
+    public static DateTime StartOfWeek(DateTime day) => day.Date.AddDays(-(((int)day.DayOfWeek - (int)FirstDayOfWeek + 7) % 7));
+
+    /// <summary>The Monday the work week (Monday to Friday) of the day's week starts on.</summary>
+    public static DateTime StartOfWorkWeek(DateTime day)
+    {
+        var start = StartOfWeek(day);
+        while (start.DayOfWeek != DayOfWeek.Monday)
+        {
+            start = start.AddDays(1);
+        }
+
+        return start;
+    }
 }
 
 /// <summary>The name and the modifier of the command key of the platform.</summary>

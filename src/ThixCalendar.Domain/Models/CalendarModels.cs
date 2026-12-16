@@ -91,9 +91,9 @@ public sealed record CalendarAccount
     public static string KindDisplayName(AccountKind kind) => kind switch
     {
         AccountKind.Microsoft => "Microsoft 365",
-        AccountKind.Google => "Google Kalender",
-        AccountKind.Ics => "ICS-Abo",
-        _ => "Eigene Kalender",
+        AccountKind.Google => T("Google Kalender", "Google Calendar"),
+        AccountKind.Ics => T("ICS-Abo", "ICS subscription"),
+        _ => T("Eigene Kalender", "Own calendars"),
     };
 }
 

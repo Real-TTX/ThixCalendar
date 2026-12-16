@@ -25,10 +25,10 @@
       <DockPanel>
         <controls:ActionBar DockPanel.Dock="Right">
           <Button x:Name="PrimaryButton" Theme="{StaticResource MatButton.Primary}" Click="OnPrimaryClick" IsDefault="True">
-            <controls:IconLabel x:Name="PrimaryLabel" Icon="download" Text="Installieren" />
+            <controls:IconLabel x:Name="PrimaryLabel" Icon="download" Text="{mat:T 'Installieren', 'Install'}" />
           </Button>
           <Button x:Name="CancelButton" Click="OnCancelClick" IsCancel="True">
-            <controls:IconLabel Icon="x" Text="Abbrechen" />
+            <controls:IconLabel Icon="x" Text="{mat:T 'Abbrechen', 'Cancel'}" />
           </Button>
         </controls:ActionBar>
         <TextBlock x:Name="VersionText" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Mat.TextMuted}" />
@@ -39,24 +39,24 @@
       <Grid Margin="28,22,28,20">
         <!-- Install / update -->
         <StackPanel x:Name="WelcomePage">
-          <TextBlock x:Name="WelcomeTitle" Text="Willkommen" Theme="{StaticResource MatText.SectionTitle}" FontSize="20" Margin="0,0,0,10" />
+          <TextBlock x:Name="WelcomeTitle" Text="{mat:T 'Willkommen', 'Welcome'}" Theme="{StaticResource MatText.SectionTitle}" FontSize="20" Margin="0,0,0,10" />
           <TextBlock x:Name="WelcomeText" TextWrapping="Wrap" Margin="0,0,0,16" LineHeight="21"
-                     Text="ThixCalendar zeigt deine Kalender aus Microsoft 365, Google und ICS-Abos zusammen und erinnert dich an jeden Termin – so, dass du keinen mehr verpasst. Es läuft im Infobereich der Taskleiste." />
+                     Text="{mat:T 'ThixCalendar zeigt deine Kalender aus Microsoft 365, Google und ICS-Abos zusammen und erinnert dich an jeden Termin – so, dass du keinen mehr verpasst. Es läuft im Infobereich der Taskleiste.', 'ThixCalendar shows your calendars from Microsoft 365, Google and ICS subscriptions together and reminds you of every event – so you never miss one again. It runs in the notification area of the taskbar.'}" />
           <Border x:Name="OptionsCard" Theme="{StaticResource MatCard}" Padding="18,2" Margin="0,0,0,14">
             <!-- The rows follow installer.json (SETUP-08): only offered options, each on as its default; file types are added in code. -->
             <StackPanel x:Name="OptionsPanel">
-              <mat:MatSettingRow x:Name="AutostartRow" Title="Bei der Windows-Anmeldung starten" Description="Im Infobereich, ohne Fenster – damit Erinnerungen immer kommen">
-                <ToggleSwitch x:Name="AutostartToggle" IsChecked="True" OnContent="" OffContent="" AutomationProperties.Name="Bei der Windows-Anmeldung starten" />
+              <mat:MatSettingRow x:Name="AutostartRow" Title="{mat:T 'Bei der Windows-Anmeldung starten', 'Start at Windows sign-in'}" Description="{mat:T 'Im Infobereich, ohne Fenster – damit Erinnerungen immer kommen', 'In the notification area, without a window – so reminders always come'}">
+                <ToggleSwitch x:Name="AutostartToggle" IsChecked="True" OnContent="" OffContent="" AutomationProperties.Name="{mat:T 'Bei der Windows-Anmeldung starten', 'Start at Windows sign-in'}" />
               </mat:MatSettingRow>
               <!-- "Anwendung ins Tray minimieren": title and description from TrayBehavior (the same words as Einstellungen and MatLauncher) -->
               <mat:MatSettingRow x:Name="TrayRow">
                 <ToggleSwitch x:Name="TrayToggle" IsChecked="True" OnContent="" OffContent="" />
               </mat:MatSettingRow>
-              <mat:MatSettingRow x:Name="DesktopRow" Title="Verknüpfung auf dem Desktop" Description="Ein Startmenü-Eintrag wird immer angelegt">
-                <ToggleSwitch x:Name="DesktopToggle" OnContent="" OffContent="" AutomationProperties.Name="Verknüpfung auf dem Desktop" />
+              <mat:MatSettingRow x:Name="DesktopRow" Title="{mat:T 'Verknüpfung auf dem Desktop', 'Shortcut on the desktop'}" Description="{mat:T 'Ein Startmenü-Eintrag wird immer angelegt', 'A Start menu entry is always created'}">
+                <ToggleSwitch x:Name="DesktopToggle" OnContent="" OffContent="" AutomationProperties.Name="{mat:T 'Verknüpfung auf dem Desktop', 'Shortcut on the desktop'}" />
               </mat:MatSettingRow>
-              <mat:MatSettingRow x:Name="AutoUpdateRow" Title="Updates automatisch installieren" Description="Neue Versionen ohne Rückfrage, ThixCalendar startet danach neu">
-                <ToggleSwitch x:Name="AutoUpdateToggle" IsChecked="True" OnContent="" OffContent="" AutomationProperties.Name="Updates automatisch installieren" />
+              <mat:MatSettingRow x:Name="AutoUpdateRow" Title="{mat:T 'Updates automatisch installieren', 'Install updates automatically'}" Description="{mat:T 'Neue Versionen ohne Rückfrage, ThixCalendar startet danach neu', 'New versions without asking, then ThixCalendar restarts'}">
+                <ToggleSwitch x:Name="AutoUpdateToggle" IsChecked="True" OnContent="" OffContent="" AutomationProperties.Name="{mat:T 'Updates automatisch installieren', 'Install updates automatically'}" />
               </mat:MatSettingRow>
             </StackPanel>
           </Border>
@@ -65,20 +65,20 @@
 
         <!-- Uninstall -->
         <StackPanel x:Name="ConfirmPage" IsVisible="False">
-          <TextBlock Text="ThixCalendar entfernen" Theme="{StaticResource MatText.SectionTitle}" FontSize="20" Margin="0,0,0,10" />
+          <TextBlock Text="{mat:T 'ThixCalendar entfernen', 'Remove ThixCalendar'}" Theme="{StaticResource MatText.SectionTitle}" FontSize="20" Margin="0,0,0,10" />
           <TextBlock TextWrapping="Wrap" Margin="0,0,0,16" LineHeight="21"
-                     Text="Programm, Startmenü-Eintrag, Desktop-Verknüpfung und Autostart werden entfernt. Deine Termine bei Microsoft 365 und Google bleiben unberührt." />
+                     Text="{mat:T 'Programm, Startmenü-Eintrag, Desktop-Verknüpfung und Autostart werden entfernt. Deine Termine bei Microsoft 365 und Google bleiben unberührt.', 'The program, Start menu entry, desktop shortcut and autostart are removed. Your events at Microsoft 365 and Google stay untouched.'}" />
           <Border Theme="{StaticResource MatCard}" Padding="18,2">
-            <mat:MatSettingRow Title="Auch meine Daten löschen" BorderThickness="0"
-                                 Description="Konten, lokale Kalender, Einstellungen und Protokolle auf diesem Computer. Ohne Haken bleiben sie für eine spätere Installation erhalten.">
-              <ToggleSwitch x:Name="DeleteDataToggle" OnContent="" OffContent="" AutomationProperties.Name="Auch meine Daten löschen" />
+            <mat:MatSettingRow Title="{mat:T 'Auch meine Daten löschen', 'Also delete my data'}" BorderThickness="0"
+                                 Description="{mat:T 'Konten, lokale Kalender, Einstellungen und Protokolle auf diesem Computer. Ohne Haken bleiben sie für eine spätere Installation erhalten.', 'Accounts, local calendars, settings and logs on this computer. Turned off, they are kept for a later installation.'}">
+              <ToggleSwitch x:Name="DeleteDataToggle" OnContent="" OffContent="" AutomationProperties.Name="{mat:T 'Auch meine Daten löschen', 'Also delete my data'}" />
             </mat:MatSettingRow>
           </Border>
         </StackPanel>
 
         <!-- Work in progress -->
         <StackPanel x:Name="ProgressPage" IsVisible="False">
-          <TextBlock x:Name="ProgressTitle" Text="Installiere …" Theme="{StaticResource MatText.SectionTitle}" FontSize="20" Margin="0,0,0,12" />
+          <TextBlock x:Name="ProgressTitle" Text="{mat:T 'Installiere …', 'Installing …'}" Theme="{StaticResource MatText.SectionTitle}" FontSize="20" Margin="0,0,0,12" />
           <ProgressBar x:Name="Progress" Height="4" MinHeight="4" IsIndeterminate="True" Margin="0,0,0,16" />
           <ItemsControl x:Name="StepList">
             <ItemsControl.ItemTemplate>
@@ -95,11 +95,11 @@
 
         <!-- Done -->
         <StackPanel x:Name="FinishPage" IsVisible="False">
-          <TextBlock x:Name="FinishTitle" Text="ThixCalendar ist bereit" Theme="{StaticResource MatText.SectionTitle}" FontSize="20" Margin="0,0,0,12" />
+          <TextBlock x:Name="FinishTitle" Text="{mat:T 'ThixCalendar ist bereit', 'ThixCalendar is ready'}" Theme="{StaticResource MatText.SectionTitle}" FontSize="20" Margin="0,0,0,12" />
           <controls:InfoBar x:Name="ResultBar" />
           <Border x:Name="StartCard" Theme="{StaticResource MatCard}" Padding="18,2">
-            <mat:MatSettingRow Title="ThixCalendar jetzt starten" BorderThickness="0">
-              <ToggleSwitch x:Name="StartToggle" IsChecked="True" OnContent="" OffContent="" AutomationProperties.Name="ThixCalendar jetzt starten" />
+            <mat:MatSettingRow Title="{mat:T 'ThixCalendar jetzt starten', 'Start ThixCalendar now'}" BorderThickness="0">
+              <ToggleSwitch x:Name="StartToggle" IsChecked="True" OnContent="" OffContent="" AutomationProperties.Name="{mat:T 'ThixCalendar jetzt starten', 'Start ThixCalendar now'}" />
             </mat:MatSettingRow>
           </Border>
         </StackPanel>

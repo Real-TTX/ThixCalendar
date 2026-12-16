@@ -50,11 +50,11 @@ internal sealed class CloudCalendarProvider(CalendarAccount account) : ICalendar
         }
         catch (HttpRequestException exception)
         {
-            throw new ProviderException("MatCloud ist nicht erreichbar – das Konto läuft über MatCloud, Änderungen gehen nur mit Verbindung.", inner: exception);
+            throw new ProviderException(T("MatCloud ist nicht erreichbar – das Konto läuft über MatCloud, Änderungen gehen nur mit Verbindung.", "MatCloud is not reachable – the account runs through MatCloud, changes only work with a connection."), inner: exception);
         }
         catch (TaskCanceledException exception) when (!cancellationToken.IsCancellationRequested)
         {
-            throw new ProviderException("MatCloud antwortet nicht (Zeitüberschreitung).", inner: exception);
+            throw new ProviderException(T("MatCloud antwortet nicht (Zeitüberschreitung).", "MatCloud is not answering (timeout)."), inner: exception);
         }
     }
 }

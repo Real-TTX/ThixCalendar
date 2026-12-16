@@ -17,7 +17,7 @@ public partial class AboutPage : UserControl, IRefreshable
         {
             "release" => "Release",
             "nightly" => "Nightly",
-            _ => "Lokaler Build",
+            _ => T("Lokaler Build", "Local build"),
         };
         BuildText.Text = AppInfo.BuildNumber > 0 ? $"#{AppInfo.BuildNumber}" : "–";
         SystemText.Text = $"{RuntimeInformation.OSDescription} ({UpdateService.PlatformKey}), .NET {Environment.Version}";
@@ -33,15 +33,15 @@ public partial class AboutPage : UserControl, IRefreshable
     {
         var result = UpdateService.LastResult;
         var available = result is { IsUpdateAvailable: true, Manifest: not null };
-        UpdateTitle.Text = available ? $"Version {result!.Manifest!.Version} ist verfügbar" : AppInfo.IsLocalBuild ? "Lokaler Build" : "Updates";
+        UpdateTitle.Text = available ? F("Version {0} ist verfügbar", "Version {0} is available", result!.Manifest!.Version) : AppInfo.IsLocalBuild ? T("Lokaler Build", "Local build") : "Updates";
         UpdateText.Text = available
-            ? "Installieren dauert nur einen Moment, Konten und Termine bleiben erhalten."
+            ? T("Installieren dauert nur einen Moment, Konten und Termine bleiben erhalten.", "Installing takes only a moment; accounts and events are kept.")
             : AppInfo.IsLocalBuild
-                ? "Ein lokaler Build bekommt keine Updates."
+                ? T("Ein lokaler Build bekommt keine Updates.", "A local build gets no updates.")
                 : result is null
-                    ? "Noch nicht geprüft."
-                    : $"{result.Message} Zuletzt geprüft: {(UpdateService.LastCheck is { } last ? Ui.FormatDateTime(last) : "–")}.";
-        UpdateLabel.Text = available ? "Update installieren …" : "Nach Updates suchen …";
+                    ? T("Noch nicht geprüft.", "Not checked yet.")
+                    : F("{0} Zuletzt geprüft: {1}.", "{0} Last checked: {1}.", result.Message, UpdateService.LastCheck is { } last ? Ui.FormatDateTime(last) : "–");
+        UpdateLabel.Text = available ? T("Update installieren …", "Install update …") : T("Nach Updates suchen …", "Check for updates …");
         UpdateButton.Theme = available ? Ui.Theme("MatButton.Primary") : null;
         UpdateIcon.Foreground = Ui.Brush(available ? "Mat.Accent" : "Mat.TextMuted");
     }

@@ -37,11 +37,11 @@ public static class SyncService
             var accounts = CalendarStore.LoadAccounts().Where(account => account.Kind != AccountKind.Local).ToList();
             var failed = accounts.Count(account => account.State == AccountState.Error);
             var signedOut = accounts.Count(account => account.State == AccountState.SignedOut);
-            var message = _isSyncing ? "Synchronisiere …"
-                : signedOut > 0 ? signedOut == 1 ? "Ein Konto ist abgemeldet" : $"{signedOut} Konten sind abgemeldet"
-                : failed > 0 ? failed == 1 ? "Ein Konto ist nicht erreichbar" : $"{failed} Konten sind nicht erreichbar"
-                : accounts.Count == 0 ? "Keine Online-Konten"
-                : _lastSync is { } last ? $"Synchronisiert {last.ToLocalTime():HH:mm}" : "Noch nicht synchronisiert";
+            var message = _isSyncing ? T("Synchronisiere …", "Syncing …")
+                : signedOut > 0 ? signedOut == 1 ? T("Ein Konto ist abgemeldet", "One account is signed out") : F("{0} Konten sind abgemeldet", "{0} accounts are signed out", signedOut)
+                : failed > 0 ? failed == 1 ? T("Ein Konto ist nicht erreichbar", "One account is not reachable") : F("{0} Konten sind nicht erreichbar", "{0} accounts are not reachable", failed)
+                : accounts.Count == 0 ? T("Keine Online-Konten", "No online accounts")
+                : _lastSync is { } last ? F("Synchronisiert {0:t}", "Synced {0:t}", last.ToLocalTime()) : T("Noch nicht synchronisiert", "Not synced yet");
             return new SyncStatus(_isSyncing, _lastSync, failed, signedOut, message);
         }
     }
@@ -107,7 +107,7 @@ public static class SyncService
 
             if (AccessPolicy.AreOnlineAccountsDisabled)
             {
-                Record(account, AccountState.Error, "Online-Konten sind durch eine Richtlinie deaktiviert.");
+                Record(account, AccountState.Error, T("Online-Konten sind durch eine Richtlinie deaktiviert.", "Online accounts are turned off by a policy."));
                 return;
             }
 

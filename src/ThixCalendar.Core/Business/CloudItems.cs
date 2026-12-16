@@ -484,7 +484,7 @@ internal static class CloudItems
                     ? updated with { State = AccountState.Ok, LastError = "" }
                     : AccountService.HasSignIn(existing) || existing.Kind == AccountKind.Ics
                         ? updated with { State = AccountState.Ok, LastError = "" }
-                        : updated with { State = AccountState.SignedOut, LastError = "Läuft wieder über die Computer – auf diesem Computer noch nicht angemeldet: „Neu anmelden“." };
+                        : updated with { State = AccountState.SignedOut, LastError = T("Läuft wieder über die Computer – auf diesem Computer noch nicht angemeldet: „Neu anmelden“.", "Runs on the computers again – not signed in on this computer yet: “Sign in again”.") };
             }
 
             if (updated != existing)
@@ -511,7 +511,7 @@ internal static class CloudItems
             SyncId = syncId,
             SyncMode = cloud ? AccountSyncMode.Cloud : AccountSyncMode.Computers,
             State = cloud ? AccountState.Ok : online ? AccountState.SignedOut : data.Kind == AccountKind.Local ? AccountState.Ok : AccountState.New,
-            LastError = online && !cloud ? "Auf diesem Computer noch nicht angemeldet – „Neu anmelden“." : "",
+            LastError = online && !cloud ? T("Auf diesem Computer noch nicht angemeldet – „Neu anmelden“.", "Not signed in on this computer yet – “Sign in again”.") : "",
         });
         Log.Info($"Account of kind {data.Kind} added (MatCloud{(cloud ? ", kept in step by MatCloud" : "")})");
         if (data.Kind == AccountKind.Ics && !cloud)
@@ -684,9 +684,9 @@ internal static class CloudItems
         var (state, error) = data.State switch
         {
             CalendarCloudState.Ready => (AccountState.Ok, ""),
-            CalendarCloudState.Connecting => (AccountState.Ok, "MatCloud gleicht zum ersten Mal ab …"),
-            CalendarCloudState.SignInRequired => (AccountState.SignedOut, "MatCloud braucht eine neue Anmeldung: „Neu anmelden“ (hier oder im Browser unter Kalender › Konten)."),
-            _ => (AccountState.Error, data.Problem.Length > 0 ? "MatCloud: " + data.Problem : "MatCloud konnte nicht abgleichen."),
+            CalendarCloudState.Connecting => (AccountState.Ok, T("MatCloud gleicht zum ersten Mal ab …", "MatCloud is syncing for the first time …")),
+            CalendarCloudState.SignInRequired => (AccountState.SignedOut, T("MatCloud braucht eine neue Anmeldung: „Neu anmelden“ (hier oder im Browser unter Kalender › Konten).", "MatCloud needs a new sign-in: “Sign in again” (here or in the browser under Calendar › Accounts).")),
+            _ => (AccountState.Error, data.Problem.Length > 0 ? "MatCloud: " + data.Problem : T("MatCloud konnte nicht abgleichen.", "MatCloud could not sync.")),
         };
         var updated = account with { State = state, LastError = error, LastSync = data.LastSync ?? account.LastSync };
         if (updated != account)

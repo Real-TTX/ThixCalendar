@@ -34,7 +34,7 @@ internal static class EventVisuals
         var content = new StackPanel { Spacing = 1 };
         if (compact)
         {
-            title.Text = $"{calendarEvent.Title}, {calendarEvent.StartLocal:HH:mm}";
+            title.Text = $"{calendarEvent.Title}, {Ui.Time(calendarEvent.StartLocal)}";
             content.Children.Add(title);
         }
         else
@@ -100,7 +100,7 @@ internal static class EventVisuals
         else
         {
             var dot = new Ellipse { Width = 7, Height = 7, Fill = Ui.SolidBrush(item.Calendar.Color), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
-            var time = new TextBlock { Text = calendarEvent.StartLocal.ToString("HH:mm"), FontSize = 12, Foreground = Ui.Brush("Mat.TextMuted"), Margin = new Thickness(0, 0, 5, 0), VerticalAlignment = VerticalAlignment.Center };
+            var time = new TextBlock { Text = Ui.Time(calendarEvent.StartLocal), FontSize = 12, Foreground = Ui.Brush("Mat.TextMuted"), Margin = new Thickness(0, 0, 5, 0), VerticalAlignment = VerticalAlignment.Center };
             var title = new TextBlock { Text = calendarEvent.Title, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
             DockPanel.SetDock(dot, Dock.Left);
             DockPanel.SetDock(time, Dock.Left);
@@ -131,7 +131,7 @@ internal static class EventVisuals
             lines.Children.Add(new TextBlock { Text = $"Online: {MeetingLinks.ServiceName(calendarEvent.MeetingUrl)}", FontSize = 12.5 });
         }
 
-        var status = calendarEvent.IsDeclined ? " · abgelehnt" : calendarEvent.Response == ResponseStatus.Tentative ? " · mit Vorbehalt" : calendarEvent.Response == ResponseStatus.NotResponded ? " · nicht beantwortet" : "";
+        var status = calendarEvent.IsDeclined ? T(" · abgelehnt", " · declined") : calendarEvent.Response == ResponseStatus.Tentative ? T(" · mit Vorbehalt", " · tentative") : calendarEvent.Response == ResponseStatus.NotResponded ? T(" · nicht beantwortet", " · not answered") : "";
         lines.Children.Add(new TextBlock { Text = $"{item.Calendar.Name} · {item.Account.Name}{status}", FontSize = 12, Opacity = 0.7 });
         return lines;
     }

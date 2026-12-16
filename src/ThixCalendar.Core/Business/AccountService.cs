@@ -55,7 +55,7 @@ public static class AccountService
     public static async Task<CalendarAccount> SetSyncModeAsync(long accountId, AccountSyncMode mode, CancellationToken cancellationToken = default)
     {
         AccessPolicy.EnsureConfigurationEditable();
-        var account = Get(accountId) ?? throw new BusinessException("Dieses Konto gibt es nicht mehr.");
+        var account = Get(accountId) ?? throw new BusinessException(T("Dieses Konto gibt es nicht mehr.", "This account no longer exists."));
         if (account.Kind == AccountKind.Local || account.SyncMode == mode)
         {
             return account;
@@ -65,7 +65,7 @@ public static class AccountService
         {
             if (!CloudService.IsConnected || AccessPolicy.IsCloudDisabled)
             {
-                throw new BusinessException("Dafür muss ThixCalendar mit MatCloud verbunden sein (Einstellungen › Cloud).");
+                throw new BusinessException(T("Dafür muss ThixCalendar mit MatCloud verbunden sein (Einstellungen › Cloud).", "ThixCalendar must be connected to MatCloud for this (Settings › Cloud)."));
             }
 
             EnsureHandOverPossible(account);
@@ -96,7 +96,7 @@ public static class AccountService
             {
                 SyncMode = AccountSyncMode.Computers,
                 State = signedIn ? AccountState.Ok : AccountState.SignedOut,
-                LastError = signedIn ? "" : "Läuft wieder über die Computer – auf diesem Computer noch nicht angemeldet: „Neu anmelden“.",
+                LastError = signedIn ? "" : T("Läuft wieder über die Computer – auf diesem Computer noch nicht angemeldet: „Neu anmelden“.", "Runs on the computers again – not signed in on this computer yet: “Sign in again”."),
             });
             if (signedIn)
             {
@@ -110,12 +110,12 @@ public static class AccountService
     }
 
     /// <summary>A calendar that lives only on this computer (no account anywhere needed).</summary>
-    public static CalendarAccount AddLocal(string name, string calendarName = "Kalender")
+    public static CalendarAccount AddLocal(string name, string? calendarName = null)
     {
         AccessPolicy.EnsureConfigurationEditable();
         var accountName = RequireName(name);
         var account = Insert(new CalendarAccount { Kind = AccountKind.Local, Name = accountName, State = AccountState.Ok, LastSync = DateTimeOffset.Now });
-        AddLocalCalendar(account.Id, calendarName);
+        AddLocalCalendar(account.Id, calendarName ?? T("Kalender", "Calendar"));
         return account;
     }
 
@@ -123,16 +123,16 @@ public static class AccountService
     public static CalendarInfo AddLocalCalendar(long accountId, string name)
     {
         AccessPolicy.EnsureConfigurationEditable();
-        var account = Get(accountId) ?? throw new BusinessException("Dieses Konto gibt es nicht mehr.");
+        var account = Get(accountId) ?? throw new BusinessException(T("Dieses Konto gibt es nicht mehr.", "This account no longer exists."));
         if (account.Kind != AccountKind.Local)
         {
-            throw new BusinessException("Kalender eines Online-Kontos legst du bei seinem Anbieter an; sie erscheinen beim nächsten Abgleich.");
+            throw new BusinessException(T("Kalender eines Online-Kontos legst du bei seinem Anbieter an; sie erscheinen beim nächsten Abgleich.", "You create the calendars of an online account at its provider; they appear with the next sync."));
         }
 
         var calendarName = name.Trim();
         if (calendarName.Length == 0)
         {
-            throw new BusinessException("Bitte gib dem Kalender einen Namen.", nameof(CalendarInfo.Name));
+            throw new BusinessException(T("Bitte gib dem Kalender einen Namen.", "Please give the calendar a name."), nameof(CalendarInfo.Name));
         }
 
         var count = CalendarStore.LoadCalendars().Count;
@@ -154,16 +154,16 @@ public static class AccountService
     public static void DeleteLocalCalendar(long calendarId)
     {
         AccessPolicy.EnsureConfigurationEditable();
-        var calendar = CalendarStore.LoadCalendars().FirstOrDefault(item => item.Id == calendarId) ?? throw new BusinessException("Diesen Kalender gibt es nicht mehr.");
+        var calendar = CalendarStore.LoadCalendars().FirstOrDefault(item => item.Id == calendarId) ?? throw new BusinessException(T("Diesen Kalender gibt es nicht mehr.", "This calendar no longer exists."));
         var account = Get(calendar.AccountId)!;
         if (account.Kind != AccountKind.Local)
         {
-            throw new BusinessException("Kalender eines Online-Kontos entfernst du bei seinem Anbieter.");
+            throw new BusinessException(T("Kalender eines Online-Kontos entfernst du bei seinem Anbieter.", "You remove the calendars of an online account at its provider."));
         }
 
         if (CalendarsOf(account.Id).Count <= 1)
         {
-            throw new BusinessException("Ein Konto auf diesem Computer behält mindestens einen Kalender – entferne sonst das Konto.");
+            throw new BusinessException(T("Ein Konto auf diesem Computer behält mindestens einen Kalender – entferne sonst das Konto.", "An account on this computer keeps at least one calendar – remove the account instead."));
         }
 
         CalendarStore.DeleteCalendar(calendarId);
@@ -209,16 +209,16 @@ public static class AccountService
     public static async Task<CalendarAccount> ReconnectAsync(long accountId, Action<string> openBrowser, CancellationToken cancellationToken = default)
     {
         AccessPolicy.EnsureOnlineAccountsAllowed();
-        var account = Get(accountId) ?? throw new BusinessException("Dieses Konto gibt es nicht mehr.");
+        var account = Get(accountId) ?? throw new BusinessException(T("Dieses Konto gibt es nicht mehr.", "This account no longer exists."));
         if (!account.IsOnline)
         {
-            throw new BusinessException("Nur Microsoft- und Google-Konten melden sich an.");
+            throw new BusinessException(T("Nur Microsoft- und Google-Konten melden sich an.", "Only Microsoft and Google accounts sign in."));
         }
 
         var (tokens, userName) = await SignInAsync(account.Kind, openBrowser, cancellationToken);
         if (account.UserName.Length > 0 && userName.Length > 0 && !string.Equals(account.UserName, userName, StringComparison.OrdinalIgnoreCase))
         {
-            throw new BusinessException($"Du hast dich als {userName} angemeldet – dieses Konto gehört zu {account.UserName}. Für ein anderes Konto: „Konto hinzufügen“.");
+            throw new BusinessException(F("Du hast dich als {0} angemeldet – dieses Konto gehört zu {1}. Für ein anderes Konto: „Konto hinzufügen“.", "You signed in as {0} – this account belongs to {1}. For another account: “Add account”.", userName, account.UserName));
         }
 
         StoreTokens(account, tokens);
@@ -238,7 +238,7 @@ public static class AccountService
     public static CalendarAccount Rename(long accountId, string name)
     {
         AccessPolicy.EnsureConfigurationEditable();
-        var account = Get(accountId) ?? throw new BusinessException("Dieses Konto gibt es nicht mehr.");
+        var account = Get(accountId) ?? throw new BusinessException(T("Dieses Konto gibt es nicht mehr.", "This account no longer exists."));
         var renamed = account with { Name = RequireName(name) };
         CalendarStore.UpdateAccount(renamed);
         CalendarService.RaiseChanged();
@@ -250,7 +250,7 @@ public static class AccountService
     {
         AccessPolicy.EnsureConfigurationEditable();
         AccessPolicy.EnsureOnlineAccountsAllowed();
-        var account = Get(accountId) ?? throw new BusinessException("Dieses Konto gibt es nicht mehr.");
+        var account = Get(accountId) ?? throw new BusinessException(T("Dieses Konto gibt es nicht mehr.", "This account no longer exists."));
         var address = ValidateIcsUrl(url);
         if (address == account.Url)
         {
@@ -275,7 +275,7 @@ public static class AccountService
     public static void Remove(long accountId)
     {
         AccessPolicy.EnsureConfigurationEditable();
-        var account = Get(accountId) ?? throw new BusinessException("Dieses Konto gibt es nicht mehr.");
+        var account = Get(accountId) ?? throw new BusinessException(T("Dieses Konto gibt es nicht mehr.", "This account no longer exists."));
         TokenStore.Delete(TokenKey(account.Id));
         AccessTokens.TryRemove(account.Id, out _);
         CalendarStore.DeleteAccount(account.Id);
@@ -334,9 +334,9 @@ public static class AccountService
                 return cached.Token;
             }
 
-            var account = Get(accountId) ?? throw new ProviderException("Dieses Konto gibt es nicht mehr.");
+            var account = Get(accountId) ?? throw new ProviderException(T("Dieses Konto gibt es nicht mehr.", "This account no longer exists."));
             var refreshToken = TokenStore.Read(TokenKey(account.Id), account.ProtectedToken)
-                               ?? throw new ProviderException("Die Anmeldung fehlt – bitte neu anmelden.", isSignInExpired: true);
+                               ?? throw new ProviderException(T("Die Anmeldung fehlt – bitte neu anmelden.", "The sign-in is missing – please sign in again."), isSignInExpired: true);
             var tokens = await OAuthClient.RefreshAsync(Profile(account.Kind), refreshToken, cancellationToken);
             if (tokens.RefreshToken is { Length: > 0 } rotated && rotated != refreshToken)
             {
@@ -359,7 +359,7 @@ public static class AccountService
         var (tokens, userName) = await SignInAsync(kind, openBrowser, cancellationToken);
         if (userName.Length > 0 && List().Any(existing => existing.Kind == kind && string.Equals(existing.UserName, userName, StringComparison.OrdinalIgnoreCase)))
         {
-            throw new BusinessException($"{userName} ist bereits verbunden.");
+            throw new BusinessException(F("{0} ist bereits verbunden.", "{0} is already connected.", userName));
         }
 
         var account = Insert(new CalendarAccount
@@ -417,7 +417,7 @@ public static class AccountService
     {
         if (account.IsOnline && !UsesBuiltInRegistration(account.Kind))
         {
-            throw new BusinessException("Mit einer eigenen App-Registrierung (Einstellungen › Erweitert) kann MatCloud das Konto nicht übernehmen – es bleibt auf den Computern.");
+            throw new BusinessException(T("Mit einer eigenen App-Registrierung (Einstellungen › Erweitert) kann MatCloud das Konto nicht übernehmen – es bleibt auf den Computern.", "With your own app registration (Settings › Advanced) MatCloud cannot take over the account – it stays on the computers."));
         }
     }
 
@@ -436,11 +436,11 @@ public static class AccountService
         }
         catch (CloudException exception)
         {
-            throw new BusinessException("MatCloud hat das Konto nicht übernommen: " + exception.Message);
+            throw new BusinessException(T("MatCloud hat das Konto nicht übernommen: ", "MatCloud did not take over the account: ") + exception.Message);
         }
         catch (HttpRequestException)
         {
-            throw new BusinessException("MatCloud ist nicht erreichbar – das Konto bleibt vorerst auf den Computern.");
+            throw new BusinessException(T("MatCloud ist nicht erreichbar – das Konto bleibt vorerst auf den Computern.", "MatCloud is not reachable – the account stays on the computers for now."));
         }
 
         if (account.IsOnline)
@@ -459,8 +459,8 @@ public static class AccountService
         if (!IsConfigured(kind))
         {
             throw new BusinessException(kind == AccountKind.Microsoft
-                ? "In dieser ThixCalendar-Version ist die Anmeldung bei Microsoft noch nicht hinterlegt (App-Registrierung des Herausgebers, siehe docs/APP-REGISTRIERUNG.md). Administratoren können eine eigene unter Einstellungen › Erweitert eintragen."
-                : "In dieser ThixCalendar-Version ist die Anmeldung bei Google noch nicht hinterlegt (App-Registrierung des Herausgebers, siehe docs/APP-REGISTRIERUNG.md). Administratoren können eine eigene unter Einstellungen › Erweitert eintragen.");
+                ? T("In dieser ThixCalendar-Version ist die Anmeldung bei Microsoft noch nicht hinterlegt (App-Registrierung des Herausgebers, siehe docs/APP-REGISTRIERUNG.md). Administratoren können eine eigene unter Einstellungen › Erweitert eintragen.", "This ThixCalendar version has no sign-in for Microsoft yet (the publisher’s app registration, see docs/APP-REGISTRIERUNG.md). Administrators can enter their own under Settings › Advanced.")
+                : T("In dieser ThixCalendar-Version ist die Anmeldung bei Google noch nicht hinterlegt (App-Registrierung des Herausgebers, siehe docs/APP-REGISTRIERUNG.md). Administratoren können eine eigene unter Einstellungen › Erweitert eintragen.", "This ThixCalendar version has no sign-in for Google yet (the publisher’s app registration, see docs/APP-REGISTRIERUNG.md). Administrators can enter their own under Settings › Advanced."));
         }
 
         var profile = Profile(kind);
@@ -471,7 +471,7 @@ public static class AccountService
                 : await OAuthClient.SignInAsync(profile, openBrowser, cancellationToken);
             if (tokens.RefreshToken is not { Length: > 0 })
             {
-                throw new BusinessException($"{profile.ProviderName} hat keinen dauerhaften Zugang erteilt (kein Refresh-Token). Bitte erneut versuchen.");
+                throw new BusinessException(F("{0} hat keinen dauerhaften Zugang erteilt (kein Refresh-Token). Bitte erneut versuchen.", "{0} did not grant lasting access (no refresh token). Please try again.", profile.ProviderName));
             }
 
             var claims = OAuthClient.ReadIdToken(tokens.IdToken);
@@ -522,10 +522,10 @@ public static class AccountService
         var text = name.Trim();
         if (text.Length == 0)
         {
-            throw new BusinessException("Bitte gib dem Konto einen Namen.", nameof(CalendarAccount.Name));
+            throw new BusinessException(T("Bitte gib dem Konto einen Namen.", "Please give the account a name."), nameof(CalendarAccount.Name));
         }
 
-        return text.Length > 80 ? throw new BusinessException("Der Name ist zu lang (höchstens 80 Zeichen).", nameof(CalendarAccount.Name)) : text;
+        return text.Length > 80 ? throw new BusinessException(T("Der Name ist zu lang (höchstens 80 Zeichen).", "The name is too long (80 characters at most)."), nameof(CalendarAccount.Name)) : text;
     }
 
     private static string ValidateIcsUrl(string url)
@@ -533,7 +533,7 @@ public static class AccountService
         var address = IcsProvider.NormalizeUrl(url);
         if (!Uri.TryCreate(address, UriKind.Absolute, out var uri) || uri.Scheme is not ("https" or "http"))
         {
-            throw new BusinessException("Bitte gib die Adresse des Kalenders ein (https://… oder webcal://…).", nameof(CalendarAccount.Url));
+            throw new BusinessException(T("Bitte gib die Adresse des Kalenders ein (https://… oder webcal://…).", "Please enter the address of the calendar (https://… or webcal://…)."), nameof(CalendarAccount.Url));
         }
 
         return address;
