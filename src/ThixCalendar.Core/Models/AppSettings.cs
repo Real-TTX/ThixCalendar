@@ -21,6 +21,9 @@ public sealed record AppSettings
 {
     public ThemeChoice Theme { get; init; } = ThemeChoice.System;
 
+    /// <summary>The setting Sprache: "de", "en" or null = like the system (MatDesign docs/LANGUAGES.md); it takes effect at the next start and stays on this computer (never in MatCloud).</summary>
+    public string? Language { get; init; }
+
     public CalendarViewMode ViewMode { get; init; } = CalendarViewMode.Week;
 
     /// <summary>The hour the day and week view scroll to (the working day).</summary>

@@ -18,6 +18,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Using Include="ThixCalendar.Core.Infrastructure.CoreLanguage" Static="true" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="ThixCalendar.Tests" />
     <InternalsVisibleTo Include="ThixCalendar" />
   </ItemGroup>

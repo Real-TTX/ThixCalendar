@@ -61,8 +61,8 @@ public partial class App : Application
     {
         AvaloniaXamlLoader.Load(this);
 
-        // ThixCalendar speaks German, the texts of MatDesktop (title bar, menu, tray, setup) too.
-        MatText.Language = "de";
+        // German or English (the system, or the setting Sprache): MatDesktop’s texts, the windows, the core library and the domain package follow this one choice.
+        ApplyLanguage(LanguageForTests ?? SettingsService.Get().Language);
         MatTheme.Install(this, new MatThemeOptions(Accent, AccentText: AccentText) { Icon = Ui.AppIcon });
         // the menu of the program on macOS: "Über ThixCalendar" opens About, "Einstellungen …" the settings (both in the main window, shown first)
         MatAppMenu.Install(this, "ThixCalendar",
@@ -259,6 +259,26 @@ public partial class App : Application
         if (await Task.Run(() => CloudService.ConnectFromLauncherAsync()) is { } account)
         {
             Ui.Post(() => _trayIcon?.ShowNotification("Mit der MatCloud verbunden", $"ThixCalendar gleicht deine Kalender jetzt mit der MatCloud ab (Konto {account}, angemeldet von MatLauncher)."));
+        }
+    }
+
+    /// <summary>The language the tests run in, whatever the system and the settings say (set before the test app starts; else an English runner of CI starts the app in English).</summary>
+    internal static string? LanguageForTests { get; set; }
+
+    /// <summary>Sets the language of the process (null = the system) and of the domain package; at the start, and in the tests and the self test.</summary>
+    public static string ApplyLanguage(string? setting)
+    {
+        var language = MatLanguage.Apply(setting);
+        ThixCalendar.Domain.Languages.Current = language;
+        return language;
+    }
+
+    /// <summary>"Jetzt neu starten" of the setting Sprache: a new process waits for this one, which ends as Beenden does.</summary>
+    public void Restart()
+    {
+        if (MatRestart.Start())
+        {
+            ExitApplication();
         }
     }
 

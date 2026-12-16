@@ -55,6 +55,8 @@ public partial class SettingsPage : UserControl, IRefreshable
         TrayRow.Description = TrayBehavior.Description;
         TraySwitch.IsCheckedChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { MinimizeToTray = TraySwitch.IsChecked == true }));
         ThemeChoice.SelectionChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { Theme = (ThemeChoice)Math.Max(0, ThemeChoice.SelectedIndex) }));
+        LanguageRow.LanguageChanged += (_, language) => Apply(() => SettingsService.Update(settings => settings with { Language = language }));
+        LanguageRow.RestartRequested += (_, _) => App.Instance.Restart();
         DayStartChoice.SelectionChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { DayStartHour = Math.Max(0, DayStartChoice.SelectedIndex) }));
         ViewChoice.SelectionChanged += (_, _) => Apply(() => SettingsService.Remember(settings => settings with { ViewMode = (CalendarViewMode)Math.Max(0, ViewChoice.SelectedIndex) }));
         LeadChoice.SelectionChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { DefaultReminderMinutes = SettingsService.ReminderChoices[Math.Max(0, LeadChoice.SelectedIndex)] }));
@@ -113,6 +115,7 @@ public partial class SettingsPage : UserControl, IRefreshable
             TraySwitch.IsChecked = settings.MinimizeToTray;
             TraySwitch.IsEnabled = !locked;
             ThemeChoice.SelectedIndex = (int)settings.Theme;
+            LanguageRow.Show(settings.Language);
             DayStartChoice.SelectedIndex = Math.Clamp(settings.DayStartHour, 0, 12);
             ViewChoice.SelectedIndex = (int)settings.ViewMode;
             LeadChoice.SelectedIndex = Math.Max(0, SettingsService.ReminderChoices.ToList().IndexOf(settings.DefaultReminderMinutes));
@@ -124,7 +127,7 @@ public partial class SettingsPage : UserControl, IRefreshable
             MissedChoice.SelectedIndex = Math.Max(0, Array.IndexOf(MissedChoices, settings.MissedReminderMinutes));
             DeclinedSwitch.IsChecked = settings.SkipDeclined;
             IntervalChoice.SelectedIndex = Math.Max(0, SettingsService.SyncIntervalChoices.ToList().IndexOf(settings.SyncIntervalMinutes));
-            foreach (var control in new Control[] { ThemeChoice, DayStartChoice, LeadChoice, AtStartSwitch, CenteredSwitch, SoundSwitch, RepeatChoice, AllDayChoice, MissedChoice, DeclinedSwitch, IntervalChoice, MicrosoftClientBox, GoogleClientBox, GoogleSecretBox })
+            foreach (var control in new Control[] { ThemeChoice, LanguageRow, DayStartChoice, LeadChoice, AtStartSwitch, CenteredSwitch, SoundSwitch, RepeatChoice, AllDayChoice, MissedChoice, DeclinedSwitch, IntervalChoice, MicrosoftClientBox, GoogleClientBox, GoogleSecretBox })
             {
                 control.IsEnabled = !locked;
             }

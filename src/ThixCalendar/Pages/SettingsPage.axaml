@@ -24,6 +24,7 @@
             <mat:MatSettingRow Title="Erscheinungsbild" Description="Hell, dunkel oder wie das System.">
               <ComboBox x:Name="ThemeChoice" MinWidth="170" AutomationProperties.Name="Erscheinungsbild" />
             </mat:MatSettingRow>
+            <mat:MatLanguageRow x:Name="LanguageRow" />
             <mat:MatSettingRow Title="Tag beginnt um" Description="Bis hierhin rollt die Tages- und Wochenansicht beim Öffnen.">
               <ComboBox x:Name="DayStartChoice" MinWidth="170" AutomationProperties.Name="Tag beginnt um" />
             </mat:MatSettingRow>

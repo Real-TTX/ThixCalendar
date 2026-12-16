@@ -13,6 +13,9 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        // "Jetzt neu starten" of the setting Sprache: wait until the old process has ended, so this one is the first instance.
+        args = MatDesktop.MatRestart.WaitForPrevious(args);
+
         // First of all: no error ends ThixCalendar without a report (and on Windows a message box).
         ThixCalendar.Core.Infrastructure.ProblemReports.Install(showMessageBox: !args.Contains(SelfTest.Argument));
 
