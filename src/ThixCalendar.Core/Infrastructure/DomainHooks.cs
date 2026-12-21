@@ -6,7 +6,9 @@ namespace ThixCalendar.Core.Infrastructure;
 /// </summary>
 internal static class DomainHooks
 {
+#pragma warning disable CA2255 // the domain package must speak as this app before any provider is asked
     [System.Runtime.CompilerServices.ModuleInitializer]
+#pragma warning restore CA2255
     internal static void Connect()
     {
         ProviderHttp.UserAgent = $"ThixCalendar/{AppInfo.BuildNumber}";
