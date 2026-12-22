@@ -46,7 +46,7 @@ public partial class SettingsPage
         {
             if (string.IsNullOrEmpty(ServerUrlBox.Text))
             {
-                ServerUrlBox.Text = cloud.ServerUrl;
+                ServerUrlBox.Text = cloud.ServerUrl.Length > 0 ? cloud.ServerUrl : CloudService.DefaultServerUrl;
             }
 
             if (string.IsNullOrEmpty(UserNameBox.Text))
@@ -66,6 +66,7 @@ public partial class SettingsPage
         DefaultSyncModeBox.SelectedIndex = SettingsService.Get().DefaultSyncMode == AccountSyncMode.Computers ? 1 : 0;
         DefaultSyncModeBox.IsEnabled = !AccessPolicy.IsConfigurationLocked;
         _showingDefaultMode = false;
+        ServerUrlBox.Text = cloud.ServerUrl; // not shown now: after signing out the sign-in starts with it
         CloudServerText.Text = cloud.ServerUrl;
         CloudAccountText.Text = cloud.DisplayName.Length > 0 && cloud.DisplayName != cloud.UserName ? $"{cloud.DisplayName} ({cloud.UserName})" : cloud.UserName;
         CloudDeviceText.Text = cloud.DeviceName;
