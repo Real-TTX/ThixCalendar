@@ -26,6 +26,8 @@ internal static class Program
                 Path.Combine(Path.GetTempPath(), "thixcalendar-self-test", Guid.NewGuid().ToString("N")));
         }
 
+        // A Mac opens no window while its display sleeps (Avalonia cannot start): the start waits until somebody wakes it.
+        MatDesktop.MatDisplay.WaitUntilOn(args);
         return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args, ShutdownMode.OnExplicitShutdown);
     }
 
