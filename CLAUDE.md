@@ -20,7 +20,7 @@ no sign-in, get the events from MatCloud and change them through it; **MatLaunch
 (`../ThixLauncher`, its catalog `AppCatalog`) installs ThixCalendar and hands over its MatCloud sign-in.
 The sign-in at MatCloud starts with `https://matcloud.info` (`CloudService.DefaultServerUrl`) while no cloud was used yet; the address used before stays, also after signing out.
 
-Stack: **.NET 10**, C#. **Avalonia 11.3** with **MatDesktop 0.6.3** (the desktop toolkit of MatDesign: Fluent in the colours of
+Stack: **.NET 10**, C#. **Avalonia 11.3** with **MatDesktop 0.6.4** (the desktop toolkit of MatDesign: Fluent in the colours of
 the tokens, title bar, menu, tray, setup window), SQLite (Microsoft.Data.Sqlite), Ical.Net (ICS + recurrences), SkiaSharp
 (tray badge). The desktop app follows MatDesign's rules DESK, TRAY and SETUP (MatDesign docs/DESKTOP.md).
 
