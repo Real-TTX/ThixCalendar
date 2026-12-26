@@ -269,11 +269,15 @@ public partial class MainWindow : MatWindow
         (previous as IRefreshable)?.Refresh();
     }
 
+    /// <summary>The person closes the window. Not so when ThixCalendar ends, and when the system logs off or restarts: a window that stays open would refuse that for the whole computer.</summary>
+    internal static bool HidesInsteadOfClosing(WindowCloseReason reason, bool isExiting) =>
+        !isExiting && reason is not (WindowCloseReason.ApplicationShutdown or WindowCloseReason.OSShutdown);
+
     protected override void OnClosing(WindowClosingEventArgs e)
     {
         // Alt+F4 (Cmd+W) only hides as well: reminders keep coming from the tray / menu bar – unless "Anwendung ins Tray minimieren" is
         // off: then ThixCalendar ends.
-        if (!IsExiting)
+        if (HidesInsteadOfClosing(e.CloseReason, IsExiting))
         {
             e.Cancel = true;
             CloseToTrayOrExit();
