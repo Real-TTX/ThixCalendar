@@ -2,16 +2,19 @@ using ThixCalendar.Core.Business;
 
 namespace ThixCalendar.Tests;
 
-/// <summary>ThixMail finds ThixCalendar by a name both know (MailReminders in ThixOffice, whose tests hold the same names).</summary>
+/// <summary>ThixMail finds ThixCalendar by a name both know (MailReminders in ThixOffice), on Linux by its program.</summary>
 public sealed class RunningSignTests
 {
     [Fact]
-    public void ThixMail_knows_the_name() =>
-        Assert.Equal(OperatingSystem.IsLinux() ? @"Global\ThixCalendar.SingleInstance." + Environment.UserName : "ThixCalendar.SingleInstance", RunningSign.Name);
-
-    [Fact]
     public void The_sign_is_there_until_it_is_taken_down()
     {
+        Assert.Equal("ThixCalendar.SingleInstance", RunningSign.Name);
+        if (OperatingSystem.IsLinux())
+        {
+            Assert.Null(RunningSign.Show());
+            return;
+        }
+
         if (Mutex.TryOpenExisting(RunningSign.Name, out var real))
         {
             real.Dispose();
