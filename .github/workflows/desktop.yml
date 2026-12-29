@@ -358,3 +358,4 @@ jobs:
           for arch in arm64 x64; do cp "ThixCalendar-macOS-${arch}.dmg" "ThixCalendar-${version}-macOS-${arch}.dmg"; done
           gh release create "v${version}" --target "$GITHUB_SHA" --title "ThixCalendar ${version}" --generate-notes \
             "ThixCalendarSetup-${version}.exe" "ThixCalendar-${version}-macOS-arm64.dmg" "ThixCalendar-${version}-macOS-x64.dmg"
+          gh release upload "v${version}" *-linux-x64.tar.gz
