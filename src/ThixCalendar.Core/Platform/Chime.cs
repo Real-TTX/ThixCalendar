@@ -7,7 +7,7 @@ namespace ThixCalendar.Core.Platform;
 
 /// <summary>
 /// The reminder sound. Windows: ThixCalendar's own soft two-note chime (generated once, played from memory through
-/// winmm – it sounds even when the system sounds are off, but follows the volume). macOS: the system sound "Glass".
+/// winmm – it sounds even when the system sounds are off, but follows the volume). macOS: the system sound "Glass"; Linux: the same chime through the sound server.
 /// Plays without blocking; a sound that cannot be played is logged and skipped.
 /// </summary>
 public static partial class Chime
@@ -42,11 +42,40 @@ public static partial class Chime
             {
                 Process.Start(new ProcessStartInfo("/usr/bin/afplay") { ArgumentList = { "/System/Library/Sounds/Glass.aiff" }, UseShellExecute = false })?.Dispose();
             }
+            else if (OperatingSystem.IsLinux())
+            {
+                PlayLinux();
+            }
         }
-        catch (Exception exception) when (exception is System.ComponentModel.Win32Exception or InvalidOperationException or DllNotFoundException or EntryPointNotFoundException)
+        catch (Exception exception) when (exception is System.ComponentModel.Win32Exception or InvalidOperationException or DllNotFoundException or EntryPointNotFoundException or IOException or UnauthorizedAccessException)
         {
             Log.Warning($"Reminder sound could not be played: {exception.Message}");
         }
+    }
+
+    /// <summary>The same chime through the player of the sound server (PipeWire, PulseAudio) or of ALSA.</summary>
+    private static void PlayLinux()
+    {
+        var file = Path.Combine(Path.GetTempPath(), $"thixcalendar-chime-{Environment.UserName}.wav");
+        lock (Gate)
+        {
+            File.WriteAllBytes(file, Wave());
+        }
+
+        foreach (var player in new[] { "pw-play", "paplay", "aplay" })
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo(player, [file]) { UseShellExecute = false, RedirectStandardError = true })?.Dispose();
+                return;
+            }
+            catch (System.ComponentModel.Win32Exception)
+            {
+                // not installed: the next one
+            }
+        }
+
+        Log.Warning("Reminder sound could not be played: there is no pw-play, paplay or aplay.");
     }
 
     [SupportedOSPlatform("windows")]
