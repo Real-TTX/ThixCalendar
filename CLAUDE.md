@@ -117,7 +117,9 @@ src/ThixCalendar.Core   (no UI) business layer (static classes), infrastructure,
                         minutes + Kick, window −14 … +120 days, calendar reconcile, EnsureRangeAsync per month on demand),
                         ReminderService (ComputeDue: stages Before / Start / AllDay, answers per occurrence, missed window,
                         snooze, pause; Check/Dismiss/Snooze/Upcoming), SettingsService, AccessPolicy (LockConfiguration,
-                        DisableOnlineAccounts, DisableUpdates), AutostartService (HKCU Run / LaunchAgent), InstallService
+                        DisableOnlineAccounts, DisableUpdates), AutostartService (HKCU Run / LaunchAgent), RunningSign (a named mutex
+                        that says ThixCalendar runs: ThixMail then shows no reminders; its name is agreed with ThixOffice's
+                        MailReminders, on Linux with "Global\\" and the user), InstallService
                         (Windows self-installing exe), InstallerOptions (SETUP-08 of MatDesign: installer.json – embedded,
                         and as "installer" in the update manifest – says what the setup offers: desktop shortcut, autostart,
                         automatic updates, "Anwendung ins Tray minimieren" (minimizeToTray, on), file types (none: ThixCalendar opens no

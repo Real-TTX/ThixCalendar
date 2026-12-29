@@ -29,6 +29,7 @@ public partial class App : Application
 
     private IClassicDesktopStyleApplicationLifetime? _desktop;
     private MatSingleInstance? _instance;
+    private IDisposable? _runningSign;
     private TrayIcon? _trayIcon;
     private MainWindow? _mainWindow;
     private bool _isExiting;
@@ -314,6 +315,7 @@ public partial class App : Application
 
         CalendarStore.Close();
         _instance?.Dispose();
+        _runningSign?.Dispose();
         Log.Info($"ThixCalendar ended after {watch.ElapsedMilliseconds} ms");
     }
 
@@ -433,6 +435,7 @@ public partial class App : Application
             return false;
         }
 
+        _runningSign = AppPaths.HasOverride ? null : RunningSign.Show();
         if (OperatingSystem.IsWindows())
         {
             ListenForExitSignal();
