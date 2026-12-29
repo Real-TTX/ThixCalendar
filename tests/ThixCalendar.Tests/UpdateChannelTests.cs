@@ -45,6 +45,14 @@ public sealed class UpdateChannelTests
         }
     }
 
+    [Theory]
+    [InlineData("ThixCalendarSetup.exe", true)]
+    [InlineData("ThixCalendar-macOS-arm64.zip", true)]
+    [InlineData("ThixCalendar-linux-x64.tar.gz", true)]
+    [InlineData("../ThixCalendar-linux-x64.tar.gz", false)]
+    [InlineData("install.sh", false)]
+    public void Only_a_plain_name_of_a_package_is_downloaded(string file, bool isSafe) => Assert.Equal(isSafe, UpdateService.IsSafeFileName(file));
+
     private static UpdateManifest Manifest(int buildNumber, string version, string channel = "release")
     {
         var win = new { file = $"Setup-{buildNumber}.exe", sha256 = new string('a', 64) };
