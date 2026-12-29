@@ -4,7 +4,7 @@ Guidance for working in this repository. Keep it in sync with the code: update i
 
 ## What ThixCalendar is
 
-A calendar for **Windows and macOS** (desktop app, tray / menu bar) that brings **Microsoft 365 / Outlook.com** (Graph),
+A calendar for **Windows, macOS and Linux** (desktop app, tray / menu bar) that brings **Microsoft 365 / Outlook.com** (Graph),
 **Google Calendar**, subscribed **ICS** addresses and calendars **on this computer** together – private and business in
 one window. **The focus is the reminders** (owner's requirement: "Aktuell bekomme ich oft Termine nicht mit"): they stay
 until answered, come again at the start (large, centred), play a sound (repeated), catch up after sleep, and join online
@@ -77,6 +77,11 @@ the tokens, title bar, menu, tray, setup window), SQLite (Microsoft.Data.Sqlite)
   `ThixCalendar.exe --self-test <report>` checks the published program (JSON, SQLite, Ical.Net, provider JSON, token store,
   SkiaSharp, sound, COM, every window) in a temporary data folder; CI runs it after every Windows publish.
 - `scripts/package-macos.sh` builds `ThixCalendar.app` (Info.plist, icns, ad-hoc signature), the update zip and the dmg.
+- **Linux** (x86-64): `scripts/package-linux.sh` builds `ThixCalendar-linux-x64.tar.gz` with its `install.sh` (no root,
+  `~/.local/opt/ThixCalendar`; the app's own values in `scripts/linux-app.conf`), `scripts/smoke-linux.sh` installs and starts it
+  on an empty desktop in the CI job `linux`. The three scripts and `LinuxApp.cs` are COPIES from MatLauncher (`tools/linux`;
+  package, places and limits: its docs/LINUX.md): never edit them here, change them there and run `node tools/linux/copy.mjs
+  ../ThixCalendar`.
 - Icons: `cd tools && npm install && node render-icons.js` renders `branding/*.svg` (Playwright's headless shell) into
   `branding/png` and `src/ThixCalendar/Assets`. The line icons of the app are MatDesktop's (every symbol of MatDesign's sprite,
   `<mat:MatIcon Icon="calendar"/>`). The few the sprite lacks (window, video, map-pin, bell-ring, bell-off, snooze,
@@ -247,7 +252,7 @@ tests/ThixCalendar.Tests
 - Branches: `main` = release, `dev` = nightly. **Commits are authored by Matthias Schmoldt only – no co-author trailers, no
   other names, no "generated with" lines.**
 - `.github/workflows/desktop.yml` (every branch): Windows (test, publish win-x64 single file = `ThixCalendarSetup.exe`, self
-  test), macOS (test, publish osx-arm64 + osx-x64, `package-macos.sh` → dmg/zip), publish (manifest
+  test), macOS (test, publish osx-arm64 + osx-x64, `package-macos.sh` → dmg/zip), Linux (test, publish linux-x64, `package-linux.sh` → tar.gz, `smoke-linux.sh`), publish (manifest
   `thixcalendar-update.json` with `"installer"` = installer.json, rolling releases `release-channel` / `nightly-channel`,
   versioned release `v<version>` on main).
   The **Microsoft and Google client ids are built in** (`Directory.Build.props`; Entra multi-tenant + personal, Google desktop
