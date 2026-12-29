@@ -251,7 +251,7 @@ public partial class SettingsPage : UserControl, IRefreshable
     private void ShowUpdateResult(UpdateCheckResult result)
     {
         _availableUpdate = result.Manifest;
-        InstallUpdateButton.IsVisible = result.IsUpdateAvailable;
+        InstallUpdateButton.IsVisible = result is { IsUpdateAvailable: true, CanInstall: true }; // else the message names the way
         UpdateMessage.Show(result.Message, result.IsUpdateAvailable ? InfoSeverity.Success : InfoSeverity.Info);
     }
 
