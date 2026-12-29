@@ -2,7 +2,7 @@
 
 # ThixCalendar
 
-**Alle Kalender an einem Ort – mit Erinnerungen, die man nicht verpasst.** Für Windows und macOS.
+**Alle Kalender an einem Ort – mit Erinnerungen, die man nicht verpasst.** Für Windows, macOS und Linux.
 
 ThixCalendar bringt deinen **Microsoft-365-Kalender** (Arbeit), deinen **Google Kalender** (privat), abonnierte
 **ICS-Adressen** (Feiertage, Schule, Verein) und **eigene Kalender** in einem Fenster zusammen – und sorgt
@@ -121,6 +121,8 @@ Beenden über das Tray-Menü. Aus: kein Symbol im Infobereich, Schließen beende
 auf dem Mac eine gewöhnliche App im Dock.
 
 Tray-Standard (entschieden 13.12.2026): ins Tray minimieren an, Autostart an (die Erinnerungen kommen auch bei geschlossenem Fenster). Fehlt der Wert in einer bestehenden Installation, gilt der Standard „an“.
+
+- **Linux** (x64): `ThixCalendar-linux-x64.tar.gz` entpacken und `./install.sh` starten – ohne Root-Rechte; `./install.sh --remove` entfernt es wieder.
 
 ## Konten verbinden
 
