@@ -1,4 +1,3 @@
-using System.IO.Pipes;
 using System.Net.NetworkInformation;
 using Avalonia;
 using Avalonia.Controls;
@@ -18,7 +17,7 @@ namespace ThixCalendar;
 /// <summary>
 /// Start-up and end of ThixCalendar.
 ///  - Windows: the published ThixCalendar.exe is also its setup (RunSetupIfRequested).
-///  - One instance per user and data folder: a second start opens the window of the first one.
+///  - One instance per user and data folder (MatSingleInstance, DESK-05): a second start opens the window of the first one.
 ///  - "--autostart" (sign-in) and "--tray" (after an update) start hidden in the tray / menu bar: the reminders run
 ///    without the window. After an update asked for in the window (or with the window open) the window shows again
 ///    (UpdateService.TakeShowWindowAfterUpdate), and so it does with "Anwendung ins Tray minimieren" off (TrayBehavior: no
@@ -28,16 +27,8 @@ public partial class App : Application
 {
     public const string TrayArgument = "--tray";
 
-    // One instance per data folder: a development run with its own THIXCALENDAR_DATA_DIR does not meet the installed one.
-    private static readonly string InstanceSuffix = AppPaths.HasOverride
-        ? "." + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(AppPaths.DataDirectory.ToUpperInvariant())))[..16]
-        : "";
-
-    private static readonly string InstanceName = "ThixCalendar.SingleInstance" + InstanceSuffix;
-    private static readonly string ShowWindowPipeName = "ThixCalendar.ShowWindow" + InstanceSuffix + "." + Environment.UserName;
-
     private IClassicDesktopStyleApplicationLifetime? _desktop;
-    private Mutex? _instanceMutex;
+    private MatSingleInstance? _instance;
     private TrayIcon? _trayIcon;
     private MainWindow? _mainWindow;
     private bool _isExiting;
@@ -322,7 +313,7 @@ public partial class App : Application
         }
 
         CalendarStore.Close();
-        _instanceMutex?.Dispose();
+        _instance?.Dispose();
         Log.Info($"ThixCalendar ended after {watch.ElapsedMilliseconds} ms");
     }
 
@@ -429,20 +420,19 @@ public partial class App : Application
     }
 
     /// <summary>
-    /// The first instance owns the mutex and listens on a pipe; a second start knocks on the pipe (the first one shows
-    /// its window) and ends. On Windows the setup may also ask the running instance to end (ListenForExitSignal).
+    /// A second start hands over to the first one, which shows its window, and ends. A development run with its own THIXCALENDAR_DATA_DIR does not
+    /// meet the installed one. On Windows the setup may also ask the running instance to end (ListenForExitSignal).
     /// </summary>
     private bool TakeSingleInstance()
     {
-        _instanceMutex = new Mutex(initiallyOwned: true, InstanceName, out var isFirst);
-        if (!isFirst)
+        _instance = new MatSingleInstance("ThixCalendar", AppPaths.HasOverride ? AppPaths.DataDirectory : null);
+        _instance.SecondStart += (_, _) => Ui.Post(() => ShowMainWindow());
+        if (!_instance.TryClaim([]))
         {
-            KnockOnRunningInstance();
+            Log.Info("ThixCalendar runs already: its window was asked to show");
             return false;
         }
 
-        var listener = new Thread(ListenForSecondStarts) { IsBackground = true, Name = "ThixCalendar second start listener" };
-        listener.Start();
         if (OperatingSystem.IsWindows())
         {
             ListenForExitSignal();
@@ -451,44 +441,11 @@ public partial class App : Application
         return true;
     }
 
-    private static void KnockOnRunningInstance()
-    {
-        try
-        {
-            using var client = new NamedPipeClientStream(".", ShowWindowPipeName, PipeDirection.Out);
-            client.Connect(2000);
-            client.WriteByte(1);
-        }
-        catch (Exception exception) when (exception is IOException or TimeoutException or UnauthorizedAccessException)
-        {
-            Log.Warning($"Could not reach the running instance: {exception.Message}");
-        }
-    }
-
-    private void ListenForSecondStarts()
-    {
-        while (true)
-        {
-            try
-            {
-                using var server = new NamedPipeServerStream(ShowWindowPipeName, PipeDirection.In, 1);
-                server.WaitForConnection();
-                server.ReadByte();
-                Ui.Post(() => ShowMainWindow());
-            }
-            catch (IOException exception)
-            {
-                Log.Warning($"Second start listener: {exception.Message}");
-                Thread.Sleep(1000);
-            }
-        }
-    }
-
     /// <summary>The setup asks a running ThixCalendar to end (update, uninstall).</summary>
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     private void ListenForExitSignal()
     {
-        if (InstanceSuffix.Length > 0)
+        if (AppPaths.HasOverride)
         {
             return; // a development run with its own data folder is none of the setup's business
         }

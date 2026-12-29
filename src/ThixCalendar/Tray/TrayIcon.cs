@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Platform;
+using MatDesktop;
 using ThixCalendar.Core.Business;
 using ThixCalendar.Core.Models;
 using ThixCalendar.Reminders;
@@ -20,6 +21,7 @@ internal sealed class TrayIcon : IDisposable
     private readonly AvaloniaTrayIcon _trayIcon;
     private readonly NativeMenu _menu = new();
     private readonly App _app;
+    private readonly IDisposable? _host;
     private readonly WindowIcon _normalIcon;
     private readonly WindowIcon _alertIcon;
     private readonly WindowIcon _pausedIcon;
@@ -57,6 +59,7 @@ internal sealed class TrayIcon : IDisposable
         _clock.Start();
         Refresh();
         BuildMenu();
+        _host = OperatingSystem.IsLinux() ? MatTrayHost.Watch(AnnounceAgain) : null;
     }
 
     public void SetUpdateAvailable(bool available)
@@ -74,8 +77,19 @@ internal sealed class TrayIcon : IDisposable
         ReminderCoordinator.Changed -= OnChanged;
         SettingsService.Changed -= OnSettingsChanged;
         CalendarService.Changed -= OnChanged;
+        _host?.Dispose();
         _trayIcon.IsVisible = false;
         _trayIcon.Dispose();
+    }
+
+    /// <summary>The panel of a Linux desktop started anew and knows no icon (MatDesktop's MatTray does the same); one that the setting hides stays hidden.</summary>
+    private void AnnounceAgain()
+    {
+        if (_trayIcon.IsVisible)
+        {
+            _trayIcon.IsVisible = false;
+            _trayIcon.IsVisible = true;
+        }
     }
 
     private void OnChanged(object? sender, EventArgs e) => Ui.Post(() =>
