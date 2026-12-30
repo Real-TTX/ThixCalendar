@@ -44,8 +44,11 @@ public static class AccountService
         ? SettingsService.Get().DefaultSyncMode ?? AccountSyncMode.Cloud
         : AccountSyncMode.Computers;
 
-    /// <summary>This computer still has a sign-in of the account.</summary>
-    internal static bool HasSignIn(CalendarAccount account) => TokenStore.Read(TokenKey(account.Id), account.ProtectedToken) is { Length: > 0 };
+    /// <summary>This computer still has a sign-in of the account (also one in a closed keyring: Linux).</summary>
+    internal static bool HasSignIn(CalendarAccount account) =>
+        TokenStore.IsLocked(TokenKey(account.Id)) || TokenStore.Read(TokenKey(account.Id), account.ProtectedToken) is { Length: > 0 };
+
+    private static string KeyringLocked => T("Schlüsselbund gesperrt – zum Entsperren die App neu starten", "Keyring locked – restart the app to unlock it");
 
     /// <summary>
     /// Changes who keeps the account in step. To MatCloud: this computer hands its sign-in over (or MatCloud asks for one in the browser) and forgets it;
@@ -335,8 +338,9 @@ public static class AccountService
             }
 
             var account = Get(accountId) ?? throw new ProviderException(T("Dieses Konto gibt es nicht mehr.", "This account no longer exists."));
-            var refreshToken = TokenStore.Read(TokenKey(account.Id), account.ProtectedToken)
-                               ?? throw new ProviderException(T("Die Anmeldung fehlt – bitte neu anmelden.", "The sign-in is missing – please sign in again."), isSignInExpired: true);
+            var isLocked = TokenStore.IsLocked(TokenKey(account.Id)); // Linux: a closed keyring asks for its password; without it nobody is signed out
+            var refreshToken = await Task.Run(() => TokenStore.Read(TokenKey(account.Id), account.ProtectedToken), cancellationToken)
+                               ?? throw (isLocked ? new ProviderException(KeyringLocked) : new ProviderException(T("Die Anmeldung fehlt – bitte neu anmelden.", "The sign-in is missing – please sign in again."), isSignInExpired: true));
             var tokens = await OAuthClient.RefreshAsync(Profile(account.Kind), refreshToken, cancellationToken);
             if (tokens.RefreshToken is { Length: > 0 } rotated && rotated != refreshToken)
             {
@@ -424,9 +428,15 @@ public static class AccountService
     /// <summary>Hands the sign-in of this computer to MatCloud (when it has one; else MatCloud asks for one) and forgets it here.</summary>
     private static async Task HandOverAsync(CalendarAccount account, CancellationToken cancellationToken)
     {
-        var token = account.IsOnline ? TokenStore.Read(TokenKey(account.Id), account.ProtectedToken) ?? "" : "";
+        var isLocked = account.IsOnline && TokenStore.IsLocked(TokenKey(account.Id));
+        var token = account.IsOnline ? await Task.Run(() => TokenStore.Read(TokenKey(account.Id), account.ProtectedToken), cancellationToken) ?? "" : "";
         if (account.IsOnline && token.Length == 0)
         {
+            if (isLocked)
+            {
+                throw new BusinessException(KeyringLocked);
+            }
+
             return; // MatCloud shows "Anmeldung nötig" until the account is signed in (here or in the browser)
         }
 

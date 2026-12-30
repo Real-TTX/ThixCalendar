@@ -203,7 +203,7 @@ public static class CloudService
     {
         var cloud = SettingsService.Get().Cloud;
         Stop();
-        if (cloud.IsConnected && ReadToken(cloud) is { } token)
+        if (cloud.IsConnected && await Task.Run(() => ReadToken(cloud)) is { } token)
         {
             try
             {
@@ -308,7 +308,7 @@ public static class CloudService
     /// <summary>Hands the sign-in of an account to MatCloud; the item of the account goes up first (MatCloud looks for it).</summary>
     internal static async Task<CalendarCloudAccount> HandOverAsync(CalendarHandover handover, CancellationToken cancellationToken)
     {
-        var (cloud, token) = RequireConnection();
+        var (cloud, token) = await Task.Run(RequireConnection, cancellationToken);
         using var client = CreateClient(cloud.ServerUrl, token);
         await RoundAsync(client, AccountKey(cloud), cancellationToken);
         return await client.HandOverCalendarAsync(handover, cancellationToken);
@@ -317,7 +317,7 @@ public static class CloudService
     /// <summary>MatCloud forgets the sign-in of the account and what it wrote for it.</summary>
     internal static async Task LetGoAsync(string accountSyncId, CancellationToken cancellationToken)
     {
-        var (cloud, token) = RequireConnection();
+        var (cloud, token) = await Task.Run(RequireConnection, cancellationToken);
         using var client = CreateClient(cloud.ServerUrl, token);
         await client.DisconnectCalendarAsync(accountSyncId, cancellationToken);
     }
@@ -325,7 +325,7 @@ public static class CloudService
     /// <summary>Creates, changes or deletes an event of an account MatCloud keeps (at the provider first).</summary>
     internal static async Task<CalendarEventChangeResult> ChangeEventAsync(CalendarEventChange change, CancellationToken cancellationToken)
     {
-        var (cloud, token) = RequireConnection();
+        var (cloud, token) = await Task.Run(RequireConnection, cancellationToken);
         using var client = CreateClient(cloud.ServerUrl, token);
         return await client.ChangeCalendarEventAsync(change, cancellationToken);
     }
@@ -334,13 +334,18 @@ public static class CloudService
     internal static void SyncAccountNow(string accountSyncId)
     {
         var cloud = SettingsService.Get().Cloud;
-        if (ReadToken(cloud) is not { } token)
+        if (!cloud.IsConnected)
         {
             return;
         }
 
         _ = Task.Run(async () =>
         {
+            if (ReadToken(cloud) is not { } token)
+            {
+                return;
+            }
+
             try
             {
                 using var client = CreateClient(cloud.ServerUrl, token);
@@ -416,6 +421,12 @@ public static class CloudService
             var kickToken = KickToken();
             var cloud = SettingsService.Get().Cloud;
             var token = ReadToken(cloud);
+            if (cloud.IsConnected && token is null && OperatingSystem.IsLinux() && await LinuxApp.WaitForKeyringAsync(stopToken,
+                    () => SetStatus(new CloudStatus(CloudState.Offline, T("Schlüsselbund gesperrt – zum Entsperren die App neu starten", "Keyring locked – restart the app to unlock it"), _status.LastSync))))
+            {
+                continue; // still signed in: a computer that signs in without a password has a closed keyring
+            }
+
             if (!cloud.IsConnected || token is null)
             {
                 SignedOut(cloud, T("Der Zugang zur MatCloud fehlt – bitte neu anmelden.", "The access to MatCloud is missing – please sign in again."));
