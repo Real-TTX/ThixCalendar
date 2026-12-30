@@ -58,7 +58,8 @@ jobs:
       - name: Test
         env:
           THIXCALENDAR_TEST_DB: Host=localhost;Port=5432;Username=postgres;Password=module-tests;Database=postgres
-        run: dotnet test tests/ThixCalendar.Module.Tests -c Release --logger GitHubActions
+        timeout-minutes: 25
+        run: dotnet test tests/ThixCalendar.Module.Tests -c Release --logger GitHubActions --blame-hang-timeout 8m
 
       - name: Pack
         run: |
