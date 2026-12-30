@@ -79,6 +79,9 @@ internal static class TokenStore
         }
     }
 
+    /// <summary>Linux: the token is there, but its keyring is closed (a computer that signs in without a password). Never asks.</summary>
+    public static bool IsLocked(string account) => OperatingSystem.IsLinux() && _testTokens is null && Business.LinuxApp.IsSecretLocked(KeychainService, account);
+
     public static void Delete(string account)
     {
         if (_testTokens is not null)
