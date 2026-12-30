@@ -4,24 +4,13 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Styling;
-using Avalonia.Threading;
 using ThixCalendar.Core.Business;
 using ThixCalendar.Core.Models;
 using ThixCalendar.Pages;
 using ThixCalendar.Reminders;
-
-[assembly: AvaloniaTestApplication(typeof(ThixCalendar.Tests.UiTestApp))]
+using static ThixCalendar.Tests.UiLoop;
 
 namespace ThixCalendar.Tests;
-
-/// <summary>The real app (App.axaml, themes, pages) rendered headless with Skia: real pixels, no screen needed.</summary>
-public static class UiTestApp
-{
-    public static AppBuilder BuildAvaloniaApp() =>
-        AppBuilder.Configure<App>()
-            .UseSkia()
-            .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
-}
 
 /// <summary>
 /// The main window driven like a user would, and screenshots of every page in light and dark (set
@@ -342,29 +331,6 @@ public sealed class UiTests
     {
         window.KeyPressQwerty(key, modifiers);
         Settle(window);
-    }
-
-    /// <summary>Runs the dispatcher until the condition holds (async saves), at most two seconds.</summary>
-    private static void WaitUntil(Window window, Func<bool> condition)
-    {
-        var watch = System.Diagnostics.Stopwatch.StartNew();
-        while (!condition() && watch.Elapsed < TimeSpan.FromSeconds(2))
-        {
-            Settle(window);
-        }
-    }
-
-    private static void Settle(Window window)
-    {
-        for (var round = 0; round < 8; round++)
-        {
-            Dispatcher.UIThread.RunJobs();
-            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-            Thread.Sleep(15);
-        }
-
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
     }
 
     private static void Save(Window window, string name)
