@@ -1,11 +1,9 @@
 using System.Text.RegularExpressions;
-using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 using MatDesktop;
 using ThixCalendar.Core.Business;
@@ -13,6 +11,7 @@ using ThixCalendar.Core.Models;
 using ThixCalendar.Dialogs;
 using ThixCalendar.Pages;
 using ThixCalendar.Reminders;
+using static ThixCalendar.Tests.UiLoop;
 
 namespace ThixCalendar.Tests;
 
@@ -234,19 +233,6 @@ public sealed partial class LanguageTests : IDisposable
 
     private static string WithoutData(string text, List<string> data) =>
         data.Aggregate(text, (rest, name) => rest.Replace(name, "", StringComparison.Ordinal));
-
-    private static void Settle(Window window)
-    {
-        for (var round = 0; round < 8; round++)
-        {
-            Dispatcher.UIThread.RunJobs();
-            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-            Thread.Sleep(15);
-        }
-
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
-    }
 
     private static void Save(Window window, string name)
     {

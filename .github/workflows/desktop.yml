@@ -108,7 +108,8 @@ jobs:
       # Business layer (reminders, events, accounts), sync against fake Microsoft Graph / Google / ICS, the OAuth
       # loopback and the UI rendered headless (screenshots of every page as an artifact).
       - name: Test
-        run: dotnet test tests/ThixCalendar.Tests/ThixCalendar.Tests.csproj -c Release --no-build --logger GitHubActions
+        timeout-minutes: 25
+        run: dotnet test tests/ThixCalendar.Tests/ThixCalendar.Tests.csproj -c Release --no-build --logger GitHubActions --blame-hang-timeout 8m
         env:
           THIXCALENDAR_SCREENSHOTS: ${{ github.workspace }}/screenshots
 
@@ -167,7 +168,8 @@ jobs:
 
       # The same tests as on Windows, here on macOS (Keychain, LaunchAgent, menu bar).
       - name: Test
-        run: dotnet test tests/ThixCalendar.Tests/ThixCalendar.Tests.csproj -c Release --no-build --logger GitHubActions
+        timeout-minutes: 25
+        run: dotnet test tests/ThixCalendar.Tests/ThixCalendar.Tests.csproj -c Release --no-build --logger GitHubActions --blame-hang-timeout 8m
         env:
           THIXCALENDAR_SCREENSHOTS: ${{ github.workspace }}/screenshots
 
@@ -214,7 +216,8 @@ jobs:
 
       # The same tests as on Windows, here on macOS (Keychain, LaunchAgent, menu bar).
       - name: Test
-        run: dotnet test tests/ThixCalendar.Tests/ThixCalendar.Tests.csproj -c Release --no-build --logger GitHubActions
+        timeout-minutes: 25
+        run: dotnet test tests/ThixCalendar.Tests/ThixCalendar.Tests.csproj -c Release --no-build --logger GitHubActions --blame-hang-timeout 8m
         env:
           THIXCALENDAR_SCREENSHOTS: ${{ github.workspace }}/screenshots
 

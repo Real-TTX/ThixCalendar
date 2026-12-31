@@ -231,7 +231,7 @@ public sealed class SyncTests
         var graph = new FakeGraph(data.Http);
         SignInAs(data);
         await AccountService.AddMicrosoftAsync(_ => { });
-        var far = DateTime.Today.AddMonths(8);
+        var far = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 10).AddMonths(8); // mid-month: months are the unit, and the day after must lie in the same one
         graph.Events = [graph.Event("F1", "Jahrestreffen", far.AddHours(10))];
         var before = data.Http.Requests.Count;
         Assert.True(await SyncService.EnsureRangeAsync(far, far.AddDays(6)));
